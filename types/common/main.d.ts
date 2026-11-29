@@ -32,6 +32,22 @@ declare global {
     alsoListedIn?: AlsoListedIn[]
     /** The page search engines should index when the listing is in several webs. */
     canonicalUrl?: string
+    reachableWebs?: Array<{
+      slug: string
+      title: string
+      location: {
+        latitude: number | null
+        longitude: number | null
+        description: string | null
+      } | null
+    }>
+    web?: {
+      id: number
+      slug: string
+      title: string
+      published: boolean
+      categories: Array<{ label: string }>
+    }
   }
 
   /** Another web the listing is placed in, and its slug there. */

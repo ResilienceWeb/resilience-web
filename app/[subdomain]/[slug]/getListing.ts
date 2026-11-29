@@ -1,10 +1,10 @@
 import { cache } from 'react'
 import prisma from '@prisma-rw'
+import { listingUrl } from '@helpers/urls'
 import { exclude } from '@helpers/utils'
 import {
   canonicalPlacement,
   listingPagePlacements,
-  listingUrl,
   otherWebs,
 } from '@db/listingRepository'
 import { isBuildTime, getListingFromCache } from '../../../lib/build-cache'
@@ -12,7 +12,15 @@ import { isBuildTime, getListingFromCache } from '../../../lib/build-cache'
 type ReachablePlacement = {
   id: number
   slug: string
-  web: { slug: string; title: string }
+  web: {
+    slug: string
+    title: string
+    location: {
+      latitude: number | null
+      longitude: number | null
+      description: string | null
+    } | null
+  }
 }
 
 /**
@@ -30,8 +38,12 @@ export function placementLinks(
 
   return {
     alsoListedIn: otherWebs(placements, current.webSlug).map(
-      ({ slug, web }) => ({ slug, web }),
+      ({ slug, web }) => ({
+        slug,
+        web: { slug: web.slug, title: web.title },
+      }),
     ),
+    reachableWebs: placements.map((p) => p.web),
     canonicalUrl: listingUrl(canonical.web.slug, canonical.slug),
   }
 }
@@ -79,6 +91,7 @@ const getListing = cache(async function getListing({
           id: true,
           slug: true,
           title: true,
+          published: true,
           categories: { select: { label: true } },
         },
       },
@@ -89,7 +102,12 @@ const getListing = cache(async function getListing({
           socials: true,
           actions: true,
           location: {
-            select: { latitude: true, longitude: true, description: true },
+            select: {
+              latitude: true,
+              longitude: true,
+              description: true,
+              noPhysicalLocation: true,
+            },
           },
           edits: { select: { id: true } },
           placements: listingPagePlacements,

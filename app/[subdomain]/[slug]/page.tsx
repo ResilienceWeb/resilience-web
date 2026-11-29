@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import prisma from '@prisma-rw'
 import { metaDescription } from '@helpers/metaDescription'
+import { listingStructuredData } from '@helpers/structuredData'
+import StructuredData from '@components/structured-data'
 import { listingPagePlacements } from '@db/listingRepository'
 import { initializeBuildCache } from '../../../lib/build-cache'
 import Listing from './Listing'
@@ -25,7 +27,12 @@ export default async function ListingPage(props: PageProps) {
     return notFound()
   }
 
-  return <Listing listing={listing} />
+  return (
+    <>
+      <StructuredData data={listingStructuredData(listing, listing.web)} />
+      <Listing listing={listing} />
+    </>
+  )
 }
 
 export async function generateMetadata(props: PageProps): Promise<Metadata> {
@@ -72,6 +79,7 @@ export async function generateStaticParams() {
         select: {
           slug: true,
           title: true,
+          published: true,
           categories: { select: { label: true } },
         },
       },
@@ -82,7 +90,12 @@ export async function generateStaticParams() {
           socials: true,
           actions: true,
           location: {
-            select: { latitude: true, longitude: true, description: true },
+            select: {
+              latitude: true,
+              longitude: true,
+              description: true,
+              noPhysicalLocation: true,
+            },
           },
           edits: { select: { id: true } },
           placements: listingPagePlacements,
