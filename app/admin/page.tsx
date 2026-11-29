@@ -72,7 +72,10 @@ export default function AdminPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [firstTime])
 
-  if (allowedWebs?.length === 0) {
+  // Right after someone creates their first web, the cached answer still says
+  // they have none while it refetches; redirecting on it sent them back to the
+  // creation form.
+  if (allowedWebs?.length === 0 && !isLoadingWebs && !isLoadingAllowedWebs) {
     redirect('/admin/welcome')
   }
 

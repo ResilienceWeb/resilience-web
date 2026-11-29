@@ -21,6 +21,9 @@ export const router = {
   prefetch: vi.fn(),
 }
 
+/** What a component's call to `redirect()` was asked to send the visitor to. */
+export const redirect = vi.fn()
+
 export const route = {
   params: {} as Record<string, string>,
   pathname: '/',
@@ -41,4 +44,5 @@ export function resetRoute() {
   route.params = {}
   route.pathname = '/'
   Object.values(router).forEach((fn) => fn.mockClear())
+  redirect.mockClear()
 }
