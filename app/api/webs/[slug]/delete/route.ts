@@ -1,5 +1,5 @@
-import { revalidatePath } from 'next/cache'
 import type { NextRequest } from 'next/server'
+import { findWebPaths, revalidatePaths } from '@/lib/revalidate-pages'
 import * as Sentry from '@sentry/nextjs'
 import { getSessionSafe } from '@auth'
 import { softDeleteWebBySlug, getWebBySlug } from '@db/webRepository'
@@ -28,8 +28,7 @@ export async function DELETE(
 
     await softDeleteWebBySlug(slug)
 
-    revalidatePath('/')
-    revalidatePath(`/${slug}`)
+    revalidatePaths(await findWebPaths(slug))
 
     return Response.json({
       message: 'Web deleted successfully',

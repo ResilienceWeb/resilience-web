@@ -1,4 +1,5 @@
 import type { NextRequest } from 'next/server'
+import { findListingPaths, revalidatePaths } from '@/lib/revalidate-pages'
 import * as Sentry from '@sentry/nextjs'
 import prisma from '@prisma-rw'
 import { findWebTagWithLabel } from '@db/tagRepository'
@@ -86,6 +87,9 @@ export async function DELETE(
       where: { webId, tags: { some: { id: tagId } } },
       select: { id: true },
     })
+    const listingPaths = await findListingPaths({
+      placements: { some: { id: { in: placements.map((p) => p.id) } } },
+    })
 
     await prisma.$transaction([
       prisma.tag.update({
@@ -94,6 +98,12 @@ export async function DELETE(
       }),
       prisma.webSharedTag.deleteMany({ where: { webId, tagId } }),
     ])
+
+    const web = await prisma.web.findUnique({
+      where: { id: webId },
+      select: { slug: true },
+    })
+    revalidatePaths([`/${web.slug}`, ...listingPaths])
 
     return Response.json({ data: { removedFromListings: placements.length } })
   } catch (e) {

@@ -1,6 +1,6 @@
-import { revalidatePath } from 'next/cache'
 import type { NextRequest } from 'next/server'
 import { requireWebEditor } from '@/lib/api-authorization'
+import { findListingPaths, revalidatePaths } from '@/lib/revalidate-pages'
 import * as Sentry from '@sentry/nextjs'
 import prisma from '@prisma-rw'
 
@@ -50,7 +50,10 @@ export async function PATCH(
       },
     })
 
-    revalidatePath(`/${category.web.slug}`)
+    revalidatePaths([
+      `/${category.web.slug}`,
+      ...(await findListingPaths({ placements: { some: { categoryId } } })),
+    ])
 
     return Response.json({ data: category })
   } catch (e) {
@@ -78,6 +81,10 @@ export async function DELETE(
   if (denied) return denied
 
   try {
+    const listingPaths = await findListingPaths({
+      placements: { some: { categoryId } },
+    })
+
     const category = await prisma.category.delete({
       where: {
         id: categoryId,
@@ -91,7 +98,7 @@ export async function DELETE(
       },
     })
 
-    revalidatePath(`/${category.web.slug}`)
+    revalidatePaths([`/${category.web.slug}`, ...listingPaths])
 
     return Response.json({ data: category })
   } catch (e) {

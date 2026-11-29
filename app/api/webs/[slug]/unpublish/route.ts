@@ -1,5 +1,5 @@
-import { revalidatePath } from 'next/cache'
 import type { NextRequest } from 'next/server'
+import { findWebPaths, revalidatePaths } from '@/lib/revalidate-pages'
 import * as Sentry from '@sentry/nextjs'
 import prisma from '@prisma-rw'
 import { getSessionSafe } from '@auth'
@@ -50,7 +50,7 @@ export async function POST(
         published: false,
       },
     })
-    revalidatePath('/')
+    revalidatePaths(await findWebPaths(slug))
 
     return Response.json({
       status: 200,

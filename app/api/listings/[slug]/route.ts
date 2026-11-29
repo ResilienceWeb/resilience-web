@@ -1,6 +1,6 @@
-import { revalidatePath } from 'next/cache'
 import type { NextRequest } from 'next/server'
 import { requireWebEditor } from '@/lib/api-authorization'
+import { findListingPaths, revalidatePaths } from '@/lib/revalidate-pages'
 import { sanitizeRichText } from '@/lib/sanitize-rich-text'
 import { Prisma } from '@prisma-client'
 import * as Sentry from '@sentry/nextjs'
@@ -326,6 +326,8 @@ export async function PUT(request) {
       },
     }
 
+    const pathsBefore = await findListingPaths({ id: Number(listingId) })
+
     const [listing] = await prisma.$transaction([
       prisma.listing.update({
         where: { id: Number(listingId) },
@@ -437,10 +439,10 @@ export async function PUT(request) {
       }
     }
 
-    if (placement?.web) {
-      revalidatePath(`/${placement.web.slug}/${placement.slug}`)
-      revalidatePath(`/${placement.web.slug}`)
-    }
+    revalidatePaths([
+      ...pathsBefore,
+      ...(await findListingPaths({ id: Number(listingId) })),
+    ])
 
     return Response.json({ listing: flattened })
   } catch (e) {
@@ -471,7 +473,6 @@ export async function DELETE(
     const placement = await prisma.listingPlacement.findUnique({
       where: { webSlug: { webId, slug } },
       include: {
-        web: { select: { slug: true } },
         listing: { include: { placements: { select: { id: true } } } },
       },
     })
@@ -479,6 +480,8 @@ export async function DELETE(
     if (!placement) {
       return new Response('Listing not found in this web', { status: 404 })
     }
+
+    const paths = await findListingPaths({ id: placement.listingId })
 
     const isOnlyPlacement = placement.listing.placements.length === 1
     const { placements: _omit, ...listingFields } = placement.listing
@@ -503,10 +506,7 @@ export async function DELETE(
       await prisma.listingPlacement.delete({ where: { id: placement.id } })
     }
 
-    if (placement.web) {
-      revalidatePath(`/${placement.web.slug}/${slug}`)
-      revalidatePath(`/${placement.web.slug}`)
-    }
+    revalidatePaths(paths)
 
     return Response.json({ listing: listingFields })
   } catch (e) {
