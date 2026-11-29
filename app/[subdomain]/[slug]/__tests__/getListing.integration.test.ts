@@ -112,6 +112,99 @@ describe('getListing', () => {
     ])
   })
 
+  it("says whether the page's web is published", async () => {
+    const web = await createWeb({ slug: 'bristol', published: false })
+    await createListing(web.id, {
+      slug: 'food-hub',
+      categoryId: (await createCategory(web.id)).id,
+    })
+
+    const listing = await getListing({
+      webSlug: 'bristol',
+      listingSlug: 'food-hub',
+    })
+
+    expect(listing?.web.published).toBe(false)
+  })
+
+  it('says whether the listing has no physical location', async () => {
+    const web = await createWeb({ slug: 'bristol' })
+    const hub = await createListing(web.id, {
+      slug: 'food-hub',
+      categoryId: (await createCategory(web.id)).id,
+    })
+    await prisma.listing.update({
+      where: { id: hub.id },
+      data: { location: { create: { noPhysicalLocation: true } } },
+    })
+
+    const listing = await getListing({
+      webSlug: 'bristol',
+      listingSlug: 'food-hub',
+    })
+
+    expect(listing?.location.noPhysicalLocation).toBe(true)
+  })
+
+  it('gives the place of every web a visitor can reach the listing in', async () => {
+    const bristol = await createWeb({ slug: 'bristol', title: 'Bristol' })
+    await prisma.web.update({
+      where: { id: bristol.id },
+      data: {
+        location: {
+          create: {
+            latitude: 51.45,
+            longitude: -2.59,
+            description: 'Bristol, England',
+          },
+        },
+      },
+    })
+    const hub = await createListing(bristol.id, {
+      slug: 'food-hub',
+      categoryId: (await createCategory(bristol.id)).id,
+    })
+
+    const place = async (
+      web: Parameters<typeof createWeb>[0],
+      categorised = true,
+    ) => {
+      const created = await createWeb(web)
+      await prisma.listingPlacement.create({
+        data: {
+          listingId: hub.id,
+          webId: created.id,
+          slug: `hub-in-${web.slug}`,
+          categoryId: categorised
+            ? (await createCategory(created.id)).id
+            : undefined,
+        },
+      })
+    }
+    await place({ slug: 'bath', title: 'Bath' })
+    await place({ slug: 'leeds', title: 'Leeds', published: false })
+    await place({ slug: 'wells', title: 'Wells', deletedAt: new Date() })
+    await place({ slug: 'york', title: 'York' }, false)
+
+    const listing = await getListing({
+      webSlug: 'bristol',
+      listingSlug: 'food-hub',
+    })
+
+    expect(listing?.reachableWebs).toEqual([
+      { slug: 'bath', title: 'Bath', location: null },
+      {
+        slug: 'bristol',
+        title: 'Bristol',
+        location: {
+          latitude: 51.45,
+          longitude: -2.59,
+          description: 'Bristol, England',
+        },
+      },
+    ])
+  })
+
   describe('canonical URL', () => {
     async function shareInto(
       listingId: number,

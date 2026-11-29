@@ -4,6 +4,9 @@ import { notFound } from 'next/navigation'
 import { fetchPlaceCalEvents, getPlaceCalNeighbourhoodId } from '@/lib/placecal'
 import prisma from '@prisma-rw'
 import { metaDescription } from '@helpers/metaDescription'
+import { webStructuredData } from '@helpers/structuredData'
+import { webUrl } from '@helpers/urls'
+import StructuredData from '@components/structured-data'
 import { otherWebs, visibleWebPlacements } from '@db/listingRepository'
 import { getAllWebs } from '@db/webRepository'
 import Web from './Web'
@@ -28,20 +31,25 @@ export default async function WebPage(props) {
   const { data, webData, categories, tags } = rawData
 
   return (
-    <Web
-      data={data}
-      categories={categories}
-      tags={tags}
-      events={events}
-      features={webData.features}
-      webId={webData.id}
-      webName={webData.title}
-      webDescription={webData.description}
-      webIsPublished={webData.published}
-      webContactEmail={webData.contactEmail}
-      webSlug={webSlug}
-      relatedWebs={webData.relations?.filter((w) => w.published && w.location)}
-    />
+    <>
+      <StructuredData data={webStructuredData(webData)} />
+      <Web
+        data={data}
+        categories={categories}
+        tags={tags}
+        events={events}
+        features={webData.features}
+        webId={webData.id}
+        webName={webData.title}
+        webDescription={webData.description}
+        webIsPublished={webData.published}
+        webContactEmail={webData.contactEmail}
+        webSlug={webSlug}
+        relatedWebs={webData.relations?.filter(
+          (w) => w.published && w.location,
+        )}
+      />
+    </>
   )
 }
 
@@ -56,6 +64,9 @@ const getWebForPage = cache(async (webSlug: string) =>
       deletedAt: null,
     },
     include: {
+      location: {
+        select: { latitude: true, longitude: true, description: true },
+      },
       features: {
         select: {
           feature: true,
@@ -98,7 +109,7 @@ export async function generateMetadata(props): Promise<Metadata> {
       description,
     },
     alternates: {
-      canonical: `https://${webData.slug}.resilienceweb.org.uk`,
+      canonical: webUrl(webData.slug),
     },
   }
 }
@@ -124,6 +135,11 @@ type DataType = {
     published: boolean
     image: string
     slug: string
+    location: {
+      latitude: number | null
+      longitude: number | null
+      description: string | null
+    } | null
     features: Record<string, any>
     contactEmail: string
     relations?: Array<{
