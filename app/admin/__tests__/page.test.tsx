@@ -7,12 +7,14 @@ import {
   stubWebs,
 } from '@/test/msw/handlers'
 import { server } from '@/test/msw/server'
+import { redirect, router } from '@/test/next-navigation'
 import { renderPage, type SelectedWeb } from '@/test/render'
 import { signInAs } from '@/test/session'
 import { screen, waitFor } from '@testing-library/react'
 import { delay, http, HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
 import AdminPage from '../page.tsx'
+import WelcomePage from '../welcome/page.tsx'
 
 /**
  * The admin dashboard: the listings of the web you are working on.
@@ -128,5 +130,48 @@ describe('the dashboard once its data is there', () => {
 
     await waitFor(() => expect(spinner()).not.toBeInTheDocument())
     expect(screen.queryByText('Bike Kitchen')).not.toBeInTheDocument()
+  })
+})
+
+describe('arriving on the dashboard having just created your first web', () => {
+  it('stays on the dashboard rather than bouncing back to create another', async () => {
+    // Before creating it, the web-access list already in hand says you have
+    // no webs. Sending you back to the welcome page on that stale answer, while
+    // the fresh one was on its way, is what made new owners land back on the
+    // creation form instead of their new web.
+    server.use(stubWebs([]), stubMyWebAccess([]))
+    const { user, rerender } = renderDashboard({ selectedWeb: {} })
+    await waitFor(() => expect(redirect).toHaveBeenCalledWith('/admin/welcome'))
+
+    rerender(<WelcomePage />)
+    server.use(
+      http.post('/api/webs', () => HttpResponse.json({ web: BRISTOL })),
+      stubWebs([BRISTOL]),
+      http.get('/api/web-access', async () => {
+        await delay(50)
+        return HttpResponse.json({
+          webAccess: [
+            {
+              id: 1,
+              role: 'OWNER',
+              createdAt: new Date().toISOString(),
+              web: BRISTOL,
+            },
+          ],
+        })
+      }),
+    )
+    await user.type(screen.getByLabelText('Place name'), 'Bristol')
+    await user.click(screen.getByRole('button', { name: /get started/i }))
+    await waitFor(() =>
+      expect(router.push).toHaveBeenCalledWith('/admin?firstTime=true'),
+    )
+
+    redirect.mockClear()
+    rerender(<AdminPage />)
+
+    await waitFor(() => expect(spinner()).toBeInTheDocument())
+    await new Promise((resolve) => setTimeout(resolve, 150))
+    expect(redirect).not.toHaveBeenCalled()
   })
 })
