@@ -1,5 +1,5 @@
-import { revalidatePath } from 'next/cache'
 import type { NextRequest } from 'next/server'
+import { findListingPaths, revalidatePaths } from '@/lib/revalidate-pages'
 import { sanitizeRichText } from '@/lib/sanitize-rich-text'
 import type { Prisma } from '@prisma-client'
 import * as Sentry from '@sentry/nextjs'
@@ -177,7 +177,7 @@ export async function POST(
 
     await markListingEditAsAccepted(listingEditId)
 
-    revalidatePath(`/${placement.web.slug}`)
+    revalidatePaths(await findListingPaths({ id: updatedListing.id }))
 
     return Response.json({
       listing: updatedListing,
