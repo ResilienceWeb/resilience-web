@@ -128,7 +128,7 @@
     "vitest": "5.1.2"
   },
   "overrides": {
-    "eslint": "10.15.0",
+    "eslint": "10.16.0",
     "typescript": "6.0.3"
   },
   "allowScripts": {
