@@ -38,10 +38,10 @@ If the file is missing, ask where the values should come from, then give the use
 
 Either way, ask the user to confirm that:
 
-- `RW_TEST_USER_EMAIL` is an address they receive mail at. The seed makes it the admin account.
+- `RW_TEST_USER_EMAIL` is saved with an address they receive mail at. The seed makes it the admin account. Ask which address, to check it in step 6.
 - `NEXT_PUBLIC_BASE_URL` is set as in `.env.example`. Without it every page fails with `TypeError: Invalid URL` in `app/layout.tsx`.
 
-Done when the compose check is silent and the user has confirmed both.
+Done when the compose check is silent, the user has confirmed both and you know the address.
 
 ## 3. Dependencies
 
@@ -55,11 +55,19 @@ Done when the install exits cleanly and `npm run tsc` passes.
 
 The containers have fixed names (`database`, `mailpit`) and a fixed project name, so **every checkout and worktree shares one database**. Look first with `docker ps -a`.
 
-- Both running: reuse them.
-- Otherwise: `npm run db:up`.
-- A port is taken (the database port, 8025 or 1025): report what holds it (`lsof -nP -iTCP:<port> -sTCP:LISTEN`) and ask how to proceed.
+If both are running, reuse them. Otherwise check the ports **before** starting them. This prints the database port and nothing else from the config:
 
-Done when both containers are running and http://localhost:8025 responds.
+```sh
+docker compose --project-name=resilience-web config --format json | jq -r '.services.database.ports[].published'
+```
+
+Run `lsof -nP -iTCP:<port> -sTCP:LISTEN` for that port, 8025 and 1025.
+
+- All free: `npm run db:up`.
+- A local Postgres holds the database port: Docker can still start, leaving the app talking to the wrong server. Recommend a free port instead: the user changes `DATABASE_PORT`, and the port in `DATABASE_URL` if written there. Stopping their Postgres is the alternative, and a hand off.
+- Anything else holds a port: report what, and ask how to proceed.
+
+Done when both containers are running, nothing else listens on their ports and http://localhost:8025 responds.
 
 ## 5. Schema
 
@@ -89,7 +97,15 @@ Ask whether the database is new or already holds data the user wants.
 
   Both are needed: Prisma 7's reset applies migrations without seeding.
 
-Done when the seed has succeeded or the user has chosen to keep their data.
+A seed succeeds even when it misses `RW_TEST_USER_EMAIL`, falling back to a maintainer's address, so check the admin it created. Take the database name from the `Datasource` line of `npx prisma migrate status`; it can differ from the container's `POSTGRES_DB`.
+
+```sh
+docker exec database sh -c 'psql -U "$POSTGRES_USER" -d "$1" -tAc "select email from users where role = '\''admin'\''"' sh <database-name>
+```
+
+If it isn't the address from step 2, ask the user to correct and save the variable, then hand off the reset and seed above. Check again afterwards.
+
+Done when the admin matches that address, or the user has chosen to keep their data.
 
 ## 7. Verify
 
