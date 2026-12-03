@@ -60,7 +60,11 @@ describe('the related webs picker', () => {
 
     const { user } = renderWebSettings()
 
-    await user.click(await screen.findByRole('combobox'))
+    await user.click(
+      await screen.findByRole('combobox', {
+        name: /Related\/neighbouring webs/,
+      }),
+    )
     await user.click(await screen.findByRole('option', { name: 'Leeds' }))
 
     await waitFor(() =>

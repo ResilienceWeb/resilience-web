@@ -12,8 +12,8 @@ import {
 } from 'react-leaflet'
 import { useRouter } from 'next/navigation'
 import L from 'leaflet'
+import type { MarkerClusterGroup as ClusterGroup } from 'leaflet.markercluster'
 import 'leaflet.markercluster/dist/MarkerCluster.Default.css'
-import 'leaflet.markercluster/dist/MarkerCluster.css'
 import 'leaflet/dist/leaflet.css'
 import { getWebUrl } from '@helpers/config'
 import {
@@ -41,18 +41,22 @@ interface MapProps {
   categories?: { label: string }[]
 }
 
+// leaflet.markercluster 2 ships types written for Leaflet 2, which don't line
+// up with @types/leaflet for 1.9; the runtime class works with both.
+const asLeafletLayer = (group: ClusterGroup) => group as unknown as L.Layer
+
 function MarkerClusterGroup({ items }: { items: any[] }) {
   const map = useMap()
 
   useEffect(() => {
-    let clusterGroup: any = null
+    let clusterGroup: ClusterGroup | null = null
     let cancelled = false
 
     const setupClusterGroup = async () => {
-      await import('leaflet.markercluster')
+      const { MarkerClusterGroup } = await import('leaflet.markercluster')
       if (cancelled) return
 
-      clusterGroup = new (L as any).MarkerClusterGroup({
+      clusterGroup = new MarkerClusterGroup({
         chunkedLoading: true,
         spiderfyOnMaxZoom: true,
         showCoverageOnHover: false,
@@ -106,7 +110,7 @@ function MarkerClusterGroup({ items }: { items: any[] }) {
         clusterGroup.addLayer(marker)
       })
 
-      map.addLayer(clusterGroup)
+      map.addLayer(asLeafletLayer(clusterGroup))
     }
 
     setupClusterGroup()
@@ -114,7 +118,7 @@ function MarkerClusterGroup({ items }: { items: any[] }) {
     return () => {
       cancelled = true
       if (clusterGroup) {
-        map.removeLayer(clusterGroup)
+        map.removeLayer(asLeafletLayer(clusterGroup))
       }
     }
   }, [map, items])
