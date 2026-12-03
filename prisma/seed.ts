@@ -321,6 +321,65 @@ const webs: SeedWeb[] = [
         seekingVolunteers: true,
         createdAt: daysAgo(5),
       },
+      // The listings map only clusters markers that are practically on top of
+      // each other, so these share a venue with the Repair Cafe and Mill Road
+      // Mutual Aid to give it clusters to draw.
+      {
+        title: 'Lion Yard Book Swap',
+        slug: 'lion-yard-book-swap',
+        description:
+          'Bring a book, take a book. A shelf of swaps on the first floor of the library, kept tidy by volunteers.',
+        categoryLabel: 'Community',
+        location: {
+          latitude: 52.200742,
+          longitude: 0.128491,
+          description: 'Cambridge Central Library, 7 Lion Yard, Cambridge',
+        },
+        tags: ['Free', 'Volunteer-run'],
+        createdAt: daysAgo(90),
+      },
+      {
+        title: 'Tenants Advice Drop-in',
+        slug: 'tenants-advice-drop-in',
+        description:
+          'Free advice on deposits, repairs and eviction notices, every Saturday morning in the library meeting room.',
+        categoryLabel: 'Housing',
+        location: {
+          latitude: 52.200742,
+          longitude: 0.128491,
+          description: 'Cambridge Central Library, 7 Lion Yard, Cambridge',
+        },
+        tags: ['Free', 'Wheelchair accessible'],
+        createdAt: daysAgo(60),
+      },
+      {
+        title: 'Seed and Plant Exchange',
+        slug: 'seed-and-plant-exchange',
+        description:
+          'Swap seeds, cuttings and seedlings with other growers, held in the library foyer each spring and autumn.',
+        categoryLabel: 'Environment',
+        location: {
+          latitude: 52.200742,
+          longitude: 0.128491,
+          description: 'Cambridge Central Library, 7 Lion Yard, Cambridge',
+        },
+        tags: ['Free', 'Family friendly'],
+        createdAt: daysAgo(45),
+      },
+      {
+        title: 'Ross Street Cycle Workshop',
+        slug: 'ross-street-cycle-workshop',
+        description:
+          'Learn to fix your own bike with tools and help on hand, in the yard behind the community centre.',
+        categoryLabel: 'Transportation',
+        location: {
+          latitude: 52.198541,
+          longitude: 0.139512,
+          description: 'Ross Street Community Centre, Cambridge',
+        },
+        tags: ['Volunteer-run'],
+        createdAt: daysAgo(30),
+      },
       {
         title: 'Fen Edge Climate Helpline',
         slug: 'fen-edge-climate-helpline',
