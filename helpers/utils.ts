@@ -46,6 +46,13 @@ export const generateSlug = (title: string) => {
     .trim()
 }
 
+/**
+ * Whether a URL segment could be a web or listing slug. Pages check this before
+ * querying, so scanner probes like `/service_account.json` never open a database
+ * connection — a burst of them once exhausted the pooler's connection limit.
+ */
+export const isSlug = (segment: string) => /^[a-z0-9-]+$/.test(segment)
+
 export const removeNonAlphaNumeric = (str: string) => {
   return str.replace(/[^\w\s]/gi, '')
 }

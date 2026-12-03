@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { fetchPlaceCalEvents, getPlaceCalNeighbourhoodId } from '@/lib/placecal'
 import prisma from '@prisma-rw'
 import { metaDescription } from '@helpers/metaDescription'
+import { isSlug } from '@helpers/utils'
 import { otherWebs, visibleWebPlacements } from '@db/listingRepository'
 import { getAllWebs } from '@db/webRepository'
 import Web from './Web'
@@ -49,8 +50,12 @@ export default async function WebPage(props) {
  * Wrapped in `cache()` because `getData` and `generateMetadata` both need the
  * web, and Next only dedupes `fetch`, not Prisma.
  */
-const getWebForPage = cache(async (webSlug: string) =>
-  prisma.web.findFirst({
+const getWebForPage = cache(async (webSlug: string) => {
+  if (!isSlug(webSlug)) {
+    return null
+  }
+
+  return prisma.web.findFirst({
     where: {
       slug: webSlug,
       deletedAt: null,
@@ -73,8 +78,8 @@ const getWebForPage = cache(async (webSlug: string) =>
         },
       },
     },
-  }),
-)
+  })
+})
 
 export async function generateMetadata(props): Promise<Metadata> {
   const params = await props.params
@@ -136,6 +141,10 @@ type DataType = {
 }
 
 async function getData({ webSlug }): Promise<DataType> {
+  if (!isSlug(webSlug)) {
+    return null
+  }
+
   // The categories query filters on the slug itself, so it needn't wait for
   // the web.
   const [webData, categories] = await Promise.all([
