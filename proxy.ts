@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
+import { isProbePath } from './lib/probe-paths'
 
 export default function middleware(req: NextRequest) {
   const url = req.nextUrl.clone()
@@ -7,26 +8,7 @@ export default function middleware(req: NextRequest) {
   // Get pathname of request (e.g. /blog-slug)
   const { pathname } = req.nextUrl
 
-  // Block common scanner/bot paths early to prevent unnecessary processing
-  const scannerPatterns = [
-    '.php',
-    '.asp',
-    '.aspx',
-    '.jsp',
-    '.cgi',
-    'wp-',
-    'wordpress',
-    'xmlrpc',
-    '.env',
-    '.git',
-    'phpmyadmin',
-    '.sql',
-    'backup',
-  ]
-
-  if (
-    scannerPatterns.some((pattern) => pathname.toLowerCase().includes(pattern))
-  ) {
+  if (isProbePath(pathname)) {
     return new Response(null, { status: 404 })
   }
 
