@@ -8,8 +8,8 @@ import {
   HydrationBoundary,
 } from '@tanstack/react-query'
 import { getSessionSafe } from '@auth'
-import { REMOTE_URL } from '@helpers/config'
 import LayoutContainer from '@components/admin/layout-container'
+import { getUserAllWebAccess } from '@db/webAccessRepository'
 import Providers from './providers'
 
 export const metadata: Metadata = {
@@ -21,12 +21,11 @@ export const metadata: Metadata = {
   },
 }
 
-async function fetchMyWebAccessHydrate() {
-  const response = await fetch(`${REMOTE_URL}/api/web-access`, {
-    headers: await headers(),
-  })
-  const data = await response.json()
-  return data.webAccess
+// Round-trip through JSON so the hydrated data matches what `/api/web-access`
+// returns when the client refetches: dates as strings, not Date objects.
+async function getMyWebAccess(email: string) {
+  const webAccess = await getUserAllWebAccess(email)
+  return JSON.parse(JSON.stringify(webAccess))
 }
 
 export default async function Layout({ children }) {
@@ -36,9 +35,11 @@ export default async function Layout({ children }) {
   }
 
   const queryClient = new QueryClient()
+  // The key must match the one useMyWebAccess reads on the client, which has no email in it.
+  // eslint-disable-next-line @tanstack/query/exhaustive-deps
   await queryClient.prefetchQuery({
     queryKey: ['my-web-access'],
-    queryFn: fetchMyWebAccessHydrate,
+    queryFn: () => getMyWebAccess(session.user.email),
   })
 
   return (
