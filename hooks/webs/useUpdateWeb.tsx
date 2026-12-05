@@ -20,11 +20,6 @@ export default function useUpdateWeb() {
 
   const { data, isPending, isSuccess, mutate } = useMutation({
     mutationFn: updateWebRequest,
-    onMutate: (newWeb) => {
-      queryClient.setQueryData(['webs', { webSlug: newWeb.slug }], newWeb)
-      // TODO: set query data for list of webs
-      return { newWeb }
-    },
     onSettled: () => {
       void queryClient.invalidateQueries({
         queryKey: ['webs'],

@@ -19,17 +19,6 @@ export default function useUpdateTag() {
 
   return useMutation({
     mutationFn: updateTagRequest,
-    onMutate: (newTag) => {
-      const previousTags = queryClient.getQueryData(['tags'])
-      queryClient.setQueryData(['tags'], newTag)
-      return { previousTags, newTag }
-    },
-    onError: (_err, _newTag, context) => {
-      queryClient.setQueryData(
-        ['tags', context?.newTag.id],
-        context?.previousTags,
-      )
-    },
     onSettled: () => {
       void queryClient.invalidateQueries({
         queryKey: ['tags'],

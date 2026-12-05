@@ -28,14 +28,6 @@ export default function useCreateListing() {
 
   return useMutation({
     mutationFn: createListingRequest,
-    onMutate: (newListing) => {
-      const previousListings = queryClient.getQueryData(['listings', 'list'])
-      queryClient.setQueryData(['listings', newListing.id], newListing)
-      return { previousListings, newListing }
-    },
-    onError: (_err, _newListing, context) => {
-      queryClient.setQueryData(['listings'], context?.previousListings)
-    },
     onSuccess: (listing) => {
       captureEvent('listing-created', {
         listingSlug: listing?.slug,

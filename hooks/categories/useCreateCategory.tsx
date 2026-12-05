@@ -25,11 +25,6 @@ export default function useCreateCategory() {
 
   return useMutation({
     mutationFn: createCategoryRequest,
-    onMutate: (newCategory) => {
-      const previousCategories = queryClient.getQueryData(['categories'])
-      queryClient.setQueryData(['categories'], newCategory)
-      return { previousCategories }
-    },
     onSettled: () => {
       void queryClient.invalidateQueries({
         queryKey: ['categories'],

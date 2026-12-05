@@ -23,13 +23,6 @@ export default function useCreateWeb() {
   const queryClient = useQueryClient()
   const { data, isPending, isSuccess, isError, error, mutate } = useMutation({
     mutationFn: createWebRequest,
-    onMutate: (newWeb) => {
-      const previousWebs = queryClient.getQueryData([
-        'webs',
-        { withAdminInfo: false },
-      ])
-      return { previousWebs, newWeb }
-    },
     onSuccess: (_data, variables) => {
       captureEvent('web-created', { webSlug: variables.slug })
       queryClient.invalidateQueries({
