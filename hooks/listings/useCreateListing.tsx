@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { apiFetch } from '@helpers/api'
 import { captureEvent } from '@helpers/posthog'
 import { useAppContext } from '@store/hooks'
 
@@ -12,13 +13,10 @@ async function createListingRequest(listingData) {
     }
   })
 
-  const response = await fetch('/api/listings', {
+  const { listing } = await apiFetch('/api/listings', {
     method: 'POST',
     body: formData,
   })
-
-  const data = await response.json()
-  const { listing } = data
   return listing
 }
 

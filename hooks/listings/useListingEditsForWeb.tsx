@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { apiFetch } from '@helpers/api'
 
 async function fetchListingEditsForWebRequest({ queryKey }) {
   const [_queryKey, { webSlug, includeAccepted }] = queryKey
@@ -6,11 +7,9 @@ async function fetchListingEditsForWebRequest({ queryKey }) {
   if (includeAccepted) {
     params.append('includeAccepted', 'true')
   }
-  const response = await fetch(
+  const { listingEdits } = await apiFetch(
     `/api/webs/${webSlug}/listing-edits?${params.toString()}`,
   )
-  const data = await response.json()
-  const { listingEdits } = data
   return listingEdits
 }
 

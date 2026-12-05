@@ -1,4 +1,5 @@
 import { useMutation } from '@tanstack/react-query'
+import { apiFetch } from '@helpers/api'
 
 async function createListingEditRequest(listingData) {
   const formData = new FormData()
@@ -16,16 +17,13 @@ async function createListingEditRequest(listingData) {
     }
   })
 
-  const response = await fetch(
+  const { listing } = await apiFetch(
     `/api/listings/${listingData.slug}/edit?web=${listingData.webSlug}`,
     {
       method: 'POST',
       body: formData,
     },
   )
-
-  const data = await response.json()
-  const { listing } = data
   return listing
 }
 

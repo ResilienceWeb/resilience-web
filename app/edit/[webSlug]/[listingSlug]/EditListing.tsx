@@ -7,14 +7,14 @@ import ListingFormSimplified from '@components/admin/listing-form/ListingFormSim
 import Layout from '@components/layout'
 import { Button } from '@components/ui/button'
 import { Spinner } from '@components/ui/spinner'
-import useCategoriesPublic from '@hooks/categories/useCategoriesPublic'
+import useCategories from '@hooks/categories/useCategories'
 import useCreateListingEdit from '@hooks/listings/useCreateListingEdit'
 import useListingEdits from '@hooks/listings/useListingEdits'
 import useWeb from '@hooks/webs/useWeb'
 
 export default function EditListing({ listing, webSlug }) {
   const router = useRouter()
-  const { categories, isPending: isCategoriesLoading } = useCategoriesPublic({
+  const { categories, isPending: isCategoriesLoading } = useCategories({
     webSlug,
   })
   const { web } = useWeb({ webSlug })

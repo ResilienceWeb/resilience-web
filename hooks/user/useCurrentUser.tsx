@@ -1,11 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
 import { useSession } from '@auth-client'
+import { apiFetch } from '@helpers/api'
 
 async function getUserRequest() {
-  const response = await fetch(`/api/users`)
-
-  const responseJson = await response.json()
-  const { data: user } = responseJson
+  const { data: user } = await apiFetch('/api/users')
   return user
 }
 

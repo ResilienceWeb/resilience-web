@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useSession } from '@auth-client'
+import { apiFetch } from '@helpers/api'
 
 export type NotificationItem = {
   id: number
@@ -14,10 +15,8 @@ export type NotificationItem = {
 }
 
 async function fetchNotifications(): Promise<NotificationItem[]> {
-  const res = await fetch('/api/notifications')
-  if (!res.ok) throw new Error('Failed to load notifications')
-  const json = await res.json()
-  return (json?.items ?? []) as NotificationItem[]
+  const { items } = await apiFetch('/api/notifications')
+  return items ?? []
 }
 
 export default function useNotifications() {

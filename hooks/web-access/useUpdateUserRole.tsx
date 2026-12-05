@@ -1,6 +1,7 @@
 import { WebRole } from '@prisma-client'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
+import { apiFetch } from '@helpers/api'
 
 interface UpdateUserRoleParams {
   webId?: number
@@ -9,23 +10,8 @@ interface UpdateUserRoleParams {
   role: WebRole
 }
 
-async function updateUserRoleRequest(params: UpdateUserRoleParams) {
-  const response = await fetch('/api/web-access', {
-    method: 'PUT',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(params),
-  })
-
-  if (!response.ok) {
-    const error = await response.json()
-    throw new Error(
-      error.error || "We couldn't update this person's role. Please try again.",
-    )
-  }
-
-  return response.json()
+function updateUserRoleRequest(params: UpdateUserRoleParams) {
+  return apiFetch('/api/web-access', { method: 'PUT', json: params })
 }
 
 export default function useUpdateUserRole() {

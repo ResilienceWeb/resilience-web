@@ -149,7 +149,7 @@ export default function WebSettingsPage() {
   const { web: webData, isPending: isLoadingWeb } = useWeb({
     webSlug: selectedWebSlug,
   })
-  const { updateWeb, isPending, isSuccess } = useUpdateWeb()
+  const { updateWeb, isPending, isSuccess, error } = useUpdateWeb()
 
   const methods = useForm<WebSettingsForm>({
     resolver: zodResolver(webSettingsSchema),
@@ -196,6 +196,12 @@ export default function WebSettingsPage() {
       toast.success('Web updated successfully')
     }
   }, [isSuccess])
+
+  useEffect(() => {
+    if (error) {
+      toast.error(`Unable to update web: ${error.message}`)
+    }
+  }, [error])
 
   const onSubmit = (data: WebSettingsForm) => {
     const dataToSubmit: any = {

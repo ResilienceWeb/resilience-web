@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
+import { apiFetch } from '@helpers/api'
 
 interface RemoveWebAccessParams {
   webId?: number
@@ -7,24 +8,8 @@ interface RemoveWebAccessParams {
   userEmail: string
 }
 
-async function removeWebAccessRequest(params: RemoveWebAccessParams) {
-  const response = await fetch('/api/web-access', {
-    method: 'DELETE',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(params),
-  })
-
-  if (!response.ok) {
-    const error = await response.json()
-    throw new Error(
-      error.error ||
-        "We couldn't remove this person from the web. Please try again.",
-    )
-  }
-
-  return response.json()
+function removeWebAccessRequest(params: RemoveWebAccessParams) {
+  return apiFetch('/api/web-access', { method: 'DELETE', json: params })
 }
 
 export default function useRemoveWebAccess() {

@@ -1,19 +1,11 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { apiFetch } from '@helpers/api'
 
 async function applyListingEditRequest({ listingId, listingEditId }) {
-  const response = await fetch(`/api/listing/${listingId}/apply-edit`, {
+  const { listing } = await apiFetch(`/api/listing/${listingId}/apply-edit`, {
     method: 'POST',
-    body: JSON.stringify({
-      listingEditId,
-    }),
+    json: { listingEditId },
   })
-
-  if (!response.ok) {
-    throw new Error('Failed to apply listing edit')
-  }
-
-  const data = await response.json()
-  const { listing } = data
   return listing
 }
 

@@ -1,14 +1,12 @@
 import type { Web } from '@prisma-client'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { apiFetch } from '@helpers/api'
 
 const updateWebFeatureRequest = async (webData) => {
-  const response = await fetch(`/api/webs/${webData.slug}`, {
+  const { web } = await apiFetch<{ web: Web }>(`/api/webs/${webData.slug}`, {
     method: 'PATCH',
-    body: JSON.stringify(webData),
+    json: webData,
   })
-
-  const data: { web: Web } = await response.json()
-  const { web } = data
   return web
 }
 
