@@ -3,13 +3,14 @@ import type { NetworkData } from '@/app/[subdomain]/Web'
 /**
  * Builds the `data` prop the web page receives: its network data. Tests
  * describe listings in plain terms and this puts them in the page's shape.
+ * Like the real page, it carries no descriptions: stub them with
+ * `stubWebDescriptions`, keyed by the slug made from the title.
  */
 
 export interface ListingFixture {
   title: string
   category: string
   image?: string
-  description?: string
   tags?: string[]
   seekingVolunteers?: boolean
   featured?: string | null
@@ -34,7 +35,6 @@ export function webData(
     id: index + 1,
     label: listing.title,
     image: listing.image ?? '',
-    description: listing.description ?? `About ${listing.title}`,
     group: 'listing',
     slug: listing.title.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
     category: { label: listing.category, color: '#b0e3c1' },

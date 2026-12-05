@@ -179,7 +179,6 @@ async function getData({ webSlug }): Promise<DataType> {
               select: {
                 id: true,
                 title: true,
-                description: true,
                 image: true,
                 seekingVolunteers: true,
                 website: true,
@@ -252,7 +251,6 @@ async function getData({ webSlug }): Promise<DataType> {
       const {
         id: listingId,
         title,
-        description,
         image,
         socials,
         actions,
@@ -268,10 +266,11 @@ async function getData({ webSlug }): Promise<DataType> {
 
       const isNew = webIsOlderThanTwoMonths && createdAt > twoWeeksAgo
 
+      // No description: it was the bulk of the page, so the client loads it
+      // on demand from /api/webs/[slug]/descriptions.
       const transformedNode: any = {
         id: `listing-${listingId}`,
         title,
-        description,
         image: image ?? '',
         location,
         socials,
