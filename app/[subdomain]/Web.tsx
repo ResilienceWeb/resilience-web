@@ -39,9 +39,15 @@ const ListingsMap = dynamic(() => import('@components/listings-map'), {
 
 export const CENTRAL_NODE_ID = 999
 
+export type NetworkEdge = {
+  from: string | number
+  to: string | number
+  dashes?: boolean
+}
+
 export type NetworkData = {
   nodes: ListingNodeType[]
-  edges: any[]
+  edges: NetworkEdge[]
 }
 
 export type RelatedWeb = {

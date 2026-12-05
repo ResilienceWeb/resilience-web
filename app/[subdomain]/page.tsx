@@ -7,7 +7,7 @@ import { metaDescription } from '@helpers/metaDescription'
 import { isSlug } from '@helpers/utils'
 import { otherWebs, visibleWebPlacements } from '@db/listingRepository'
 import { getAllWebs } from '@db/webRepository'
-import Web from './Web'
+import Web, { type NetworkEdge } from './Web'
 
 const CENTRAL_NODE_ID = 999
 
@@ -119,7 +119,7 @@ export async function generateStaticParams() {
 }
 
 type DataType = {
-  data: { nodes: any[]; edges: any[] }
+  data: { nodes: any[]; edges: NetworkEdge[] }
   categories: Array<{ label: string; color: string; icon: string }>
   tags: Array<{ id: number; label: string; icon: string | null }>
   webData: {
@@ -230,21 +230,7 @@ async function getData({ webSlug }): Promise<DataType> {
     return null
   }
 
-  const categoriesCount = categories.length
-  const categoryNodePositions = drawCirclePoints(
-    categoriesCount,
-    categoriesCount * 150,
-    {
-      x: 0,
-      y: 0,
-    },
-  )
-  const categoryPositions = {}
-  categories.forEach((category, index) => {
-    categoryPositions[category.id] = categoryNodePositions[index]
-  })
-
-  const transformedData = {
+  const transformedData: DataType['data'] = {
     nodes: [],
     edges: [],
   }
@@ -333,52 +319,21 @@ async function getData({ webSlug }): Promise<DataType> {
         }
         relationEdgeKeys.add(`${from}|${to}`)
 
-        transformedData.edges.push({
-          from,
-          to,
-          dashes: true,
-          physics: false,
-          smooth: {
-            enabled: true,
-            type: 'continuous',
-            roundness: 0,
-          },
-        })
+        transformedData.edges.push({ from, to, dashes: true })
       })
 
       transformedData.edges.push({
         from: category.id * 1000,
         to: `listing-${listingId}`,
-        length: category.listings.length * 15,
-        smooth: {
-          enabled: true,
-          type: 'continuous',
-          roundness: 0,
-        },
       })
     })
   })
 
-  // Main node
   transformedData.nodes.push({
     id: CENTRAL_NODE_ID,
     label: webData.title,
     color: '#fcba03',
     group: 'central-node',
-    font: {
-      size: 56,
-    },
-    fixed: {
-      x: true,
-      y: true,
-    },
-    shape: 'box',
-    shapeProperties: {
-      borderRadius: 3,
-    },
-    margin: 10,
-    borderWidthSelected: 2,
-    widthConstraint: false,
   })
 
   for (const category of categories) {
@@ -392,17 +347,7 @@ async function getData({ webSlug }): Promise<DataType> {
     })
 
     // From main node to category node
-    transformedData.edges.push({
-      from: CENTRAL_NODE_ID,
-      to: categoryId,
-      width: 2,
-      selectedWidth: 3,
-      smooth: {
-        enabled: true,
-        type: 'continuous',
-        roundness: 0,
-      },
-    })
+    transformedData.edges.push({ from: CENTRAL_NODE_ID, to: categoryId })
   }
 
   const relatedWebs = webData.relations
@@ -414,18 +359,7 @@ async function getData({ webSlug }): Promise<DataType> {
       group: 'related-web',
     })
 
-    transformedData.edges.push({
-      from: CENTRAL_NODE_ID,
-      to: relatedWebId,
-      width: 2,
-      selectedWidth: 3,
-      length: 200,
-      smooth: {
-        enabled: true,
-        type: 'continuous',
-        roundness: 0,
-      },
-    })
+    transformedData.edges.push({ from: CENTRAL_NODE_ID, to: relatedWebId })
   }
 
   // Label-sorted, as the client hook sorted them: the category's index here is
@@ -461,23 +395,6 @@ async function getData({ webSlug }): Promise<DataType> {
     // @ts-ignore
     webData,
   }
-}
-
-function drawCirclePoints(points, radius, center) {
-  const positions = []
-  const slice = (2 * Math.PI) / points
-  for (let i = 0; i < points; i++) {
-    const angle = slice * i
-
-    const radiusToUse = i % 2 === 1 ? radius / 2 : radius
-    const newX = Math.round(center.x + radiusToUse * Math.cos(angle))
-    const newY = Math.round(center.y + radiusToUse * Math.sin(angle))
-    const p = { x: newX, y: newY }
-
-    positions.push(p)
-  }
-
-  return positions
 }
 
 export const dynamicParams = true

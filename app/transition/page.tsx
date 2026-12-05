@@ -6,7 +6,7 @@ import {
 } from '@tanstack/react-query'
 import { FEATURES } from '@helpers/features'
 import { generateSlug } from '@helpers/utils'
-import Web, { CENTRAL_NODE_ID } from '../[subdomain]/Web'
+import Web, { CENTRAL_NODE_ID, type NetworkEdge } from '../[subdomain]/Web'
 import {
   CATEGORY_COLOR_MAPPING,
   TAG_COLOR_MAPPING,
@@ -91,13 +91,6 @@ async function getData() {
           label: 'Transition UK',
           color: '#fcba03',
           group: 'central-node',
-          font: { size: 56 },
-          fixed: { x: true, y: true },
-          shape: 'box',
-          shapeProperties: { borderRadius: 3 },
-          margin: 10,
-          borderWidthSelected: 2,
-          widthConstraint: false,
         },
       ],
       edges: [],
@@ -110,7 +103,7 @@ async function getData() {
 
 function transformData(data) {
   const nodes = []
-  const edges = []
+  const edges: NetworkEdge[] = []
   const categories = []
   const tags = []
 
@@ -176,51 +169,7 @@ function transformData(data) {
     label: 'Transition UK',
     color: '#fcba03',
     group: 'central-node',
-    font: {
-      size: 56,
-    },
-    fixed: {
-      x: true,
-      y: true,
-    },
-    shape: 'box',
-    shapeProperties: {
-      borderRadius: 3,
-    },
-    margin: 10,
-    borderWidthSelected: 2,
-    widthConstraint: false,
   })
-
-  // Mapping based on tags
-  // tags.forEach((tag) => {
-  //   nodes.push({
-  //     id: tag.id,
-  //     label: tag.label,
-  //     color: '#c3c4c7',
-  //     group: 'category',
-  //   })
-
-  //   edges.push({
-  //     from: CENTRAL_NODE_ID,
-  //     to: tag.id,
-  //     width: 2,
-  //     selectedWidth: 3,
-  //     length: 600,
-  //     smooth: {
-  //       enabled: true,
-  //       type: 'continuous',
-  //       roundness: 0,
-  //     },
-  //   })
-
-  //   tag.itemIds.forEach((itemId) => {
-  //     edges.push({
-  //       from: tag.id,
-  //       to: itemId,
-  //     })
-  //   })
-  // })
 
   // Mapping based on categories
   let categoryIndex = 1
@@ -235,18 +184,7 @@ function transformData(data) {
     categoryIndex++
 
     // From central node to category node
-    edges.push({
-      from: CENTRAL_NODE_ID,
-      to: categoryId,
-      width: 2,
-      selectedWidth: 3,
-      length: 600,
-      smooth: {
-        enabled: true,
-        type: 'continuous',
-        roundness: 0,
-      },
-    })
+    edges.push({ from: CENTRAL_NODE_ID, to: categoryId })
 
     // From category node to all subitems
     nodesGroupedByCategory[category].forEach((item) => {
