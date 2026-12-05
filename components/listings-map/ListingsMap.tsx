@@ -1,6 +1,13 @@
 'use client'
 
-import { useEffect, useMemo, useState, useRef, useCallback } from 'react'
+import {
+  type RefObject,
+  useEffect,
+  useMemo,
+  useState,
+  useRef,
+  useCallback,
+} from 'react'
 import { BsArrowsFullscreen } from 'react-icons/bs'
 import { HiChevronDown, HiChevronUp } from 'react-icons/hi'
 import {
@@ -10,7 +17,7 @@ import {
   useMap,
   ZoomControl,
 } from 'react-leaflet'
-import { useRouter } from 'next/navigation'
+import { useParams, useRouter } from 'next/navigation'
 import L from 'leaflet'
 import type { MarkerClusterGroup as ClusterGroup } from 'leaflet.markercluster'
 import 'leaflet.markercluster/dist/MarkerCluster.Default.css'
@@ -20,10 +27,12 @@ import {
   createCustomIcon,
   createClusterIcon,
   createRelatedWebIcon,
+  escapeHtml,
 } from '@helpers/map'
 import Item from '@components/main-list/item'
 import { Button } from '@components/ui/button'
 import { Spinner } from '@components/ui/spinner'
+import useWebDescriptions from '@hooks/webs/useWebDescriptions'
 
 interface RelatedWeb {
   slug: string
@@ -45,7 +54,44 @@ interface MapProps {
 // up with @types/leaflet for 1.9; the runtime class works with both.
 const asLeafletLayer = (group: ClusterGroup) => group as unknown as L.Layer
 
-function MarkerClusterGroup({ items }: { items: any[] }) {
+const POPUP_EXCERPT_LENGTH = 100
+
+function descriptionExcerpt(html: string): string {
+  // An inert document: nothing in it runs or loads.
+  const text =
+    new DOMParser().parseFromString(html, 'text/html').body.textContent ?? ''
+  const trimmed = text.replace(/\s+/g, ' ').trim()
+  return trimmed.length > POPUP_EXCERPT_LENGTH
+    ? trimmed.substring(0, POPUP_EXCERPT_LENGTH) + '...'
+    : trimmed
+}
+
+function popupContent(item, description: string | undefined): string {
+  const excerpt = description ? descriptionExcerpt(description) : ''
+
+  return `
+    <div class="flex flex-col gap-2 p-2">
+      <h3 class="text-lg font-bold">${escapeHtml(item.label)}</h3>
+      ${excerpt ? `<p class="m-0 text-sm text-gray-600">${escapeHtml(excerpt)}</p>` : ''}
+      ${
+        item.category
+          ? `<div class="size-fit inline-flex items-center rounded-full px-2 py-1 text-xs font-medium" style="background-color: ${item.category.color}20; color: ${item.category.color}">
+          ${escapeHtml(item.category.label)}
+        </div>`
+          : ''
+      }
+      <a href="/${item.slug}" class="text-sm text-blue-600 hover:underline">View details</a>
+    </div>
+  `
+}
+
+function MarkerClusterGroup({
+  items,
+  descriptionsRef,
+}: {
+  items: any[]
+  descriptionsRef: RefObject<Record<string, string> | undefined>
+}) {
   const map = useMap()
 
   useEffect(() => {
@@ -83,30 +129,14 @@ function MarkerClusterGroup({ items }: { items: any[] }) {
         // Expose the category so cluster icons can render its members.
         ;(marker as any).itemCategory = item.category
 
-        const popupContent = `
-          <div class="flex flex-col gap-2 p-2">
-            <h3 class="text-lg font-bold">${item.label}</h3>
-            ${
-              item.description
-                ? `<p class="m-0 text-sm text-gray-600">${
-                    item.description.length > 100
-                      ? item.description.substring(0, 100) + '...'
-                      : item.description
-                  }</p>`
-                : ''
-            }
-            ${
-              item.category
-                ? `<div class="size-fit inline-flex items-center rounded-full px-2 py-1 text-xs font-medium" style="background-color: ${item.category.color}20; color: ${item.category.color}">
-                ${item.category.label}
-              </div>`
-                : ''
-            }
-            <a href="/${item.slug}" class="text-sm text-blue-600 hover:underline">View details</a>
-          </div>
-        `
-
-        marker.bindPopup(popupContent)
+        // Built when opened, so it can use descriptions that arrived after
+        // the markers were placed.
+        marker.bindPopup(() =>
+          popupContent(
+            item,
+            item.description ?? descriptionsRef.current?.[item.slug],
+          ),
+        )
         clusterGroup.addLayer(marker)
       })
 
@@ -121,7 +151,7 @@ function MarkerClusterGroup({ items }: { items: any[] }) {
         map.removeLayer(asLeafletLayer(clusterGroup))
       }
     }
-  }, [map, items])
+  }, [map, items, descriptionsRef])
 
   return null
 }
@@ -147,6 +177,18 @@ function ListingsMap({ items = [], relatedWebs = [], categories }: MapProps) {
   const [isFullScreen, setIsFullScreen] = useState(false)
   const [isUnmappedPanelOpen, setIsUnmappedPanelOpen] = useState(false)
   const mapContainerRef = useRef<HTMLDivElement>(null)
+
+  // A web page's listings come without their description; the Transition
+  // page's carry their own.
+  const { subdomain } = useParams<{ subdomain?: string }>()
+  const { descriptions } = useWebDescriptions(
+    subdomain,
+    items.some((item) => item.description === undefined),
+  )
+  const descriptionsRef = useRef(descriptions)
+  useEffect(() => {
+    descriptionsRef.current = descriptions
+  }, [descriptions])
 
   const categoriesIndexes = useMemo(() => {
     const obj: Record<string, number> = {}
@@ -314,7 +356,10 @@ function ListingsMap({ items = [], relatedWebs = [], categories }: MapProps) {
                 <FitBoundsToMarkers markers={markerPositions} />
               )}
 
-              <MarkerClusterGroup items={listingsWithCoordinates} />
+              <MarkerClusterGroup
+                items={listingsWithCoordinates}
+                descriptionsRef={descriptionsRef}
+              />
 
               {relatedWebs.map((web) => (
                 <Marker
