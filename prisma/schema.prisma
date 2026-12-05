@@ -220,7 +220,6 @@ model ListingPlacement {
 
   @@unique([listingId, webId], name: "listingPlacementPair")
   @@unique([webId, slug], name: "webSlug")
-  @@index([webId])
   // Serves the per-web category listing counts in /api/categories as an
   // index-only scan
   @@index([webId, categoryId])
@@ -238,6 +237,8 @@ model ListingSocialMedia {
   listingEdit   ListingEdit? @relation(fields: [listingEditId], references: [id])
   listingEditId Int?
 
+  @@index([listingId])
+  @@index([listingEditId])
   @@map("listing_social_media")
 }
 
@@ -252,6 +253,8 @@ model ListingAction {
   ListingEdit   ListingEdit? @relation(fields: [listingEditId], references: [id])
   listingEditId Int?
 
+  @@index([listingId])
+  @@index([listingEditId])
   @@map("listing_action")
 }
 
