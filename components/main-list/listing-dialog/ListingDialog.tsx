@@ -28,6 +28,7 @@ import {
   DialogTitle,
 } from '@components/ui/dialog'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@components/ui/tooltip'
+import useWebDescriptions from '@hooks/webs/useWebDescriptions'
 
 interface DialogProps {
   isOpen: boolean
@@ -45,6 +46,16 @@ const ListingDialog = ({
   isFullScreen = false,
 }: DialogProps) => {
   const { subdomain } = useParams<{ subdomain: string }>()
+  // A web page's listings come without their description; the Transition
+  // page's carry their own.
+  const needsDescription = isOpen && item.description === undefined
+  const { descriptions, isLoading: isDescriptionLoading } = useWebDescriptions(
+    subdomain,
+    needsDescription,
+  )
+  const description = needsDescription
+    ? descriptions?.[item.slug]
+    : item.description
 
   const websiteSanitized = sanitizeLink(item.website)
 
@@ -191,7 +202,19 @@ const ListingDialog = ({
           )}
 
           <div className="my-4 prose prose-base prose-headings:font-semibold prose-a:text-blue-600 mb-12 max-w-none">
-            <RichText html={item.description} />
+            {isDescriptionLoading ? (
+              <div
+                role="status"
+                aria-label="Loading description"
+                className="not-prose space-y-2"
+              >
+                <div className="h-4 w-full animate-pulse rounded bg-gray-200" />
+                <div className="h-4 w-full animate-pulse rounded bg-gray-200" />
+                <div className="h-4 w-2/3 animate-pulse rounded bg-gray-200" />
+              </div>
+            ) : (
+              <RichText html={description} />
+            )}
           </div>
 
           {item.actions && item.actions.length > 0 && (

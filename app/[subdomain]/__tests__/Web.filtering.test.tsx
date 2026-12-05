@@ -1,4 +1,6 @@
 import { webData } from '@/test/fixtures/web'
+import { stubWebDescriptions } from '@/test/msw/handlers'
+import { server } from '@/test/msw/server'
 import { renderPage } from '@/test/render'
 import { screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
@@ -89,15 +91,16 @@ describe('the web page listing filters', () => {
   })
 
   it('matches on description as well as title', async () => {
+    server.use(
+      stubWebDescriptions({
+        'repair-cafe': '<p>Volunteers fix bicycles every Sunday</p>',
+      }),
+    )
     const { user } = renderPage(
       <Web
         data={webData([
           { title: 'Bike Kitchen', category: 'Transportation' },
-          {
-            title: 'Repair Cafe',
-            category: 'Community',
-            description: 'Volunteers fix bicycles every Sunday',
-          },
+          { title: 'Repair Cafe', category: 'Community' },
         ])}
         categories={CATEGORIES}
         tags={TAGS}
@@ -112,8 +115,9 @@ describe('the web page listing filters', () => {
 
     await user.type(await screen.findByPlaceholderText('Search'), 'bicycles')
 
-    await expectVisible(['Repair Cafe'])
+    // Hidden first: until the search applies, both are visible anyway.
     await expectHidden(['Bike Kitchen'])
+    await expectVisible(['Repair Cafe'])
   })
 
   it('offers to propose a listing when nothing matches', async () => {

@@ -24,6 +24,7 @@ import MainList from '@components/main-list'
 import { Button } from '@components/ui/button'
 import { Spinner } from '@components/ui/spinner'
 import useIsMobile from '@hooks/application/useIsMobile'
+import useWebDescriptions from '@hooks/webs/useWebDescriptions'
 
 const NetworkComponent = dynamic(() => import('@components/network'), {
   ssr: false,
@@ -138,6 +139,11 @@ const Web = ({
 
   const [searchTerm, setSearchTerm] = useState('')
   const [searchTermValue] = useDebounceValue(searchTerm, 500)
+  // Until they arrive, a search matches on titles alone.
+  const { descriptions } = useWebDescriptions(
+    webSlug,
+    Boolean(searchTermValue) && !isTransitionMode,
+  )
   const handleSearchTermChange = (event) => setSearchTerm(event.target.value)
   const handleClearSearchTermValue = () => setSearchTerm('')
 
@@ -270,10 +276,11 @@ const Web = ({
           removeNonAlphaNumeric(item.label)
             .toLowerCase()
             .includes(searchTermValue.toLowerCase()) ||
-          (item.description &&
-            removeNonAlphaNumeric(item.description)
-              .toLowerCase()
-              .includes(searchTermValue.toLowerCase())),
+          removeNonAlphaNumeric(
+            item.description ?? descriptions?.[item.slug] ?? '',
+          )
+            .toLowerCase()
+            .includes(searchTermValue.toLowerCase()),
       )
     }
 
