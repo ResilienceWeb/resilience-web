@@ -24,11 +24,6 @@ export default function useCreateTag() {
 
   return useMutation({
     mutationFn: createTagRequest,
-    onMutate: (newTag) => {
-      const previousTags = queryClient.getQueryData(['tags'])
-      queryClient.setQueryData(['tags'], newTag)
-      return { previousTags }
-    },
     onSettled: () => {
       void queryClient.invalidateQueries({
         queryKey: ['tags'],

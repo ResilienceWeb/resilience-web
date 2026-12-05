@@ -17,9 +17,6 @@ export default function useDeleteCategory() {
 
   return useMutation({
     mutationFn: deleteCategoryRequest,
-    onMutate: (data) => {
-      queryClient.setQueryData(['categories', { webSlug, id: data.id }], data)
-    },
     onSettled: () => {
       void queryClient.invalidateQueries({
         queryKey: ['categories', { webSlug }],

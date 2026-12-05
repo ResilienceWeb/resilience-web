@@ -17,10 +17,6 @@ export default function useUpdateWebFeature() {
 
   const { data, isPending, isSuccess, mutate } = useMutation({
     mutationFn: updateWebFeatureRequest,
-    onMutate: (newWeb) => {
-      queryClient.setQueryData(['webs', { webSlug: newWeb.slug }], newWeb)
-      return { newWeb }
-    },
     onSettled: () => {
       void queryClient.invalidateQueries({
         queryKey: ['webs'],

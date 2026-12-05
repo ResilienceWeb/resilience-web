@@ -17,9 +17,6 @@ export default function useDeleteTag() {
 
   return useMutation({
     mutationFn: deleteTagRequest,
-    onMutate: (data) => {
-      queryClient.setQueryData(['tags', { webSlug, id: data.id }], data)
-    },
     onSettled: () => {
       void queryClient.invalidateQueries({
         queryKey: ['tags', { webSlug }],
