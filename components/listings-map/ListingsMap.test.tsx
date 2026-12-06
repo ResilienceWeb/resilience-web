@@ -1,6 +1,6 @@
 import { renderPage } from '@/test/render'
 import { screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import ListingsMap from './ListingsMap'
 
 const ITEMS = [
@@ -15,17 +15,33 @@ const ITEMS = [
 ]
 
 describe('ListingsMap', () => {
-  // iPhone Safari has no element fullscreen API, and neither does jsdom.
-  it('keeps the map working when the browser cannot go fullscreen', async () => {
-    const { user } = renderPage(
-      <ListingsMap items={ITEMS} categories={[{ label: 'Food' }]} />,
-    )
+  afterEach(() => {
+    // @ts-expect-error -- removes the own property a test defined, restoring jsdom's
+    delete document.fullscreenEnabled
+  })
 
-    const button = await screen.findByRole('button', { name: 'Fullscreen' })
-    await user.click(button)
+  // iPhone Safari has no element fullscreen API, and neither does jsdom.
+  it('offers no fullscreen button when the browser cannot go fullscreen', async () => {
+    renderPage(<ListingsMap items={ITEMS} categories={[{ label: 'Food' }]} />)
 
     expect(
-      screen.getByRole('button', { name: 'Fullscreen' }),
+      await screen.findByRole('button', { name: 'Zoom in' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Fullscreen' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('offers a fullscreen button when the browser can go fullscreen', async () => {
+    Object.defineProperty(document, 'fullscreenEnabled', {
+      value: true,
+      configurable: true,
+    })
+
+    renderPage(<ListingsMap items={ITEMS} categories={[{ label: 'Food' }]} />)
+
+    expect(
+      await screen.findByRole('button', { name: 'Fullscreen' }),
     ).toBeInTheDocument()
   })
 })

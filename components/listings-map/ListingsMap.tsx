@@ -32,6 +32,7 @@ import {
 import Item from '@components/main-list/item'
 import { Button } from '@components/ui/button'
 import { Spinner } from '@components/ui/spinner'
+import useCanFullScreen from '@hooks/application/useCanFullScreen'
 import useWebDescriptions from '@hooks/webs/useWebDescriptions'
 
 interface RelatedWeb {
@@ -175,6 +176,7 @@ function ListingsMap({ items = [], relatedWebs = [], categories }: MapProps) {
   const router = useRouter()
   const [isLoading, setIsLoading] = useState(true)
   const [isFullScreen, setIsFullScreen] = useState(false)
+  const canFullScreen = useCanFullScreen()
   const [isUnmappedPanelOpen, setIsUnmappedPanelOpen] = useState(false)
   const mapContainerRef = useRef<HTMLDivElement>(null)
 
@@ -331,14 +333,16 @@ function ListingsMap({ items = [], relatedWebs = [], categories }: MapProps) {
       ) : (
         <>
           <div ref={mapContainerRef} className="relative min-h-0 flex-1">
-            <Button
-              variant="outline"
-              onClick={toggleFullScreen}
-              className="absolute top-3 right-3 z-1000 bg-white flex items-center gap-1 text-xs py-1 h-auto shadow-md"
-            >
-              <BsArrowsFullscreen className="h-3 w-3" />
-              {isFullScreen ? 'Exit fullscreen' : 'Fullscreen'}
-            </Button>
+            {canFullScreen && (
+              <Button
+                variant="outline"
+                onClick={toggleFullScreen}
+                className="absolute top-3 right-3 z-1000 bg-white flex items-center gap-1 text-xs py-1 h-auto shadow-md"
+              >
+                <BsArrowsFullscreen className="h-3 w-3" />
+                {isFullScreen ? 'Exit fullscreen' : 'Fullscreen'}
+              </Button>
+            )}
             <MapContainer
               center={defaultCenter as [number, number]}
               zoom={defaultZoom}

@@ -10,6 +10,7 @@ import { getWebUrl } from '@helpers/config'
 import { getIconImage } from '@helpers/icon-render'
 import ListingDialog from '@components/main-list/listing-dialog'
 import { Button } from '@components/ui/button'
+import useCanFullScreen from '@hooks/application/useCanFullScreen'
 import styles from './Network.module.css'
 
 type NodeType = {
@@ -119,6 +120,7 @@ function wrapLabel(
 const Network = ({ data, selectedId, setSelectedId, webId }) => {
   const router = useRouter()
   const [isFullScreen, setIsFullScreen] = useState(false)
+  const canFullScreen = useCanFullScreen()
   const [hoveredNode, setHoveredNode] = useState<NodeType | null>(null)
   const graphRef = useRef<HTMLDivElement>(null)
   const fgRef = useRef<ForceGraphMethods<NodeType, LinkType>>(null)
@@ -318,10 +320,8 @@ const Network = ({ data, selectedId, setSelectedId, webId }) => {
 
   const toggleFullScreen = () => {
     if (!document.fullscreenElement) {
-      // iPhone Safari has no element fullscreen API at all.
-      if (!graphRef.current?.requestFullscreen) return
       graphRef.current
-        .requestFullscreen()
+        ?.requestFullscreen()
         .then(() => setIsFullScreen(true))
         .catch((err) => {
           console.error(
@@ -722,19 +722,21 @@ const Network = ({ data, selectedId, setSelectedId, webId }) => {
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
-        <Button
-          variant="outline"
-          onClick={toggleFullScreen}
-          style={{
-            position: 'absolute',
-            top: '10px',
-            right: '10px',
-            zIndex: 1000,
-          }}
-        >
-          <BsArrowsFullscreen />
-          {isFullScreen ? 'Exit Fullscreen' : 'Enter Fullscreen'}
-        </Button>
+        {canFullScreen && (
+          <Button
+            variant="outline"
+            onClick={toggleFullScreen}
+            style={{
+              position: 'absolute',
+              top: '10px',
+              right: '10px',
+              zIndex: 1000,
+            }}
+          >
+            <BsArrowsFullscreen />
+            {isFullScreen ? 'Exit Fullscreen' : 'Enter Fullscreen'}
+          </Button>
+        )}
         <ForceGraph2D
           ref={fgRef}
           graphData={graphData}
