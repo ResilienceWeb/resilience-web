@@ -1,11 +1,23 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { isSubscribed, subscribe, unsubscribe } from '../mailingList'
+import {
+  isSubscribed,
+  setWebMaintainerMembership,
+  subscribe,
+  unsubscribe,
+} from '../mailingList'
 
 /** A stand-in for Resend's contact list, answering in the SDK's `{ data, error }` shape. */
 const contacts = new Map<
   string,
   { unsubscribed: boolean; first_name?: string; last_name?: string }
 >()
+/** Segment id → the addresses in it. */
+const segments = new Map<string, Set<string>>()
+const inSegment = (segmentId: string, email: string) =>
+  segments.get(segmentId)?.has(email) ?? false
+
+process.env.RESEND_SEGMENT_GENERAL_ID = 'general'
+process.env.RESEND_SEGMENT_WEB_MAINTAINERS_ID = 'web-maintainers'
 const notFound = {
   data: null,
   error: { name: 'not_found', message: 'Contact not found', statusCode: 404 },
@@ -20,15 +32,18 @@ const fakeContacts = {
       ? ok({ email, ...contacts.get(email) })
       : Promise.resolve(notFound),
   ),
-  create: vi.fn(({ email, unsubscribed, firstName, lastName }) => {
-    if (failWith) return Promise.resolve({ data: null, error: failWith })
-    contacts.set(email, {
-      unsubscribed,
-      first_name: firstName,
-      last_name: lastName,
-    })
-    return ok({ id: email })
-  }),
+  create: vi.fn(
+    ({ email, unsubscribed, firstName, lastName, segments: ids }) => {
+      if (failWith) return Promise.resolve({ data: null, error: failWith })
+      contacts.set(email, {
+        unsubscribed,
+        first_name: firstName,
+        last_name: lastName,
+      })
+      for (const { id } of ids ?? []) fakeSegments.add({ email, segmentId: id })
+      return ok({ id: email })
+    },
+  ),
   update: vi.fn(({ email, unsubscribed, firstName, lastName }) => {
     contacts.set(email, {
       ...contacts.get(email),
@@ -39,14 +54,33 @@ const fakeContacts = {
   }),
   remove: vi.fn(({ email }) => {
     contacts.delete(email)
+    for (const members of segments.values()) members.delete(email)
     return ok({ id: email })
   }),
 }
 
-vi.mock('../resend', () => ({ getResend: () => ({ contacts: fakeContacts }) }))
+const fakeSegments = {
+  add: vi.fn(({ email, segmentId }) => {
+    if (!contacts.has(email)) return Promise.resolve(notFound)
+    segments.set(segmentId, (segments.get(segmentId) ?? new Set()).add(email))
+    return ok({ id: segmentId })
+  }),
+  remove: vi.fn(({ email, segmentId }) => {
+    if (!inSegment(segmentId, email)) return Promise.resolve(notFound)
+    segments.get(segmentId)?.delete(email)
+    return ok({ id: segmentId, deleted: true })
+  }),
+}
+
+vi.mock('../resend', () => ({
+  getResend: () => ({
+    contacts: Object.assign(fakeContacts, { segments: fakeSegments }),
+  }),
+}))
 
 beforeEach(() => {
   contacts.clear()
+  segments.clear()
   failWith = null
   vi.clearAllMocks()
 })
@@ -94,6 +128,53 @@ describe('the mailing list', () => {
     await unsubscribe('stranger@example.org')
 
     expect(fakeContacts.remove).not.toHaveBeenCalled()
+  })
+
+  it('puts a new address in the general segment', async () => {
+    await subscribe('reader@example.org')
+
+    expect(inSegment('general', 'reader@example.org')).toBe(true)
+  })
+
+  it('puts an existing contact who signs up again in the general segment', async () => {
+    contacts.set('old@example.org', { unsubscribed: false })
+
+    await subscribe('old@example.org')
+
+    expect(inSegment('general', 'old@example.org')).toBe(true)
+  })
+
+  it('adds a subscriber on a web team to the web maintainers segment', async () => {
+    await subscribe('owner@example.org')
+
+    await setWebMaintainerMembership('owner@example.org', true)
+
+    expect(inSegment('web-maintainers', 'owner@example.org')).toBe(true)
+  })
+
+  it('takes someone who leaves every web team out of the segment', async () => {
+    await subscribe('owner@example.org')
+    await setWebMaintainerMembership('owner@example.org', true)
+
+    await setWebMaintainerMembership('owner@example.org', false)
+
+    expect(inSegment('web-maintainers', 'owner@example.org')).toBe(false)
+    expect(await isSubscribed('owner@example.org')).toBe(true)
+  })
+
+  it('does not sign up a web team member who is not on the list', async () => {
+    await setWebMaintainerMembership('editor@example.org', true)
+
+    expect(contacts.has('editor@example.org')).toBe(false)
+    expect(inSegment('web-maintainers', 'editor@example.org')).toBe(false)
+  })
+
+  it('keeps someone who unsubscribed by email out of the web maintainers segment', async () => {
+    contacts.set('gone@example.org', { unsubscribed: true })
+
+    await setWebMaintainerMembership('gone@example.org', true)
+
+    expect(inSegment('web-maintainers', 'gone@example.org')).toBe(false)
   })
 
   it('throws when Resend refuses, rather than failing silently', async () => {

@@ -3,6 +3,7 @@ import * as Sentry from '@sentry/nextjs'
 import prisma from '@prisma-rw'
 import { getSessionSafe } from '@auth'
 import { isSubscribed, subscribe, unsubscribe } from '@helpers/mailingList'
+import { syncWebMaintainersSegment } from '@helpers/webMaintainersSegment'
 
 export async function GET(request: NextRequest) {
   try {
@@ -61,6 +62,7 @@ export async function PATCH(request: NextRequest) {
 
     if (requestBody.subscribed) {
       await subscribe(session.user.email, updatedUser.name)
+      await syncWebMaintainersSegment([session.user.email])
 
       return Response.json({
         data: {
