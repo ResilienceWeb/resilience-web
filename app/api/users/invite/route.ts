@@ -5,6 +5,7 @@ import prisma from '@prisma-rw'
 import { getSessionSafe } from '@auth'
 import { REMOTE_URL } from '@helpers/config'
 import { sendEmail } from '@helpers/email'
+import { syncWebTeamSegment } from '@helpers/webTeamSegment'
 import InviteEmail from '@components/emails/InviteEmail'
 import { addUserToWeb } from '@db/webAccessRepository'
 
@@ -60,6 +61,7 @@ export async function POST(request: NextRequest) {
     } else {
       await addUserToWeb(email, webId, 'EDITOR')
     }
+    await syncWebTeamSegment([email])
 
     const emailEncoded = encodeURIComponent(email)
     const callToActionButtonUrl = `${REMOTE_URL}/activate?email=${emailEncoded}`

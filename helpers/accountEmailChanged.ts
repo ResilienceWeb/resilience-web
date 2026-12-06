@@ -1,6 +1,7 @@
 import * as Sentry from '@sentry/nextjs'
 import { sendEmail } from '@helpers/email'
 import { isSubscribed, subscribe, unsubscribe } from '@helpers/mailingList'
+import { syncWebTeamSegment } from '@helpers/webTeamSegment'
 import EmailChangedEmail from '@components/emails/EmailChangedEmail'
 
 /**
@@ -23,6 +24,7 @@ export async function onAccountEmailChanged({
   try {
     if (await isSubscribed(previousEmail)) {
       await subscribe(newEmail, name)
+      await syncWebTeamSegment([newEmail])
       await unsubscribe(previousEmail)
     }
   } catch (error) {

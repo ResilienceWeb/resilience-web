@@ -139,7 +139,9 @@ Images stored on **Supabase Storage**:
 ### Email System
 
 - **Production**: Resend (via [helpers/email.ts](helpers/email.ts))
-- **Mailing list**: Resend contacts (via [helpers/mailingList.ts](helpers/mailingList.ts))
+- **Mailing list**: Resend contacts (via [helpers/mailingList.ts](helpers/mailingList.ts)),
+  in two segments for broadcasts: everyone, and web owners/editors. Anything that
+  changes someone's web access calls [helpers/webTeamSegment.ts](helpers/webTeamSegment.ts)
 - **Local**: Mailpit (Docker container on port 8025)
 - **Templates**: React Email components in [components/emails/](components/emails/)
 

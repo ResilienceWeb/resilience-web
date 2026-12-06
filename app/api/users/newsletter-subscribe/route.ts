@@ -2,6 +2,7 @@ import type { NextRequest } from 'next/server'
 import * as Sentry from '@sentry/nextjs'
 import { getSessionSafe } from '@auth'
 import { subscribe } from '@helpers/mailingList'
+import { syncWebTeamSegment } from '@helpers/webTeamSegment'
 
 export async function POST(request: NextRequest) {
   const session = await getSessionSafe(request.headers)
@@ -14,6 +15,7 @@ export async function POST(request: NextRequest) {
 
   try {
     await subscribe(email, session.user.name)
+    await syncWebTeamSegment([email])
     return Response.json({ error: null }, { status: 201 })
   } catch (error) {
     console.error(`[RW] Failed to subscribe user to newsletter - ${error}`)
