@@ -2,7 +2,7 @@ import type { NextRequest } from 'next/server'
 import { findWebPaths, revalidatePaths } from '@/lib/revalidate-pages'
 import * as Sentry from '@sentry/nextjs'
 import { getSessionSafe } from '@auth'
-import { syncWebTeamSegment } from '@helpers/webTeamSegment'
+import { syncWebMaintainersSegment } from '@helpers/webMaintainersSegment'
 import { getWebAllUserAccess } from '@db/webAccessRepository'
 import { softDeleteWebBySlug, getWebBySlug } from '@db/webRepository'
 
@@ -30,7 +30,7 @@ export async function DELETE(
 
     const team = await getWebAllUserAccess(web.id)
     await softDeleteWebBySlug(slug)
-    await syncWebTeamSegment(team.map((access) => access.email))
+    await syncWebMaintainersSegment(team.map((access) => access.email))
 
     revalidatePaths(await findWebPaths(slug))
 

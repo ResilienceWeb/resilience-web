@@ -17,12 +17,12 @@ function splitName(name?: string | null) {
 
 /**
  * Newsletters go out as Resend broadcasts, each sent to one segment. Everyone
- * on the list is in `general`; `webTeams` narrows it to the owners and editors
- * of live webs, kept in step with their web access by `syncWebTeamSegment`.
+ * on the list is in `general`; `webMaintainers` narrows it to the owners and editors
+ * of live webs, kept in step with their web access by `syncWebMaintainersSegment`.
  */
 export const SEGMENTS = {
   general: 'RESEND_SEGMENT_GENERAL_ID',
-  webTeams: 'RESEND_SEGMENT_WEB_TEAMS_ID',
+  webMaintainers: 'RESEND_SEGMENT_WEB_MAINTAINERS_ID',
 } as const
 
 type SegmentName = keyof typeof SEGMENTS
@@ -108,19 +108,22 @@ export async function isSubscribed(email: string) {
 }
 
 /**
- * Put a subscriber in or out of the web teams segment. Being on a web team
+ * Put a subscriber in or out of the web maintainers segment. Being on a web team
  * doesn't sign anyone up: someone who isn't on the list stays off it.
  */
-export async function setWebTeamMembership(email: string, isMember: boolean) {
+export async function setWebMaintainerMembership(
+  email: string,
+  isMember: boolean,
+) {
   const contact = await findContact(email)
   if (!contact) {
     return
   }
 
   if (isMember && !contact.unsubscribed) {
-    await addToSegment(email, 'webTeams')
+    await addToSegment(email, 'webMaintainers')
   } else {
-    await removeFromSegment(email, 'webTeams')
+    await removeFromSegment(email, 'webMaintainers')
   }
 }
 

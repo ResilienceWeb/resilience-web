@@ -11,7 +11,7 @@ import { params, request } from '@/test/http'
 import { signInAs } from '@/test/session'
 import { WebRole } from '@prisma-client'
 import { describe, expect, it, vi } from 'vitest'
-import { setWebTeamMembership } from '@helpers/mailingList'
+import { setWebMaintainerMembership } from '@helpers/mailingList'
 
 async function signInAsOwnerOf(webId: number) {
   const { user } = await createUserWithWebAccess(webId, WebRole.OWNER)
@@ -19,7 +19,7 @@ async function signInAsOwnerOf(webId: number) {
   return user
 }
 
-describe('the web teams mailing list segment', () => {
+describe('the web maintainers mailing list segment', () => {
   it('takes in someone invited to a web', async () => {
     const web = await createWeb({ slug: 'bristol' })
     await signInAsOwnerOf(web.id)
@@ -31,7 +31,10 @@ describe('the web teams mailing list segment', () => {
       }),
     )
 
-    expect(setWebTeamMembership).toHaveBeenCalledWith('new@example.com', true)
+    expect(setWebMaintainerMembership).toHaveBeenCalledWith(
+      'new@example.com',
+      true,
+    )
   })
 
   it('lets go of someone removed from their only web', async () => {
@@ -46,7 +49,7 @@ describe('the web teams mailing list segment', () => {
       }),
     )
 
-    expect(setWebTeamMembership).toHaveBeenCalledWith(editor.email, false)
+    expect(setWebMaintainerMembership).toHaveBeenCalledWith(editor.email, false)
   })
 
   it('keeps someone removed from one web while they are on another', async () => {
@@ -63,7 +66,7 @@ describe('the web teams mailing list segment', () => {
       }),
     )
 
-    expect(setWebTeamMembership).toHaveBeenCalledWith(editor.email, true)
+    expect(setWebMaintainerMembership).toHaveBeenCalledWith(editor.email, true)
   })
 
   it('lets go of the team of a deleted web', async () => {
@@ -78,14 +81,14 @@ describe('the web teams mailing list segment', () => {
       params({ slug: 'bristol' }),
     )
 
-    expect(setWebTeamMembership).toHaveBeenCalledWith(owner.email, false)
-    expect(setWebTeamMembership).toHaveBeenCalledWith(editor.email, false)
+    expect(setWebMaintainerMembership).toHaveBeenCalledWith(owner.email, false)
+    expect(setWebMaintainerMembership).toHaveBeenCalledWith(editor.email, false)
   })
 
   it('does not fail the change when Resend is down', async () => {
     const web = await createWeb({ slug: 'bristol' })
     await signInAsOwnerOf(web.id)
-    vi.mocked(setWebTeamMembership).mockRejectedValueOnce(
+    vi.mocked(setWebMaintainerMembership).mockRejectedValueOnce(
       new Error('Resend down'),
     )
 

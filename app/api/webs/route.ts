@@ -9,7 +9,7 @@ import { PROTOCOL, REMOTE_HOSTNAME } from '@helpers/config'
 import { sendEmail } from '@helpers/email'
 import { FEATURES } from '@helpers/features'
 import { stringToBoolean } from '@helpers/utils'
-import { syncWebTeamSegment } from '@helpers/webTeamSegment'
+import { syncWebMaintainersSegment } from '@helpers/webMaintainersSegment'
 import WebCreatedAdminEmail from '@components/emails/WebCreatedAdminEmail'
 import WebCreatedEmail from '@components/emails/WebCreatedEmail'
 
@@ -168,7 +168,7 @@ export async function POST(request: NextRequest) {
       },
     })
 
-    await syncWebTeamSegment([session.user.email])
+    await syncWebMaintainersSegment([session.user.email])
 
     const webCreatedEmailComponent = WebCreatedEmail({
       webTitle: `${web.title}`,

@@ -56,7 +56,7 @@ vi.mock('@helpers/mailingList', () => ({
   subscribe: vi.fn().mockResolvedValue(undefined),
   isSubscribed: vi.fn().mockResolvedValue(false),
   unsubscribe: vi.fn().mockResolvedValue(undefined),
-  setWebTeamMembership: vi.fn().mockResolvedValue(undefined),
+  setWebMaintainerMembership: vi.fn().mockResolvedValue(undefined),
 }))
 
 // Route handlers resolve the caller through `getSessionSafe`. Tests drive it

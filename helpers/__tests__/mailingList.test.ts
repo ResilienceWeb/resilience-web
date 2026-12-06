@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   isSubscribed,
-  setWebTeamMembership,
+  setWebMaintainerMembership,
   subscribe,
   unsubscribe,
 } from '../mailingList'
@@ -17,7 +17,7 @@ const inSegment = (segmentId: string, email: string) =>
   segments.get(segmentId)?.has(email) ?? false
 
 process.env.RESEND_SEGMENT_GENERAL_ID = 'general'
-process.env.RESEND_SEGMENT_WEB_TEAMS_ID = 'web-teams'
+process.env.RESEND_SEGMENT_WEB_MAINTAINERS_ID = 'web-maintainers'
 const notFound = {
   data: null,
   error: { name: 'not_found', message: 'Contact not found', statusCode: 404 },
@@ -144,37 +144,37 @@ describe('the mailing list', () => {
     expect(inSegment('general', 'old@example.org')).toBe(true)
   })
 
-  it('adds a subscriber on a web team to the web teams segment', async () => {
+  it('adds a subscriber on a web team to the web maintainers segment', async () => {
     await subscribe('owner@example.org')
 
-    await setWebTeamMembership('owner@example.org', true)
+    await setWebMaintainerMembership('owner@example.org', true)
 
-    expect(inSegment('web-teams', 'owner@example.org')).toBe(true)
+    expect(inSegment('web-maintainers', 'owner@example.org')).toBe(true)
   })
 
   it('takes someone who leaves every web team out of the segment', async () => {
     await subscribe('owner@example.org')
-    await setWebTeamMembership('owner@example.org', true)
+    await setWebMaintainerMembership('owner@example.org', true)
 
-    await setWebTeamMembership('owner@example.org', false)
+    await setWebMaintainerMembership('owner@example.org', false)
 
-    expect(inSegment('web-teams', 'owner@example.org')).toBe(false)
+    expect(inSegment('web-maintainers', 'owner@example.org')).toBe(false)
     expect(await isSubscribed('owner@example.org')).toBe(true)
   })
 
   it('does not sign up a web team member who is not on the list', async () => {
-    await setWebTeamMembership('editor@example.org', true)
+    await setWebMaintainerMembership('editor@example.org', true)
 
     expect(contacts.has('editor@example.org')).toBe(false)
-    expect(inSegment('web-teams', 'editor@example.org')).toBe(false)
+    expect(inSegment('web-maintainers', 'editor@example.org')).toBe(false)
   })
 
-  it('keeps someone who unsubscribed by email out of the web teams segment', async () => {
+  it('keeps someone who unsubscribed by email out of the web maintainers segment', async () => {
     contacts.set('gone@example.org', { unsubscribed: true })
 
-    await setWebTeamMembership('gone@example.org', true)
+    await setWebMaintainerMembership('gone@example.org', true)
 
-    expect(inSegment('web-teams', 'gone@example.org')).toBe(false)
+    expect(inSegment('web-maintainers', 'gone@example.org')).toBe(false)
   })
 
   it('throws when Resend refuses, rather than failing silently', async () => {

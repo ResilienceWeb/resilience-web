@@ -1,7 +1,7 @@
 /**
  * Puts the mailing list's existing contacts into the segments the app now
  * keeps them in: every subscriber in general, and those who own or edit a live
- * web in web teams too. The app keeps both up to date from here on; this is
+ * web in web maintainers too. The app keeps both up to date from here on; this is
  * for the contacts that were there before it did.
  *
  * Prints what it would change and stops, unless given --apply. Safe to rerun.
@@ -19,10 +19,10 @@ nextEnv.loadEnvConfig(process.cwd())
 const apply = process.argv.includes('--apply')
 
 const generalId = process.env.RESEND_SEGMENT_GENERAL_ID
-const webTeamsId = process.env.RESEND_SEGMENT_WEB_TEAMS_ID
-if (!generalId || !webTeamsId) {
+const webMaintainersId = process.env.RESEND_SEGMENT_WEB_MAINTAINERS_ID
+if (!generalId || !webMaintainersId) {
   throw new Error(
-    'Set RESEND_SEGMENT_GENERAL_ID and RESEND_SEGMENT_WEB_TEAMS_ID first.',
+    'Set RESEND_SEGMENT_GENERAL_ID and RESEND_SEGMENT_WEB_MAINTAINERS_ID first.',
   )
 }
 
@@ -68,16 +68,16 @@ try {
       })
     ).map((access) => access.email.toLowerCase()),
   )
-  const webTeams = subscribers.filter((email) =>
+  const webMaintainers = subscribers.filter((email) =>
     teamEmails.has(email.toLowerCase()),
   )
 
   console.log(`${subscribers.length} subscribers go in general.`)
-  console.log(`${webTeams.length} of them go in web teams.`)
+  console.log(`${webMaintainers.length} of them go in web maintainers.`)
 
   if (apply) {
     for (const email of subscribers) await addTo(generalId, email)
-    for (const email of webTeams) await addTo(webTeamsId, email)
+    for (const email of webMaintainers) await addTo(webMaintainersId, email)
     console.log('Done.')
   } else {
     console.log('Dry run: nothing changed. Rerun with --apply to add them.')

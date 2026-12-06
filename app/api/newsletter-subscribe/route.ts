@@ -3,7 +3,7 @@ import { callerIp, rateLimit, tooManyRequests } from '@/lib/rate-limit'
 import { verifyRecaptcha } from '@/lib/verify-recaptcha'
 import * as Sentry from '@sentry/nextjs'
 import { subscribe } from '@helpers/mailingList'
-import { syncWebTeamSegment } from '@helpers/webTeamSegment'
+import { syncWebMaintainersSegment } from '@helpers/webMaintainersSegment'
 
 export async function POST(request: NextRequest) {
   const { email, recaptchaToken } = await request.json()
@@ -32,7 +32,7 @@ export async function POST(request: NextRequest) {
 
   try {
     await subscribe(email)
-    await syncWebTeamSegment([email])
+    await syncWebMaintainersSegment([email])
     return Response.json({ error: null }, { status: 201 })
   } catch (error) {
     console.error(`[RW] Failed to sign up user to newsletter - ${error}`)
