@@ -1,7 +1,7 @@
 import { revalidatePath } from 'next/cache'
 import type { NextRequest } from 'next/server'
 import { callerCanEditWeb, getCaller } from '@/lib/api-authorization'
-import { sanitizeRichText } from '@/lib/sanitize-rich-text'
+import { parseListingForm } from '@/lib/listing-form/parse'
 import { Prisma } from '@prisma-client'
 import * as Sentry from '@sentry/nextjs'
 import prisma from '@prisma-rw'
@@ -9,7 +9,6 @@ import { PROTOCOL, REMOTE_HOSTNAME } from '@helpers/config'
 import { sendEmail } from '@helpers/email'
 import { flattenListingPlacement } from '@helpers/flattenPlacement'
 import uploadImage from '@helpers/uploadImage'
-import { stringToBoolean } from '@helpers/utils'
 import ListingCreatedEmail from '@components/emails/ListingCreatedEmail'
 import ListingProposedAdminEmail from '@components/emails/ListingProposedAdminEmail'
 import { findTagsUsableInWeb } from '@db/tagRepository'
@@ -112,26 +111,11 @@ export async function GET(request: NextRequest) {
 export async function POST(request) {
   try {
     const formData = await request.formData()
-    const tags = formData.get('tags')
-    const relations = formData.get('relations')
-    const pending = formData.get('pending')
-    const webId = parseInt(formData.get('webId'))
-    const category = parseInt(formData.get('category'))
-    const title = formData.get('title')
-    const website = formData.get('website')
-    const description = sanitizeRichText(formData.get('description'))
-    const email = formData.get('email')
-    const seekingVolunteers = formData.get('seekingVolunteers')
-    const featured = formData.get('featured')
-    const featuredDate = featured ? new Date(featured as string) : null
-    const latitude = formData.get('latitude')
-    const longitude = formData.get('longitude')
-    const locationDescription = formData.get('locationDescription')
-    const slug = formData.get('slug')
-    const socials = formData.get('socials')
-    const actions = formData.get('actions')
+    const { data: form, error } = parseListingForm(formData)
+    if (error) return error
+    const { webId, category, latitude, longitude, locationDescription } = form
 
-    if (!Number.isInteger(webId)) {
+    if (webId === undefined) {
       return Response.json({ error: 'webId is required' }, { status: 400 })
     }
 
@@ -147,23 +131,17 @@ export async function POST(request) {
     const callerIsEditor = await callerCanEditWeb(caller, webId)
 
     // Everyone else gets a proposal, whatever the form said.
-    const isProposedListing = callerIsEditor ? stringToBoolean(pending) : true
+    const isProposedListing = callerIsEditor ? (form.pending ?? false) : true
 
     // Whoever is signed in, never whoever the body names. Anonymous proposals
     // are allowed and simply have none.
     const proposerId = caller?.id
 
-    const socialsData = socials ? JSON.parse(socials) : []
-    const actionsData = actions ? JSON.parse(actions) : []
-
     // Categories and web tags are per-web, so only this web's (and the shared
     // tags) may be attached.
-    const tagsToConnect = await findTagsUsableInWeb(
-      typeof tags === 'string' && tags !== '' ? tags.split(',') : [],
-      webId,
-    )
+    const tagsToConnect = await findTagsUsableInWeb(form.tags, webId)
 
-    const categoryInThisWeb = Number.isInteger(category)
+    const categoryInThisWeb = category
       ? await prisma.category.findFirst({
           where: { id: category, webId },
           select: { id: true },
@@ -172,28 +150,22 @@ export async function POST(request) {
 
     // Relating writes to the *other* listing too, so it stays an editor action.
     const relationsToConnect = callerIsEditor
-      ? (typeof relations === 'string' && relations !== ''
-          ? relations.split(',')
-          : []
-        )
-          .map(Number)
-          .filter(Number.isInteger)
-          .map((id) => ({ id }))
+      ? form.relations.map((id) => ({ id }))
       : []
 
     const newData: Prisma.ListingCreateInput = {
-      title: title,
-      description: description,
-      email: email,
-      website: website,
+      title: form.title,
+      description: form.description,
+      email: form.email,
+      website: form.website,
       socials: {
-        create: socialsData.map((social) => ({
+        create: form.socials.map((social) => ({
           platform: social.platform,
           url: social.url,
         })),
       },
       actions: {
-        create: actionsData.map((action) => ({
+        create: form.actions.map((action) => ({
           type: action.type,
           url: action.url,
         })),
@@ -208,13 +180,15 @@ export async function POST(request) {
             }
           : {}),
       },
-      seekingVolunteers: stringToBoolean(seekingVolunteers),
+      seekingVolunteers: form.seekingVolunteers,
       location: {
-        ...(latitude && longitude && locationDescription
+        ...(latitude !== undefined &&
+        longitude !== undefined &&
+        locationDescription
           ? {
               create: {
-                latitude: parseFloat(latitude),
-                longitude: parseFloat(longitude),
+                latitude,
+                longitude,
                 description: locationDescription,
               },
             }
@@ -229,20 +203,19 @@ export async function POST(request) {
       placements: {
         create: {
           web: { connect: { id: webId } },
-          slug: slug as string,
+          slug: form.slug,
           ...(categoryInThisWeb
             ? { category: { connect: { id: categoryInThisWeb.id } } }
             : {}),
-          featured: isProposedListing ? null : featuredDate,
+          featured: isProposedListing ? null : (form.featured ?? null),
           ...(tagsToConnect.length > 0 && { tags: { connect: tagsToConnect } }),
         },
       },
     }
 
-    const image = formData.get('image')
     let imageUrl: string | null = null
-    if (image && image !== 'undefined') {
-      imageUrl = await uploadImage(image)
+    if (form.image instanceof File) {
+      imageUrl = await uploadImage(form.image)
       if (imageUrl) {
         newData.image = imageUrl
       }

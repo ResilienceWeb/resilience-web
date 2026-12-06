@@ -88,11 +88,20 @@ describe('POST /api/listings/[slug]/edit', () => {
   const propose = (
     slug: string,
     webSlug: string,
-    fields: { listingId: number; category: number; tags: number[] },
+    fields: {
+      listingId: number
+      category: number
+      tags: number[]
+      description?: string
+    },
   ) => {
     const form = new FormData()
     form.set('listingId', String(fields.listingId))
     form.set('title', 'Proposed title')
+    form.set('slug', slug)
+    form.set('description', fields.description ?? 'A food hub')
+    form.set('email', '')
+    form.set('website', '')
     form.set('category', String(fields.category))
     form.set('tags', JSON.stringify(fields.tags))
     form.set('noPhysicalLocation', 'true')
@@ -144,5 +153,26 @@ describe('POST /api/listings/[slug]/edit', () => {
       ['Free'],
       ['Free'],
     ])
+  })
+
+  it('turns away an edit with no description, as the form would', async () => {
+    const web = await createWeb({ slug: 'bristol' })
+    const category = await createCategory(web.id)
+    const listing = await createListing(web.id, { slug: 'food-hub' })
+    const user = await createUser()
+    signInAs({ id: user.id, email: user.email })
+
+    const response = await propose('food-hub', 'bristol', {
+      listingId: listing.id,
+      category: category.id,
+      tags: [],
+      description: '',
+    })
+
+    expect(response.status).toBe(400)
+    expect((await response.json()).fields.description).toEqual([
+      'Description is required',
+    ])
+    expect(await prisma.listingEdit.count()).toBe(0)
   })
 })

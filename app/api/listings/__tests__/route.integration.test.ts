@@ -255,6 +255,31 @@ describe('POST /api/listings', () => {
     expect(related?.relations).toEqual([])
   })
 
+  it('turns away socials that are not valid JSON instead of failing in Prisma', async () => {
+    const web = await createWeb({ slug: 'bristol' })
+
+    const response = await post(
+      newListingForm({ webId: String(web.id), socials: '[{"platform":' }),
+    )
+
+    expect(response.status).toBe(400)
+    expect(await prisma.listing.count()).toBe(0)
+  })
+
+  it('turns away a social link that is not a URL', async () => {
+    const web = await createWeb({ slug: 'bristol' })
+
+    const response = await post(
+      newListingForm({
+        webId: String(web.id),
+        socials: JSON.stringify([{ platform: 'instagram', url: 'foodhub' }]),
+      }),
+    )
+
+    expect(response.status).toBe(400)
+    expect(await prisma.listing.count()).toBe(0)
+  })
+
   it('404s for a soft-deleted web instead of creating an orphan', async () => {
     const web = await createWeb({ slug: 'bristol', deletedAt: new Date() })
 
