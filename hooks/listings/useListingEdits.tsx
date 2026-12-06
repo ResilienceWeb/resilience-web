@@ -1,12 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
+import { apiFetch } from '@helpers/api'
 
 async function fetchListingEditsRequest({ queryKey }) {
   const [_queryKey, { webSlug, listingSlug }] = queryKey
-  const response = await fetch(
+  const { listingEdits } = await apiFetch(
     `/api/listings/${listingSlug}/edit?web=${webSlug}`,
   )
-  const data = await response.json()
-  const { listingEdits } = data
   return listingEdits
 }
 

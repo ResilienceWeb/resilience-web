@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { apiFetch } from '@helpers/api'
 import { captureEvent } from '@helpers/posthog'
 import { useAppContext } from '@store/hooks'
 
@@ -12,17 +13,10 @@ async function updateListingRequest(listingData) {
     }
   })
 
-  const response = await fetch(`/api/listings/${listingData.slug}`, {
+  const { listing } = await apiFetch(`/api/listings/${listingData.slug}`, {
     method: 'PUT',
     body: formData,
   })
-
-  // The route answers a failure with plain text, not JSON.
-  if (!response.ok) {
-    throw new Error(await response.text())
-  }
-
-  const { listing } = await response.json()
   return listing
 }
 

@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { apiFetch } from '@helpers/api'
 import { useAppContext } from '@store/hooks'
 
 async function addTagToListingsRequest({
@@ -7,20 +8,10 @@ async function addTagToListingsRequest({
   addedListingIds,
   removedListingIds,
 }) {
-  const response = await fetch(`/api/tags/${tagId}/listings`, {
+  const { tag } = await apiFetch(`/api/tags/${tagId}/listings`, {
     method: 'PUT',
-    headers: {
-      'Content-Type': 'application/json;charset=utf-8',
-    },
-    body: JSON.stringify({
-      webId,
-      addedListingIds,
-      removedListingIds,
-    }),
+    json: { webId, addedListingIds, removedListingIds },
   })
-
-  const data = await response.json()
-  const { tag } = data
   return tag
 }
 

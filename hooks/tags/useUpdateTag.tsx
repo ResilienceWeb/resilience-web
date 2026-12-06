@@ -1,16 +1,11 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { apiFetch } from '@helpers/api'
 
 async function updateTagRequest(tagData) {
-  const response = await fetch(`/api/tags/${tagData.id}`, {
+  const { tag } = await apiFetch(`/api/tags/${tagData.id}`, {
     method: 'PATCH',
-    headers: {
-      'Content-Type': 'application/json;charset=utf-8',
-    },
-    body: JSON.stringify(tagData),
+    json: tagData,
   })
-
-  const data = await response.json()
-  const { tag } = data
   return tag
 }
 

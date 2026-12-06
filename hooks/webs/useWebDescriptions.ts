@@ -1,13 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
+import { apiFetch } from '@helpers/api'
 
 async function fetchWebDescriptions(
   webSlug: string,
 ): Promise<Record<string, string>> {
-  const response = await fetch(`/api/webs/${webSlug}/descriptions`)
-  if (!response.ok) {
-    throw new Error(`Could not load descriptions for ${webSlug}`)
-  }
-  const { data } = await response.json()
+  const { data } = await apiFetch(`/api/webs/${webSlug}/descriptions`)
   return data
 }
 

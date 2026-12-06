@@ -1,21 +1,13 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { apiFetch } from '@helpers/api'
 import { useAppContext } from '@store/hooks'
 
+// Refused when the web has a tag of the same name, which the caller should say
 async function addSharedTagToWebRequest({ tagId, webId }) {
-  const response = await fetch(`/api/tags/${tagId}/web`, {
+  const { data } = await apiFetch(`/api/tags/${tagId}/web`, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json;charset=utf-8',
-    },
-    body: JSON.stringify({ webId }),
+    json: { webId },
   })
-  // Refused when the web has a tag of the same name, which the caller should say
-  if (!response.ok) {
-    const { error } = await response.json().catch(() => ({}))
-    throw new Error(error ?? `Unable to add tag ${tagId} (${response.status})`)
-  }
-
-  const { data } = await response.json()
   return data
 }
 

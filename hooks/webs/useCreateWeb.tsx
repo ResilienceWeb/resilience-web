@@ -1,22 +1,10 @@
 import type { Web } from '@prisma-client'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { apiFetch } from '@helpers/api'
 import { captureEvent } from '@helpers/posthog'
 
-async function createWebRequest(webData): Promise<{ web: Web }> {
-  const response = await fetch('/api/webs', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json;charset=utf-8',
-    },
-    body: JSON.stringify(webData),
-  })
-
-  if (!response.ok) {
-    const { error } = await response.json()
-    throw error
-  }
-
-  return response.json()
+function createWebRequest(webData) {
+  return apiFetch<{ web: Web }>('/api/webs', { method: 'POST', json: webData })
 }
 
 export default function useCreateWeb() {
@@ -35,7 +23,7 @@ export default function useCreateWeb() {
   return {
     createWeb: mutate,
     data,
-    errorMessage: error,
+    errorMessage: error?.message,
     isPending,
     isSuccess,
     isError,

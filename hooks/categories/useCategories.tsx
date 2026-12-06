@@ -1,16 +1,20 @@
 import type { Category } from '@prisma-client'
 import { useQuery } from '@tanstack/react-query'
+import { apiFetch } from '@helpers/api'
 import { useAppContext } from '@store/hooks'
 
 async function fetchCategoriesRequest({ queryKey }) {
   const [_key, { webSlug }] = queryKey
-  const response = await fetch(`/api/categories?web=${webSlug}`)
-  const { data: categories } = await response.json()
-  return categories
+  const { data } = await apiFetch(`/api/categories?web=${webSlug}`)
+  return data
 }
 
-export default function useCategories() {
-  const { selectedWebSlug: webSlug } = useAppContext()
+/** The categories of the web being edited, or of `webSlug` when given. */
+export default function useCategories({
+  webSlug: webSlugOverride,
+}: { webSlug?: string } = {}) {
+  const { selectedWebSlug } = useAppContext()
+  const webSlug = webSlugOverride ?? selectedWebSlug
   const {
     data: categories,
     isPending,

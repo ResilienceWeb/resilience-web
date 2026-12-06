@@ -2,8 +2,12 @@ import { server } from '@/test/msw/server'
 import { renderPage } from '@/test/render'
 import { screen, waitFor } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { toast } from 'sonner'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import WebSettingsPage from '../page.tsx'
+
+// Toasts render into a <Toaster> that the page doesn't mount by itself
+vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }))
 
 /**
  * Web settings, the owner-only screen. What is covered here is the
@@ -88,5 +92,32 @@ describe('the related webs picker', () => {
         screen.queryByRole('button', { name: `Remove ${RELATED.title}` }),
       ).not.toBeInTheDocument(),
     )
+  })
+})
+
+describe('saving the settings', () => {
+  it('says why when the server refuses, instead of claiming success', async () => {
+    server.use(
+      stubWebWithRelations([RELATED]),
+      http.put('/api/webs/:slug', () =>
+        HttpResponse.json(
+          { error: `You don't have enough permissions` },
+          { status: 403 },
+        ),
+      ),
+    )
+    const { user } = renderWebSettings()
+
+    await user.click(
+      await screen.findByRole('button', { name: `Remove ${RELATED.title}` }),
+    )
+    await user.click(screen.getByRole('button', { name: 'Update' }))
+
+    await waitFor(() =>
+      expect(vi.mocked(toast.error)).toHaveBeenCalledWith(
+        `Unable to update web: You don't have enough permissions`,
+      ),
+    )
+    expect(vi.mocked(toast.success)).not.toHaveBeenCalled()
   })
 })

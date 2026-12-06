@@ -1,9 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
+import { apiFetch } from '@helpers/api'
 
 async function fetchWebsRequest() {
-  const response = await fetch(`/api/webs?withListings=true&published=true`)
-  const responseJson = await response.json()
-  const { data: webs } = responseJson
+  const { data: webs } = await apiFetch(
+    '/api/webs?withListings=true&published=true',
+  )
   return webs || []
 }
 
