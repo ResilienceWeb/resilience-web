@@ -122,16 +122,6 @@ export type ListingLocation = Prisma.ListingLocationModel
  */
 export type WebLocation = Prisma.WebLocationModel
 /**
- * Model Permission
- * 
- */
-export type Permission = Prisma.PermissionModel
-/**
- * Model Ownership
- * 
- */
-export type Ownership = Prisma.OwnershipModel
-/**
  * Model WebAccess
  * 
  */

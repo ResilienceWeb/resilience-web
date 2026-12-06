@@ -67,8 +67,6 @@ export const ModelName = {
   ListingEdit: 'ListingEdit',
   ListingLocation: 'ListingLocation',
   WebLocation: 'WebLocation',
-  Permission: 'Permission',
-  Ownership: 'Ownership',
   WebAccess: 'WebAccess',
   WebFeature: 'WebFeature',
   ListingAnalyticsDaily: 'ListingAnalyticsDaily',
@@ -324,26 +322,6 @@ export const WebLocationScalarFieldEnum = {
 } as const
 
 export type WebLocationScalarFieldEnum = (typeof WebLocationScalarFieldEnum)[keyof typeof WebLocationScalarFieldEnum]
-
-
-export const PermissionScalarFieldEnum = {
-  id: 'id',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt',
-  email: 'email'
-} as const
-
-export type PermissionScalarFieldEnum = (typeof PermissionScalarFieldEnum)[keyof typeof PermissionScalarFieldEnum]
-
-
-export const OwnershipScalarFieldEnum = {
-  id: 'id',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt',
-  email: 'email'
-} as const
-
-export type OwnershipScalarFieldEnum = (typeof OwnershipScalarFieldEnum)[keyof typeof OwnershipScalarFieldEnum]
 
 
 export const WebAccessScalarFieldEnum = {

@@ -293,7 +293,6 @@ export type ListingWhereInput = {
   proposerId?: Prisma.StringNullableFilter<"Listing"> | string | null
   locationId?: Prisma.IntNullableFilter<"Listing"> | number | null
   socials?: Prisma.ListingSocialMediaListRelationFilter
-  permissions?: Prisma.PermissionListRelationFilter
   relations?: Prisma.ListingListRelationFilter
   relationOf?: Prisma.ListingListRelationFilter
   proposer?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
@@ -320,7 +319,6 @@ export type ListingOrderByWithRelationInput = {
   proposerId?: Prisma.SortOrderInput | Prisma.SortOrder
   locationId?: Prisma.SortOrderInput | Prisma.SortOrder
   socials?: Prisma.ListingSocialMediaOrderByRelationAggregateInput
-  permissions?: Prisma.PermissionOrderByRelationAggregateInput
   relations?: Prisma.ListingOrderByRelationAggregateInput
   relationOf?: Prisma.ListingOrderByRelationAggregateInput
   proposer?: Prisma.UserOrderByWithRelationInput
@@ -350,7 +348,6 @@ export type ListingWhereUniqueInput = Prisma.AtLeast<{
   pending?: Prisma.BoolFilter<"Listing"> | boolean
   proposerId?: Prisma.StringNullableFilter<"Listing"> | string | null
   socials?: Prisma.ListingSocialMediaListRelationFilter
-  permissions?: Prisma.PermissionListRelationFilter
   relations?: Prisma.ListingListRelationFilter
   relationOf?: Prisma.ListingListRelationFilter
   proposer?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
@@ -416,7 +413,6 @@ export type ListingCreateInput = {
   image?: string | null
   pending?: boolean
   socials?: Prisma.ListingSocialMediaCreateNestedManyWithoutListingInput
-  permissions?: Prisma.PermissionCreateNestedManyWithoutListingsInput
   relations?: Prisma.ListingCreateNestedManyWithoutRelationOfInput
   relationOf?: Prisma.ListingCreateNestedManyWithoutRelationsInput
   proposer?: Prisma.UserCreateNestedOneWithoutProposedListingsInput
@@ -443,7 +439,6 @@ export type ListingUncheckedCreateInput = {
   proposerId?: string | null
   locationId?: number | null
   socials?: Prisma.ListingSocialMediaUncheckedCreateNestedManyWithoutListingInput
-  permissions?: Prisma.PermissionUncheckedCreateNestedManyWithoutListingsInput
   relations?: Prisma.ListingUncheckedCreateNestedManyWithoutRelationOfInput
   relationOf?: Prisma.ListingUncheckedCreateNestedManyWithoutRelationsInput
   edits?: Prisma.ListingEditUncheckedCreateNestedManyWithoutListingInput
@@ -465,7 +460,6 @@ export type ListingUpdateInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pending?: Prisma.BoolFieldUpdateOperationsInput | boolean
   socials?: Prisma.ListingSocialMediaUpdateManyWithoutListingNestedInput
-  permissions?: Prisma.PermissionUpdateManyWithoutListingsNestedInput
   relations?: Prisma.ListingUpdateManyWithoutRelationOfNestedInput
   relationOf?: Prisma.ListingUpdateManyWithoutRelationsNestedInput
   proposer?: Prisma.UserUpdateOneWithoutProposedListingsNestedInput
@@ -492,7 +486,6 @@ export type ListingUncheckedUpdateInput = {
   proposerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locationId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   socials?: Prisma.ListingSocialMediaUncheckedUpdateManyWithoutListingNestedInput
-  permissions?: Prisma.PermissionUncheckedUpdateManyWithoutListingsNestedInput
   relations?: Prisma.ListingUncheckedUpdateManyWithoutRelationOfNestedInput
   relationOf?: Prisma.ListingUncheckedUpdateManyWithoutRelationsNestedInput
   edits?: Prisma.ListingEditUncheckedUpdateManyWithoutListingNestedInput
@@ -844,44 +837,6 @@ export type ListingUncheckedUpdateOneWithoutLocationNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ListingUpdateToOneWithWhereWithoutLocationInput, Prisma.ListingUpdateWithoutLocationInput>, Prisma.ListingUncheckedUpdateWithoutLocationInput>
 }
 
-export type ListingCreateNestedManyWithoutPermissionsInput = {
-  create?: Prisma.XOR<Prisma.ListingCreateWithoutPermissionsInput, Prisma.ListingUncheckedCreateWithoutPermissionsInput> | Prisma.ListingCreateWithoutPermissionsInput[] | Prisma.ListingUncheckedCreateWithoutPermissionsInput[]
-  connectOrCreate?: Prisma.ListingCreateOrConnectWithoutPermissionsInput | Prisma.ListingCreateOrConnectWithoutPermissionsInput[]
-  connect?: Prisma.ListingWhereUniqueInput | Prisma.ListingWhereUniqueInput[]
-}
-
-export type ListingUncheckedCreateNestedManyWithoutPermissionsInput = {
-  create?: Prisma.XOR<Prisma.ListingCreateWithoutPermissionsInput, Prisma.ListingUncheckedCreateWithoutPermissionsInput> | Prisma.ListingCreateWithoutPermissionsInput[] | Prisma.ListingUncheckedCreateWithoutPermissionsInput[]
-  connectOrCreate?: Prisma.ListingCreateOrConnectWithoutPermissionsInput | Prisma.ListingCreateOrConnectWithoutPermissionsInput[]
-  connect?: Prisma.ListingWhereUniqueInput | Prisma.ListingWhereUniqueInput[]
-}
-
-export type ListingUpdateManyWithoutPermissionsNestedInput = {
-  create?: Prisma.XOR<Prisma.ListingCreateWithoutPermissionsInput, Prisma.ListingUncheckedCreateWithoutPermissionsInput> | Prisma.ListingCreateWithoutPermissionsInput[] | Prisma.ListingUncheckedCreateWithoutPermissionsInput[]
-  connectOrCreate?: Prisma.ListingCreateOrConnectWithoutPermissionsInput | Prisma.ListingCreateOrConnectWithoutPermissionsInput[]
-  upsert?: Prisma.ListingUpsertWithWhereUniqueWithoutPermissionsInput | Prisma.ListingUpsertWithWhereUniqueWithoutPermissionsInput[]
-  set?: Prisma.ListingWhereUniqueInput | Prisma.ListingWhereUniqueInput[]
-  disconnect?: Prisma.ListingWhereUniqueInput | Prisma.ListingWhereUniqueInput[]
-  delete?: Prisma.ListingWhereUniqueInput | Prisma.ListingWhereUniqueInput[]
-  connect?: Prisma.ListingWhereUniqueInput | Prisma.ListingWhereUniqueInput[]
-  update?: Prisma.ListingUpdateWithWhereUniqueWithoutPermissionsInput | Prisma.ListingUpdateWithWhereUniqueWithoutPermissionsInput[]
-  updateMany?: Prisma.ListingUpdateManyWithWhereWithoutPermissionsInput | Prisma.ListingUpdateManyWithWhereWithoutPermissionsInput[]
-  deleteMany?: Prisma.ListingScalarWhereInput | Prisma.ListingScalarWhereInput[]
-}
-
-export type ListingUncheckedUpdateManyWithoutPermissionsNestedInput = {
-  create?: Prisma.XOR<Prisma.ListingCreateWithoutPermissionsInput, Prisma.ListingUncheckedCreateWithoutPermissionsInput> | Prisma.ListingCreateWithoutPermissionsInput[] | Prisma.ListingUncheckedCreateWithoutPermissionsInput[]
-  connectOrCreate?: Prisma.ListingCreateOrConnectWithoutPermissionsInput | Prisma.ListingCreateOrConnectWithoutPermissionsInput[]
-  upsert?: Prisma.ListingUpsertWithWhereUniqueWithoutPermissionsInput | Prisma.ListingUpsertWithWhereUniqueWithoutPermissionsInput[]
-  set?: Prisma.ListingWhereUniqueInput | Prisma.ListingWhereUniqueInput[]
-  disconnect?: Prisma.ListingWhereUniqueInput | Prisma.ListingWhereUniqueInput[]
-  delete?: Prisma.ListingWhereUniqueInput | Prisma.ListingWhereUniqueInput[]
-  connect?: Prisma.ListingWhereUniqueInput | Prisma.ListingWhereUniqueInput[]
-  update?: Prisma.ListingUpdateWithWhereUniqueWithoutPermissionsInput | Prisma.ListingUpdateWithWhereUniqueWithoutPermissionsInput[]
-  updateMany?: Prisma.ListingUpdateManyWithWhereWithoutPermissionsInput | Prisma.ListingUpdateManyWithWhereWithoutPermissionsInput[]
-  deleteMany?: Prisma.ListingScalarWhereInput | Prisma.ListingScalarWhereInput[]
-}
-
 export type ListingCreateNestedOneWithoutAnalyticsDailyInput = {
   create?: Prisma.XOR<Prisma.ListingCreateWithoutAnalyticsDailyInput, Prisma.ListingUncheckedCreateWithoutAnalyticsDailyInput>
   connectOrCreate?: Prisma.ListingCreateOrConnectWithoutAnalyticsDailyInput
@@ -909,7 +864,6 @@ export type ListingCreateWithoutProposerInput = {
   image?: string | null
   pending?: boolean
   socials?: Prisma.ListingSocialMediaCreateNestedManyWithoutListingInput
-  permissions?: Prisma.PermissionCreateNestedManyWithoutListingsInput
   relations?: Prisma.ListingCreateNestedManyWithoutRelationOfInput
   relationOf?: Prisma.ListingCreateNestedManyWithoutRelationsInput
   location?: Prisma.ListingLocationCreateNestedOneWithoutListingInput
@@ -934,7 +888,6 @@ export type ListingUncheckedCreateWithoutProposerInput = {
   pending?: boolean
   locationId?: number | null
   socials?: Prisma.ListingSocialMediaUncheckedCreateNestedManyWithoutListingInput
-  permissions?: Prisma.PermissionUncheckedCreateNestedManyWithoutListingsInput
   relations?: Prisma.ListingUncheckedCreateNestedManyWithoutRelationOfInput
   relationOf?: Prisma.ListingUncheckedCreateNestedManyWithoutRelationsInput
   edits?: Prisma.ListingEditUncheckedCreateNestedManyWithoutListingInput
@@ -1002,7 +955,6 @@ export type ListingCreateWithoutRelationOfInput = {
   image?: string | null
   pending?: boolean
   socials?: Prisma.ListingSocialMediaCreateNestedManyWithoutListingInput
-  permissions?: Prisma.PermissionCreateNestedManyWithoutListingsInput
   relations?: Prisma.ListingCreateNestedManyWithoutRelationOfInput
   proposer?: Prisma.UserCreateNestedOneWithoutProposedListingsInput
   location?: Prisma.ListingLocationCreateNestedOneWithoutListingInput
@@ -1028,7 +980,6 @@ export type ListingUncheckedCreateWithoutRelationOfInput = {
   proposerId?: string | null
   locationId?: number | null
   socials?: Prisma.ListingSocialMediaUncheckedCreateNestedManyWithoutListingInput
-  permissions?: Prisma.PermissionUncheckedCreateNestedManyWithoutListingsInput
   relations?: Prisma.ListingUncheckedCreateNestedManyWithoutRelationOfInput
   edits?: Prisma.ListingEditUncheckedCreateNestedManyWithoutListingInput
   actions?: Prisma.ListingActionUncheckedCreateNestedManyWithoutListingInput
@@ -1054,7 +1005,6 @@ export type ListingCreateWithoutRelationsInput = {
   image?: string | null
   pending?: boolean
   socials?: Prisma.ListingSocialMediaCreateNestedManyWithoutListingInput
-  permissions?: Prisma.PermissionCreateNestedManyWithoutListingsInput
   relationOf?: Prisma.ListingCreateNestedManyWithoutRelationsInput
   proposer?: Prisma.UserCreateNestedOneWithoutProposedListingsInput
   location?: Prisma.ListingLocationCreateNestedOneWithoutListingInput
@@ -1080,7 +1030,6 @@ export type ListingUncheckedCreateWithoutRelationsInput = {
   proposerId?: string | null
   locationId?: number | null
   socials?: Prisma.ListingSocialMediaUncheckedCreateNestedManyWithoutListingInput
-  permissions?: Prisma.PermissionUncheckedCreateNestedManyWithoutListingsInput
   relationOf?: Prisma.ListingUncheckedCreateNestedManyWithoutRelationsInput
   edits?: Prisma.ListingEditUncheckedCreateNestedManyWithoutListingInput
   actions?: Prisma.ListingActionUncheckedCreateNestedManyWithoutListingInput
@@ -1138,7 +1087,6 @@ export type ListingCreateWithoutPlacementsInput = {
   image?: string | null
   pending?: boolean
   socials?: Prisma.ListingSocialMediaCreateNestedManyWithoutListingInput
-  permissions?: Prisma.PermissionCreateNestedManyWithoutListingsInput
   relations?: Prisma.ListingCreateNestedManyWithoutRelationOfInput
   relationOf?: Prisma.ListingCreateNestedManyWithoutRelationsInput
   proposer?: Prisma.UserCreateNestedOneWithoutProposedListingsInput
@@ -1164,7 +1112,6 @@ export type ListingUncheckedCreateWithoutPlacementsInput = {
   proposerId?: string | null
   locationId?: number | null
   socials?: Prisma.ListingSocialMediaUncheckedCreateNestedManyWithoutListingInput
-  permissions?: Prisma.PermissionUncheckedCreateNestedManyWithoutListingsInput
   relations?: Prisma.ListingUncheckedCreateNestedManyWithoutRelationOfInput
   relationOf?: Prisma.ListingUncheckedCreateNestedManyWithoutRelationsInput
   edits?: Prisma.ListingEditUncheckedCreateNestedManyWithoutListingInput
@@ -1201,7 +1148,6 @@ export type ListingUpdateWithoutPlacementsInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pending?: Prisma.BoolFieldUpdateOperationsInput | boolean
   socials?: Prisma.ListingSocialMediaUpdateManyWithoutListingNestedInput
-  permissions?: Prisma.PermissionUpdateManyWithoutListingsNestedInput
   relations?: Prisma.ListingUpdateManyWithoutRelationOfNestedInput
   relationOf?: Prisma.ListingUpdateManyWithoutRelationsNestedInput
   proposer?: Prisma.UserUpdateOneWithoutProposedListingsNestedInput
@@ -1227,7 +1173,6 @@ export type ListingUncheckedUpdateWithoutPlacementsInput = {
   proposerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locationId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   socials?: Prisma.ListingSocialMediaUncheckedUpdateManyWithoutListingNestedInput
-  permissions?: Prisma.PermissionUncheckedUpdateManyWithoutListingsNestedInput
   relations?: Prisma.ListingUncheckedUpdateManyWithoutRelationOfNestedInput
   relationOf?: Prisma.ListingUncheckedUpdateManyWithoutRelationsNestedInput
   edits?: Prisma.ListingEditUncheckedUpdateManyWithoutListingNestedInput
@@ -1247,7 +1192,6 @@ export type ListingCreateWithoutSocialsInput = {
   seekingVolunteers?: boolean | null
   image?: string | null
   pending?: boolean
-  permissions?: Prisma.PermissionCreateNestedManyWithoutListingsInput
   relations?: Prisma.ListingCreateNestedManyWithoutRelationOfInput
   relationOf?: Prisma.ListingCreateNestedManyWithoutRelationsInput
   proposer?: Prisma.UserCreateNestedOneWithoutProposedListingsInput
@@ -1273,7 +1217,6 @@ export type ListingUncheckedCreateWithoutSocialsInput = {
   pending?: boolean
   proposerId?: string | null
   locationId?: number | null
-  permissions?: Prisma.PermissionUncheckedCreateNestedManyWithoutListingsInput
   relations?: Prisma.ListingUncheckedCreateNestedManyWithoutRelationOfInput
   relationOf?: Prisma.ListingUncheckedCreateNestedManyWithoutRelationsInput
   edits?: Prisma.ListingEditUncheckedCreateNestedManyWithoutListingInput
@@ -1310,7 +1253,6 @@ export type ListingUpdateWithoutSocialsInput = {
   seekingVolunteers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pending?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  permissions?: Prisma.PermissionUpdateManyWithoutListingsNestedInput
   relations?: Prisma.ListingUpdateManyWithoutRelationOfNestedInput
   relationOf?: Prisma.ListingUpdateManyWithoutRelationsNestedInput
   proposer?: Prisma.UserUpdateOneWithoutProposedListingsNestedInput
@@ -1336,7 +1278,6 @@ export type ListingUncheckedUpdateWithoutSocialsInput = {
   pending?: Prisma.BoolFieldUpdateOperationsInput | boolean
   proposerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locationId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  permissions?: Prisma.PermissionUncheckedUpdateManyWithoutListingsNestedInput
   relations?: Prisma.ListingUncheckedUpdateManyWithoutRelationOfNestedInput
   relationOf?: Prisma.ListingUncheckedUpdateManyWithoutRelationsNestedInput
   edits?: Prisma.ListingEditUncheckedUpdateManyWithoutListingNestedInput
@@ -1358,7 +1299,6 @@ export type ListingCreateWithoutActionsInput = {
   image?: string | null
   pending?: boolean
   socials?: Prisma.ListingSocialMediaCreateNestedManyWithoutListingInput
-  permissions?: Prisma.PermissionCreateNestedManyWithoutListingsInput
   relations?: Prisma.ListingCreateNestedManyWithoutRelationOfInput
   relationOf?: Prisma.ListingCreateNestedManyWithoutRelationsInput
   proposer?: Prisma.UserCreateNestedOneWithoutProposedListingsInput
@@ -1384,7 +1324,6 @@ export type ListingUncheckedCreateWithoutActionsInput = {
   proposerId?: string | null
   locationId?: number | null
   socials?: Prisma.ListingSocialMediaUncheckedCreateNestedManyWithoutListingInput
-  permissions?: Prisma.PermissionUncheckedCreateNestedManyWithoutListingsInput
   relations?: Prisma.ListingUncheckedCreateNestedManyWithoutRelationOfInput
   relationOf?: Prisma.ListingUncheckedCreateNestedManyWithoutRelationsInput
   edits?: Prisma.ListingEditUncheckedCreateNestedManyWithoutListingInput
@@ -1421,7 +1360,6 @@ export type ListingUpdateWithoutActionsInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pending?: Prisma.BoolFieldUpdateOperationsInput | boolean
   socials?: Prisma.ListingSocialMediaUpdateManyWithoutListingNestedInput
-  permissions?: Prisma.PermissionUpdateManyWithoutListingsNestedInput
   relations?: Prisma.ListingUpdateManyWithoutRelationOfNestedInput
   relationOf?: Prisma.ListingUpdateManyWithoutRelationsNestedInput
   proposer?: Prisma.UserUpdateOneWithoutProposedListingsNestedInput
@@ -1447,7 +1385,6 @@ export type ListingUncheckedUpdateWithoutActionsInput = {
   proposerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locationId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   socials?: Prisma.ListingSocialMediaUncheckedUpdateManyWithoutListingNestedInput
-  permissions?: Prisma.PermissionUncheckedUpdateManyWithoutListingsNestedInput
   relations?: Prisma.ListingUncheckedUpdateManyWithoutRelationOfNestedInput
   relationOf?: Prisma.ListingUncheckedUpdateManyWithoutRelationsNestedInput
   edits?: Prisma.ListingEditUncheckedUpdateManyWithoutListingNestedInput
@@ -1468,7 +1405,6 @@ export type ListingCreateWithoutEditsInput = {
   image?: string | null
   pending?: boolean
   socials?: Prisma.ListingSocialMediaCreateNestedManyWithoutListingInput
-  permissions?: Prisma.PermissionCreateNestedManyWithoutListingsInput
   relations?: Prisma.ListingCreateNestedManyWithoutRelationOfInput
   relationOf?: Prisma.ListingCreateNestedManyWithoutRelationsInput
   proposer?: Prisma.UserCreateNestedOneWithoutProposedListingsInput
@@ -1494,7 +1430,6 @@ export type ListingUncheckedCreateWithoutEditsInput = {
   proposerId?: string | null
   locationId?: number | null
   socials?: Prisma.ListingSocialMediaUncheckedCreateNestedManyWithoutListingInput
-  permissions?: Prisma.PermissionUncheckedCreateNestedManyWithoutListingsInput
   relations?: Prisma.ListingUncheckedCreateNestedManyWithoutRelationOfInput
   relationOf?: Prisma.ListingUncheckedCreateNestedManyWithoutRelationsInput
   actions?: Prisma.ListingActionUncheckedCreateNestedManyWithoutListingInput
@@ -1531,7 +1466,6 @@ export type ListingUpdateWithoutEditsInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pending?: Prisma.BoolFieldUpdateOperationsInput | boolean
   socials?: Prisma.ListingSocialMediaUpdateManyWithoutListingNestedInput
-  permissions?: Prisma.PermissionUpdateManyWithoutListingsNestedInput
   relations?: Prisma.ListingUpdateManyWithoutRelationOfNestedInput
   relationOf?: Prisma.ListingUpdateManyWithoutRelationsNestedInput
   proposer?: Prisma.UserUpdateOneWithoutProposedListingsNestedInput
@@ -1557,7 +1491,6 @@ export type ListingUncheckedUpdateWithoutEditsInput = {
   proposerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locationId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   socials?: Prisma.ListingSocialMediaUncheckedUpdateManyWithoutListingNestedInput
-  permissions?: Prisma.PermissionUncheckedUpdateManyWithoutListingsNestedInput
   relations?: Prisma.ListingUncheckedUpdateManyWithoutRelationOfNestedInput
   relationOf?: Prisma.ListingUncheckedUpdateManyWithoutRelationsNestedInput
   actions?: Prisma.ListingActionUncheckedUpdateManyWithoutListingNestedInput
@@ -1578,7 +1511,6 @@ export type ListingCreateWithoutLocationInput = {
   image?: string | null
   pending?: boolean
   socials?: Prisma.ListingSocialMediaCreateNestedManyWithoutListingInput
-  permissions?: Prisma.PermissionCreateNestedManyWithoutListingsInput
   relations?: Prisma.ListingCreateNestedManyWithoutRelationOfInput
   relationOf?: Prisma.ListingCreateNestedManyWithoutRelationsInput
   proposer?: Prisma.UserCreateNestedOneWithoutProposedListingsInput
@@ -1603,7 +1535,6 @@ export type ListingUncheckedCreateWithoutLocationInput = {
   pending?: boolean
   proposerId?: string | null
   socials?: Prisma.ListingSocialMediaUncheckedCreateNestedManyWithoutListingInput
-  permissions?: Prisma.PermissionUncheckedCreateNestedManyWithoutListingsInput
   relations?: Prisma.ListingUncheckedCreateNestedManyWithoutRelationOfInput
   relationOf?: Prisma.ListingUncheckedCreateNestedManyWithoutRelationsInput
   edits?: Prisma.ListingEditUncheckedCreateNestedManyWithoutListingInput
@@ -1641,7 +1572,6 @@ export type ListingUpdateWithoutLocationInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pending?: Prisma.BoolFieldUpdateOperationsInput | boolean
   socials?: Prisma.ListingSocialMediaUpdateManyWithoutListingNestedInput
-  permissions?: Prisma.PermissionUpdateManyWithoutListingsNestedInput
   relations?: Prisma.ListingUpdateManyWithoutRelationOfNestedInput
   relationOf?: Prisma.ListingUpdateManyWithoutRelationsNestedInput
   proposer?: Prisma.UserUpdateOneWithoutProposedListingsNestedInput
@@ -1666,81 +1596,12 @@ export type ListingUncheckedUpdateWithoutLocationInput = {
   pending?: Prisma.BoolFieldUpdateOperationsInput | boolean
   proposerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   socials?: Prisma.ListingSocialMediaUncheckedUpdateManyWithoutListingNestedInput
-  permissions?: Prisma.PermissionUncheckedUpdateManyWithoutListingsNestedInput
   relations?: Prisma.ListingUncheckedUpdateManyWithoutRelationOfNestedInput
   relationOf?: Prisma.ListingUncheckedUpdateManyWithoutRelationsNestedInput
   edits?: Prisma.ListingEditUncheckedUpdateManyWithoutListingNestedInput
   actions?: Prisma.ListingActionUncheckedUpdateManyWithoutListingNestedInput
   analyticsDaily?: Prisma.ListingAnalyticsDailyUncheckedUpdateManyWithoutListingNestedInput
   placements?: Prisma.ListingPlacementUncheckedUpdateManyWithoutListingNestedInput
-}
-
-export type ListingCreateWithoutPermissionsInput = {
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  title: string
-  website?: string | null
-  description?: string | null
-  email?: string | null
-  notes?: string | null
-  inactive?: boolean
-  seekingVolunteers?: boolean | null
-  image?: string | null
-  pending?: boolean
-  socials?: Prisma.ListingSocialMediaCreateNestedManyWithoutListingInput
-  relations?: Prisma.ListingCreateNestedManyWithoutRelationOfInput
-  relationOf?: Prisma.ListingCreateNestedManyWithoutRelationsInput
-  proposer?: Prisma.UserCreateNestedOneWithoutProposedListingsInput
-  location?: Prisma.ListingLocationCreateNestedOneWithoutListingInput
-  edits?: Prisma.ListingEditCreateNestedManyWithoutListingInput
-  actions?: Prisma.ListingActionCreateNestedManyWithoutListingInput
-  analyticsDaily?: Prisma.ListingAnalyticsDailyCreateNestedManyWithoutListingInput
-  placements?: Prisma.ListingPlacementCreateNestedManyWithoutListingInput
-}
-
-export type ListingUncheckedCreateWithoutPermissionsInput = {
-  id?: number
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  title: string
-  website?: string | null
-  description?: string | null
-  email?: string | null
-  notes?: string | null
-  inactive?: boolean
-  seekingVolunteers?: boolean | null
-  image?: string | null
-  pending?: boolean
-  proposerId?: string | null
-  locationId?: number | null
-  socials?: Prisma.ListingSocialMediaUncheckedCreateNestedManyWithoutListingInput
-  relations?: Prisma.ListingUncheckedCreateNestedManyWithoutRelationOfInput
-  relationOf?: Prisma.ListingUncheckedCreateNestedManyWithoutRelationsInput
-  edits?: Prisma.ListingEditUncheckedCreateNestedManyWithoutListingInput
-  actions?: Prisma.ListingActionUncheckedCreateNestedManyWithoutListingInput
-  analyticsDaily?: Prisma.ListingAnalyticsDailyUncheckedCreateNestedManyWithoutListingInput
-  placements?: Prisma.ListingPlacementUncheckedCreateNestedManyWithoutListingInput
-}
-
-export type ListingCreateOrConnectWithoutPermissionsInput = {
-  where: Prisma.ListingWhereUniqueInput
-  create: Prisma.XOR<Prisma.ListingCreateWithoutPermissionsInput, Prisma.ListingUncheckedCreateWithoutPermissionsInput>
-}
-
-export type ListingUpsertWithWhereUniqueWithoutPermissionsInput = {
-  where: Prisma.ListingWhereUniqueInput
-  update: Prisma.XOR<Prisma.ListingUpdateWithoutPermissionsInput, Prisma.ListingUncheckedUpdateWithoutPermissionsInput>
-  create: Prisma.XOR<Prisma.ListingCreateWithoutPermissionsInput, Prisma.ListingUncheckedCreateWithoutPermissionsInput>
-}
-
-export type ListingUpdateWithWhereUniqueWithoutPermissionsInput = {
-  where: Prisma.ListingWhereUniqueInput
-  data: Prisma.XOR<Prisma.ListingUpdateWithoutPermissionsInput, Prisma.ListingUncheckedUpdateWithoutPermissionsInput>
-}
-
-export type ListingUpdateManyWithWhereWithoutPermissionsInput = {
-  where: Prisma.ListingScalarWhereInput
-  data: Prisma.XOR<Prisma.ListingUpdateManyMutationInput, Prisma.ListingUncheckedUpdateManyWithoutPermissionsInput>
 }
 
 export type ListingCreateWithoutAnalyticsDailyInput = {
@@ -1756,7 +1617,6 @@ export type ListingCreateWithoutAnalyticsDailyInput = {
   image?: string | null
   pending?: boolean
   socials?: Prisma.ListingSocialMediaCreateNestedManyWithoutListingInput
-  permissions?: Prisma.PermissionCreateNestedManyWithoutListingsInput
   relations?: Prisma.ListingCreateNestedManyWithoutRelationOfInput
   relationOf?: Prisma.ListingCreateNestedManyWithoutRelationsInput
   proposer?: Prisma.UserCreateNestedOneWithoutProposedListingsInput
@@ -1782,7 +1642,6 @@ export type ListingUncheckedCreateWithoutAnalyticsDailyInput = {
   proposerId?: string | null
   locationId?: number | null
   socials?: Prisma.ListingSocialMediaUncheckedCreateNestedManyWithoutListingInput
-  permissions?: Prisma.PermissionUncheckedCreateNestedManyWithoutListingsInput
   relations?: Prisma.ListingUncheckedCreateNestedManyWithoutRelationOfInput
   relationOf?: Prisma.ListingUncheckedCreateNestedManyWithoutRelationsInput
   edits?: Prisma.ListingEditUncheckedCreateNestedManyWithoutListingInput
@@ -1819,7 +1678,6 @@ export type ListingUpdateWithoutAnalyticsDailyInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pending?: Prisma.BoolFieldUpdateOperationsInput | boolean
   socials?: Prisma.ListingSocialMediaUpdateManyWithoutListingNestedInput
-  permissions?: Prisma.PermissionUpdateManyWithoutListingsNestedInput
   relations?: Prisma.ListingUpdateManyWithoutRelationOfNestedInput
   relationOf?: Prisma.ListingUpdateManyWithoutRelationsNestedInput
   proposer?: Prisma.UserUpdateOneWithoutProposedListingsNestedInput
@@ -1845,7 +1703,6 @@ export type ListingUncheckedUpdateWithoutAnalyticsDailyInput = {
   proposerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locationId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   socials?: Prisma.ListingSocialMediaUncheckedUpdateManyWithoutListingNestedInput
-  permissions?: Prisma.PermissionUncheckedUpdateManyWithoutListingsNestedInput
   relations?: Prisma.ListingUncheckedUpdateManyWithoutRelationOfNestedInput
   relationOf?: Prisma.ListingUncheckedUpdateManyWithoutRelationsNestedInput
   edits?: Prisma.ListingEditUncheckedUpdateManyWithoutListingNestedInput
@@ -1882,7 +1739,6 @@ export type ListingUpdateWithoutProposerInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pending?: Prisma.BoolFieldUpdateOperationsInput | boolean
   socials?: Prisma.ListingSocialMediaUpdateManyWithoutListingNestedInput
-  permissions?: Prisma.PermissionUpdateManyWithoutListingsNestedInput
   relations?: Prisma.ListingUpdateManyWithoutRelationOfNestedInput
   relationOf?: Prisma.ListingUpdateManyWithoutRelationsNestedInput
   location?: Prisma.ListingLocationUpdateOneWithoutListingNestedInput
@@ -1907,7 +1763,6 @@ export type ListingUncheckedUpdateWithoutProposerInput = {
   pending?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locationId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   socials?: Prisma.ListingSocialMediaUncheckedUpdateManyWithoutListingNestedInput
-  permissions?: Prisma.PermissionUncheckedUpdateManyWithoutListingsNestedInput
   relations?: Prisma.ListingUncheckedUpdateManyWithoutRelationOfNestedInput
   relationOf?: Prisma.ListingUncheckedUpdateManyWithoutRelationsNestedInput
   edits?: Prisma.ListingEditUncheckedUpdateManyWithoutListingNestedInput
@@ -1945,7 +1800,6 @@ export type ListingUpdateWithoutRelationOfInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pending?: Prisma.BoolFieldUpdateOperationsInput | boolean
   socials?: Prisma.ListingSocialMediaUpdateManyWithoutListingNestedInput
-  permissions?: Prisma.PermissionUpdateManyWithoutListingsNestedInput
   relations?: Prisma.ListingUpdateManyWithoutRelationOfNestedInput
   proposer?: Prisma.UserUpdateOneWithoutProposedListingsNestedInput
   location?: Prisma.ListingLocationUpdateOneWithoutListingNestedInput
@@ -1971,7 +1825,6 @@ export type ListingUncheckedUpdateWithoutRelationOfInput = {
   proposerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locationId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   socials?: Prisma.ListingSocialMediaUncheckedUpdateManyWithoutListingNestedInput
-  permissions?: Prisma.PermissionUncheckedUpdateManyWithoutListingsNestedInput
   relations?: Prisma.ListingUncheckedUpdateManyWithoutRelationOfNestedInput
   edits?: Prisma.ListingEditUncheckedUpdateManyWithoutListingNestedInput
   actions?: Prisma.ListingActionUncheckedUpdateManyWithoutListingNestedInput
@@ -2009,7 +1862,6 @@ export type ListingUpdateWithoutRelationsInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pending?: Prisma.BoolFieldUpdateOperationsInput | boolean
   socials?: Prisma.ListingSocialMediaUpdateManyWithoutListingNestedInput
-  permissions?: Prisma.PermissionUpdateManyWithoutListingsNestedInput
   relationOf?: Prisma.ListingUpdateManyWithoutRelationsNestedInput
   proposer?: Prisma.UserUpdateOneWithoutProposedListingsNestedInput
   location?: Prisma.ListingLocationUpdateOneWithoutListingNestedInput
@@ -2035,7 +1887,6 @@ export type ListingUncheckedUpdateWithoutRelationsInput = {
   proposerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locationId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   socials?: Prisma.ListingSocialMediaUncheckedUpdateManyWithoutListingNestedInput
-  permissions?: Prisma.PermissionUncheckedUpdateManyWithoutListingsNestedInput
   relationOf?: Prisma.ListingUncheckedUpdateManyWithoutRelationsNestedInput
   edits?: Prisma.ListingEditUncheckedUpdateManyWithoutListingNestedInput
   actions?: Prisma.ListingActionUncheckedUpdateManyWithoutListingNestedInput
@@ -2060,70 +1911,6 @@ export type ListingUncheckedUpdateManyWithoutRelationsInput = {
   locationId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
-export type ListingUpdateWithoutPermissionsInput = {
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  title?: Prisma.StringFieldUpdateOperationsInput | string
-  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  inactive?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  seekingVolunteers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
-  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  pending?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  socials?: Prisma.ListingSocialMediaUpdateManyWithoutListingNestedInput
-  relations?: Prisma.ListingUpdateManyWithoutRelationOfNestedInput
-  relationOf?: Prisma.ListingUpdateManyWithoutRelationsNestedInput
-  proposer?: Prisma.UserUpdateOneWithoutProposedListingsNestedInput
-  location?: Prisma.ListingLocationUpdateOneWithoutListingNestedInput
-  edits?: Prisma.ListingEditUpdateManyWithoutListingNestedInput
-  actions?: Prisma.ListingActionUpdateManyWithoutListingNestedInput
-  analyticsDaily?: Prisma.ListingAnalyticsDailyUpdateManyWithoutListingNestedInput
-  placements?: Prisma.ListingPlacementUpdateManyWithoutListingNestedInput
-}
-
-export type ListingUncheckedUpdateWithoutPermissionsInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  title?: Prisma.StringFieldUpdateOperationsInput | string
-  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  inactive?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  seekingVolunteers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
-  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  pending?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  proposerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  locationId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  socials?: Prisma.ListingSocialMediaUncheckedUpdateManyWithoutListingNestedInput
-  relations?: Prisma.ListingUncheckedUpdateManyWithoutRelationOfNestedInput
-  relationOf?: Prisma.ListingUncheckedUpdateManyWithoutRelationsNestedInput
-  edits?: Prisma.ListingEditUncheckedUpdateManyWithoutListingNestedInput
-  actions?: Prisma.ListingActionUncheckedUpdateManyWithoutListingNestedInput
-  analyticsDaily?: Prisma.ListingAnalyticsDailyUncheckedUpdateManyWithoutListingNestedInput
-  placements?: Prisma.ListingPlacementUncheckedUpdateManyWithoutListingNestedInput
-}
-
-export type ListingUncheckedUpdateManyWithoutPermissionsInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  title?: Prisma.StringFieldUpdateOperationsInput | string
-  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  inactive?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  seekingVolunteers?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
-  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  pending?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  proposerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  locationId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-}
-
 
 /**
  * Count Type ListingCountOutputType
@@ -2131,7 +1918,6 @@ export type ListingUncheckedUpdateManyWithoutPermissionsInput = {
 
 export type ListingCountOutputType = {
   socials: number
-  permissions: number
   relations: number
   relationOf: number
   edits: number
@@ -2142,7 +1928,6 @@ export type ListingCountOutputType = {
 
 export type ListingCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   socials?: boolean | ListingCountOutputTypeCountSocialsArgs
-  permissions?: boolean | ListingCountOutputTypeCountPermissionsArgs
   relations?: boolean | ListingCountOutputTypeCountRelationsArgs
   relationOf?: boolean | ListingCountOutputTypeCountRelationOfArgs
   edits?: boolean | ListingCountOutputTypeCountEditsArgs
@@ -2166,13 +1951,6 @@ export type ListingCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Exte
  */
 export type ListingCountOutputTypeCountSocialsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.ListingSocialMediaWhereInput
-}
-
-/**
- * ListingCountOutputType without action
- */
-export type ListingCountOutputTypeCountPermissionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.PermissionWhereInput
 }
 
 /**
@@ -2234,7 +2012,6 @@ export type ListingSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   proposerId?: boolean
   locationId?: boolean
   socials?: boolean | Prisma.Listing$socialsArgs<ExtArgs>
-  permissions?: boolean | Prisma.Listing$permissionsArgs<ExtArgs>
   relations?: boolean | Prisma.Listing$relationsArgs<ExtArgs>
   relationOf?: boolean | Prisma.Listing$relationOfArgs<ExtArgs>
   proposer?: boolean | Prisma.Listing$proposerArgs<ExtArgs>
@@ -2304,7 +2081,6 @@ export type ListingSelectScalar = {
 export type ListingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "title" | "website" | "description" | "email" | "notes" | "inactive" | "seekingVolunteers" | "image" | "pending" | "proposerId" | "locationId", ExtArgs["result"]["listing"]>
 export type ListingInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   socials?: boolean | Prisma.Listing$socialsArgs<ExtArgs>
-  permissions?: boolean | Prisma.Listing$permissionsArgs<ExtArgs>
   relations?: boolean | Prisma.Listing$relationsArgs<ExtArgs>
   relationOf?: boolean | Prisma.Listing$relationOfArgs<ExtArgs>
   proposer?: boolean | Prisma.Listing$proposerArgs<ExtArgs>
@@ -2328,7 +2104,6 @@ export type $ListingPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
   name: "Listing"
   objects: {
     socials: Prisma.$ListingSocialMediaPayload<ExtArgs>[]
-    permissions: Prisma.$PermissionPayload<ExtArgs>[]
     relations: Prisma.$ListingPayload<ExtArgs>[]
     relationOf: Prisma.$ListingPayload<ExtArgs>[]
     proposer: Prisma.$UserPayload<ExtArgs> | null
@@ -2748,7 +2523,6 @@ readonly fields: ListingFieldRefs;
 export interface Prisma__ListingClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   socials<T extends Prisma.Listing$socialsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Listing$socialsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ListingSocialMediaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  permissions<T extends Prisma.Listing$permissionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Listing$permissionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PermissionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   relations<T extends Prisma.Listing$relationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Listing$relationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ListingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   relationOf<T extends Prisma.Listing$relationOfArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Listing$relationOfArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ListingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   proposer<T extends Prisma.Listing$proposerArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Listing$proposerArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
@@ -3222,30 +2996,6 @@ export type Listing$socialsArgs<ExtArgs extends runtime.Types.Extensions.Interna
   take?: number
   skip?: number
   distinct?: Prisma.ListingSocialMediaScalarFieldEnum | Prisma.ListingSocialMediaScalarFieldEnum[]
-}
-
-/**
- * Listing.permissions
- */
-export type Listing$permissionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the Permission
-   */
-  select?: Prisma.PermissionSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the Permission
-   */
-  omit?: Prisma.PermissionOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.PermissionInclude<ExtArgs> | null
-  where?: Prisma.PermissionWhereInput
-  orderBy?: Prisma.PermissionOrderByWithRelationInput | Prisma.PermissionOrderByWithRelationInput[]
-  cursor?: Prisma.PermissionWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.PermissionScalarFieldEnum | Prisma.PermissionScalarFieldEnum[]
 }
 
 /**

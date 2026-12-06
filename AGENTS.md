@@ -78,7 +78,6 @@ Uses **Better Auth** with email OTP (one-time passcode) authentication:
   - [db/webRepository.ts](db/webRepository.ts) - Web/organization queries
   - [db/webAccessRepository.ts](db/webAccessRepository.ts) - Team member access control
   - [db/listingEditRepository.ts](db/listingEditRepository.ts) - Listing edit workflow
-  - [db/permissionRepository.ts](db/permissionRepository.ts) - Legacy permissions
 
 **Important models:**
 - `Web` - Organizations/communities (soft deletes via `deletedAt`)

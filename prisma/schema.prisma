@@ -39,8 +39,6 @@ model User {
   image            String?
   accounts         Account[]
   sessions         Session[]
-  permission       Permission[]
-  ownerships       Ownership[]
   ListingEdit      ListingEdit[]
   proposedListings Listing[]
   role             String        @default("user")
@@ -108,8 +106,6 @@ model Web {
   published             Boolean                 @default(false)
   publishedAt           DateTime?               @map("published_at")
   image                 String?
-  permissions           Permission[]
-  ownerships            Ownership[]
   features              WebFeature[]
   relations             Web[]                   @relation("related_webs")
   relationOf            Web[]                   @relation("related_webs")
@@ -188,7 +184,6 @@ model Listing {
   inactive          Boolean                 @default(false)
   seekingVolunteers Boolean?                @map("seeking_volunteers")
   image             String?
-  permissions       Permission[]
   relations         Listing[]               @relation("related")
   relationOf        Listing[]               @relation("related")
   pending           Boolean                 @default(false)
@@ -311,27 +306,6 @@ model WebLocation {
   web         Web?
 
   @@map("web_locations")
-}
-
-model Permission {
-  id        Int       @id @default(autoincrement())
-  createdAt DateTime  @default(now()) @map("created_at")
-  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at")
-  email     String    @unique
-  user      User?     @relation(fields: [email], references: [email])
-  webs      Web[]
-  listings  Listing[]
-}
-
-model Ownership {
-  id        Int      @id @default(autoincrement())
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
-  email     String   @unique
-  user      User?    @relation(fields: [email], references: [email])
-  webs      Web[]
-
-  @@map("ownership")
 }
 
 model WebAccess {
