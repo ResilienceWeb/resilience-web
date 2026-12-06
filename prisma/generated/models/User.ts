@@ -232,8 +232,6 @@ export type UserWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
   accounts?: Prisma.AccountListRelationFilter
   sessions?: Prisma.SessionListRelationFilter
-  permission?: Prisma.PermissionListRelationFilter
-  ownerships?: Prisma.OwnershipListRelationFilter
   ListingEdit?: Prisma.ListingEditListRelationFilter
   proposedListings?: Prisma.ListingListRelationFilter
   webAccess?: Prisma.WebAccessListRelationFilter
@@ -255,8 +253,6 @@ export type UserOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   accounts?: Prisma.AccountOrderByRelationAggregateInput
   sessions?: Prisma.SessionOrderByRelationAggregateInput
-  permission?: Prisma.PermissionOrderByRelationAggregateInput
-  ownerships?: Prisma.OwnershipOrderByRelationAggregateInput
   ListingEdit?: Prisma.ListingEditOrderByRelationAggregateInput
   proposedListings?: Prisma.ListingOrderByRelationAggregateInput
   webAccess?: Prisma.WebAccessOrderByRelationAggregateInput
@@ -281,8 +277,6 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
   accounts?: Prisma.AccountListRelationFilter
   sessions?: Prisma.SessionListRelationFilter
-  permission?: Prisma.PermissionListRelationFilter
-  ownerships?: Prisma.OwnershipListRelationFilter
   ListingEdit?: Prisma.ListingEditListRelationFilter
   proposedListings?: Prisma.ListingListRelationFilter
   webAccess?: Prisma.WebAccessListRelationFilter
@@ -338,8 +332,6 @@ export type UserCreateInput = {
   updatedAt?: Date | string
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
-  permission?: Prisma.PermissionCreateNestedManyWithoutUserInput
-  ownerships?: Prisma.OwnershipCreateNestedManyWithoutUserInput
   ListingEdit?: Prisma.ListingEditCreateNestedManyWithoutUserInput
   proposedListings?: Prisma.ListingCreateNestedManyWithoutProposerInput
   webAccess?: Prisma.WebAccessCreateNestedManyWithoutUserInput
@@ -361,8 +353,6 @@ export type UserUncheckedCreateInput = {
   updatedAt?: Date | string
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
-  permission?: Prisma.PermissionUncheckedCreateNestedManyWithoutUserInput
-  ownerships?: Prisma.OwnershipUncheckedCreateNestedManyWithoutUserInput
   ListingEdit?: Prisma.ListingEditUncheckedCreateNestedManyWithoutUserInput
   proposedListings?: Prisma.ListingUncheckedCreateNestedManyWithoutProposerInput
   webAccess?: Prisma.WebAccessUncheckedCreateNestedManyWithoutUserInput
@@ -384,8 +374,6 @@ export type UserUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
-  permission?: Prisma.PermissionUpdateManyWithoutUserNestedInput
-  ownerships?: Prisma.OwnershipUpdateManyWithoutUserNestedInput
   ListingEdit?: Prisma.ListingEditUpdateManyWithoutUserNestedInput
   proposedListings?: Prisma.ListingUpdateManyWithoutProposerNestedInput
   webAccess?: Prisma.WebAccessUpdateManyWithoutUserNestedInput
@@ -407,8 +395,6 @@ export type UserUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
-  permission?: Prisma.PermissionUncheckedUpdateManyWithoutUserNestedInput
-  ownerships?: Prisma.OwnershipUncheckedUpdateManyWithoutUserNestedInput
   ListingEdit?: Prisma.ListingEditUncheckedUpdateManyWithoutUserNestedInput
   proposedListings?: Prisma.ListingUncheckedUpdateManyWithoutProposerNestedInput
   webAccess?: Prisma.WebAccessUncheckedUpdateManyWithoutUserNestedInput
@@ -572,38 +558,6 @@ export type UserUpdateOneRequiredWithoutListingEditNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutListingEditInput, Prisma.UserUpdateWithoutListingEditInput>, Prisma.UserUncheckedUpdateWithoutListingEditInput>
 }
 
-export type UserCreateNestedOneWithoutPermissionInput = {
-  create?: Prisma.XOR<Prisma.UserCreateWithoutPermissionInput, Prisma.UserUncheckedCreateWithoutPermissionInput>
-  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPermissionInput
-  connect?: Prisma.UserWhereUniqueInput
-}
-
-export type UserUpdateOneWithoutPermissionNestedInput = {
-  create?: Prisma.XOR<Prisma.UserCreateWithoutPermissionInput, Prisma.UserUncheckedCreateWithoutPermissionInput>
-  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPermissionInput
-  upsert?: Prisma.UserUpsertWithoutPermissionInput
-  disconnect?: Prisma.UserWhereInput | boolean
-  delete?: Prisma.UserWhereInput | boolean
-  connect?: Prisma.UserWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutPermissionInput, Prisma.UserUpdateWithoutPermissionInput>, Prisma.UserUncheckedUpdateWithoutPermissionInput>
-}
-
-export type UserCreateNestedOneWithoutOwnershipsInput = {
-  create?: Prisma.XOR<Prisma.UserCreateWithoutOwnershipsInput, Prisma.UserUncheckedCreateWithoutOwnershipsInput>
-  connectOrCreate?: Prisma.UserCreateOrConnectWithoutOwnershipsInput
-  connect?: Prisma.UserWhereUniqueInput
-}
-
-export type UserUpdateOneWithoutOwnershipsNestedInput = {
-  create?: Prisma.XOR<Prisma.UserCreateWithoutOwnershipsInput, Prisma.UserUncheckedCreateWithoutOwnershipsInput>
-  connectOrCreate?: Prisma.UserCreateOrConnectWithoutOwnershipsInput
-  upsert?: Prisma.UserUpsertWithoutOwnershipsInput
-  disconnect?: Prisma.UserWhereInput | boolean
-  delete?: Prisma.UserWhereInput | boolean
-  connect?: Prisma.UserWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutOwnershipsInput, Prisma.UserUpdateWithoutOwnershipsInput>, Prisma.UserUncheckedUpdateWithoutOwnershipsInput>
-}
-
 export type UserCreateNestedOneWithoutWebAccessInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutWebAccessInput, Prisma.UserUncheckedCreateWithoutWebAccessInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutWebAccessInput
@@ -661,8 +615,6 @@ export type UserCreateWithoutAccountsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
-  permission?: Prisma.PermissionCreateNestedManyWithoutUserInput
-  ownerships?: Prisma.OwnershipCreateNestedManyWithoutUserInput
   ListingEdit?: Prisma.ListingEditCreateNestedManyWithoutUserInput
   proposedListings?: Prisma.ListingCreateNestedManyWithoutProposerInput
   webAccess?: Prisma.WebAccessCreateNestedManyWithoutUserInput
@@ -683,8 +635,6 @@ export type UserUncheckedCreateWithoutAccountsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
-  permission?: Prisma.PermissionUncheckedCreateNestedManyWithoutUserInput
-  ownerships?: Prisma.OwnershipUncheckedCreateNestedManyWithoutUserInput
   ListingEdit?: Prisma.ListingEditUncheckedCreateNestedManyWithoutUserInput
   proposedListings?: Prisma.ListingUncheckedCreateNestedManyWithoutProposerInput
   webAccess?: Prisma.WebAccessUncheckedCreateNestedManyWithoutUserInput
@@ -721,8 +671,6 @@ export type UserUpdateWithoutAccountsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
-  permission?: Prisma.PermissionUpdateManyWithoutUserNestedInput
-  ownerships?: Prisma.OwnershipUpdateManyWithoutUserNestedInput
   ListingEdit?: Prisma.ListingEditUpdateManyWithoutUserNestedInput
   proposedListings?: Prisma.ListingUpdateManyWithoutProposerNestedInput
   webAccess?: Prisma.WebAccessUpdateManyWithoutUserNestedInput
@@ -743,8 +691,6 @@ export type UserUncheckedUpdateWithoutAccountsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
-  permission?: Prisma.PermissionUncheckedUpdateManyWithoutUserNestedInput
-  ownerships?: Prisma.OwnershipUncheckedUpdateManyWithoutUserNestedInput
   ListingEdit?: Prisma.ListingEditUncheckedUpdateManyWithoutUserNestedInput
   proposedListings?: Prisma.ListingUncheckedUpdateManyWithoutProposerNestedInput
   webAccess?: Prisma.WebAccessUncheckedUpdateManyWithoutUserNestedInput
@@ -765,8 +711,6 @@ export type UserCreateWithoutSessionsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
-  permission?: Prisma.PermissionCreateNestedManyWithoutUserInput
-  ownerships?: Prisma.OwnershipCreateNestedManyWithoutUserInput
   ListingEdit?: Prisma.ListingEditCreateNestedManyWithoutUserInput
   proposedListings?: Prisma.ListingCreateNestedManyWithoutProposerInput
   webAccess?: Prisma.WebAccessCreateNestedManyWithoutUserInput
@@ -787,8 +731,6 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
-  permission?: Prisma.PermissionUncheckedCreateNestedManyWithoutUserInput
-  ownerships?: Prisma.OwnershipUncheckedCreateNestedManyWithoutUserInput
   ListingEdit?: Prisma.ListingEditUncheckedCreateNestedManyWithoutUserInput
   proposedListings?: Prisma.ListingUncheckedCreateNestedManyWithoutProposerInput
   webAccess?: Prisma.WebAccessUncheckedCreateNestedManyWithoutUserInput
@@ -825,8 +767,6 @@ export type UserUpdateWithoutSessionsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
-  permission?: Prisma.PermissionUpdateManyWithoutUserNestedInput
-  ownerships?: Prisma.OwnershipUpdateManyWithoutUserNestedInput
   ListingEdit?: Prisma.ListingEditUpdateManyWithoutUserNestedInput
   proposedListings?: Prisma.ListingUpdateManyWithoutProposerNestedInput
   webAccess?: Prisma.WebAccessUpdateManyWithoutUserNestedInput
@@ -847,8 +787,6 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
-  permission?: Prisma.PermissionUncheckedUpdateManyWithoutUserNestedInput
-  ownerships?: Prisma.OwnershipUncheckedUpdateManyWithoutUserNestedInput
   ListingEdit?: Prisma.ListingEditUncheckedUpdateManyWithoutUserNestedInput
   proposedListings?: Prisma.ListingUncheckedUpdateManyWithoutProposerNestedInput
   webAccess?: Prisma.WebAccessUncheckedUpdateManyWithoutUserNestedInput
@@ -870,8 +808,6 @@ export type UserCreateWithoutProposedListingsInput = {
   updatedAt?: Date | string
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
-  permission?: Prisma.PermissionCreateNestedManyWithoutUserInput
-  ownerships?: Prisma.OwnershipCreateNestedManyWithoutUserInput
   ListingEdit?: Prisma.ListingEditCreateNestedManyWithoutUserInput
   webAccess?: Prisma.WebAccessCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutCreatedByInput
@@ -892,8 +828,6 @@ export type UserUncheckedCreateWithoutProposedListingsInput = {
   updatedAt?: Date | string
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
-  permission?: Prisma.PermissionUncheckedCreateNestedManyWithoutUserInput
-  ownerships?: Prisma.OwnershipUncheckedCreateNestedManyWithoutUserInput
   ListingEdit?: Prisma.ListingEditUncheckedCreateNestedManyWithoutUserInput
   webAccess?: Prisma.WebAccessUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutCreatedByInput
@@ -930,8 +864,6 @@ export type UserUpdateWithoutProposedListingsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
-  permission?: Prisma.PermissionUpdateManyWithoutUserNestedInput
-  ownerships?: Prisma.OwnershipUpdateManyWithoutUserNestedInput
   ListingEdit?: Prisma.ListingEditUpdateManyWithoutUserNestedInput
   webAccess?: Prisma.WebAccessUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutCreatedByNestedInput
@@ -952,8 +884,6 @@ export type UserUncheckedUpdateWithoutProposedListingsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
-  permission?: Prisma.PermissionUncheckedUpdateManyWithoutUserNestedInput
-  ownerships?: Prisma.OwnershipUncheckedUpdateManyWithoutUserNestedInput
   ListingEdit?: Prisma.ListingEditUncheckedUpdateManyWithoutUserNestedInput
   webAccess?: Prisma.WebAccessUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -974,8 +904,6 @@ export type UserCreateWithoutListingEditInput = {
   updatedAt?: Date | string
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
-  permission?: Prisma.PermissionCreateNestedManyWithoutUserInput
-  ownerships?: Prisma.OwnershipCreateNestedManyWithoutUserInput
   proposedListings?: Prisma.ListingCreateNestedManyWithoutProposerInput
   webAccess?: Prisma.WebAccessCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutCreatedByInput
@@ -996,8 +924,6 @@ export type UserUncheckedCreateWithoutListingEditInput = {
   updatedAt?: Date | string
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
-  permission?: Prisma.PermissionUncheckedCreateNestedManyWithoutUserInput
-  ownerships?: Prisma.OwnershipUncheckedCreateNestedManyWithoutUserInput
   proposedListings?: Prisma.ListingUncheckedCreateNestedManyWithoutProposerInput
   webAccess?: Prisma.WebAccessUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutCreatedByInput
@@ -1034,8 +960,6 @@ export type UserUpdateWithoutListingEditInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
-  permission?: Prisma.PermissionUpdateManyWithoutUserNestedInput
-  ownerships?: Prisma.OwnershipUpdateManyWithoutUserNestedInput
   proposedListings?: Prisma.ListingUpdateManyWithoutProposerNestedInput
   webAccess?: Prisma.WebAccessUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutCreatedByNestedInput
@@ -1056,216 +980,6 @@ export type UserUncheckedUpdateWithoutListingEditInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
-  permission?: Prisma.PermissionUncheckedUpdateManyWithoutUserNestedInput
-  ownerships?: Prisma.OwnershipUncheckedUpdateManyWithoutUserNestedInput
-  proposedListings?: Prisma.ListingUncheckedUpdateManyWithoutProposerNestedInput
-  webAccess?: Prisma.WebAccessUncheckedUpdateManyWithoutUserNestedInput
-  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutCreatedByNestedInput
-  notificationReceipts?: Prisma.NotificationReceiptUncheckedUpdateManyWithoutUserNestedInput
-}
-
-export type UserCreateWithoutPermissionInput = {
-  id?: string
-  name?: string | null
-  email?: string | null
-  emailVerified?: boolean
-  image?: string | null
-  role?: string
-  banned?: boolean
-  banReason?: string | null
-  banExpires?: Date | string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
-  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
-  ownerships?: Prisma.OwnershipCreateNestedManyWithoutUserInput
-  ListingEdit?: Prisma.ListingEditCreateNestedManyWithoutUserInput
-  proposedListings?: Prisma.ListingCreateNestedManyWithoutProposerInput
-  webAccess?: Prisma.WebAccessCreateNestedManyWithoutUserInput
-  notifications?: Prisma.NotificationCreateNestedManyWithoutCreatedByInput
-  notificationReceipts?: Prisma.NotificationReceiptCreateNestedManyWithoutUserInput
-}
-
-export type UserUncheckedCreateWithoutPermissionInput = {
-  id?: string
-  name?: string | null
-  email?: string | null
-  emailVerified?: boolean
-  image?: string | null
-  role?: string
-  banned?: boolean
-  banReason?: string | null
-  banExpires?: Date | string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
-  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
-  ownerships?: Prisma.OwnershipUncheckedCreateNestedManyWithoutUserInput
-  ListingEdit?: Prisma.ListingEditUncheckedCreateNestedManyWithoutUserInput
-  proposedListings?: Prisma.ListingUncheckedCreateNestedManyWithoutProposerInput
-  webAccess?: Prisma.WebAccessUncheckedCreateNestedManyWithoutUserInput
-  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutCreatedByInput
-  notificationReceipts?: Prisma.NotificationReceiptUncheckedCreateNestedManyWithoutUserInput
-}
-
-export type UserCreateOrConnectWithoutPermissionInput = {
-  where: Prisma.UserWhereUniqueInput
-  create: Prisma.XOR<Prisma.UserCreateWithoutPermissionInput, Prisma.UserUncheckedCreateWithoutPermissionInput>
-}
-
-export type UserUpsertWithoutPermissionInput = {
-  update: Prisma.XOR<Prisma.UserUpdateWithoutPermissionInput, Prisma.UserUncheckedUpdateWithoutPermissionInput>
-  create: Prisma.XOR<Prisma.UserCreateWithoutPermissionInput, Prisma.UserUncheckedCreateWithoutPermissionInput>
-  where?: Prisma.UserWhereInput
-}
-
-export type UserUpdateToOneWithWhereWithoutPermissionInput = {
-  where?: Prisma.UserWhereInput
-  data: Prisma.XOR<Prisma.UserUpdateWithoutPermissionInput, Prisma.UserUncheckedUpdateWithoutPermissionInput>
-}
-
-export type UserUpdateWithoutPermissionInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.StringFieldUpdateOperationsInput | string
-  banned?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
-  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
-  ownerships?: Prisma.OwnershipUpdateManyWithoutUserNestedInput
-  ListingEdit?: Prisma.ListingEditUpdateManyWithoutUserNestedInput
-  proposedListings?: Prisma.ListingUpdateManyWithoutProposerNestedInput
-  webAccess?: Prisma.WebAccessUpdateManyWithoutUserNestedInput
-  notifications?: Prisma.NotificationUpdateManyWithoutCreatedByNestedInput
-  notificationReceipts?: Prisma.NotificationReceiptUpdateManyWithoutUserNestedInput
-}
-
-export type UserUncheckedUpdateWithoutPermissionInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.StringFieldUpdateOperationsInput | string
-  banned?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
-  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
-  ownerships?: Prisma.OwnershipUncheckedUpdateManyWithoutUserNestedInput
-  ListingEdit?: Prisma.ListingEditUncheckedUpdateManyWithoutUserNestedInput
-  proposedListings?: Prisma.ListingUncheckedUpdateManyWithoutProposerNestedInput
-  webAccess?: Prisma.WebAccessUncheckedUpdateManyWithoutUserNestedInput
-  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutCreatedByNestedInput
-  notificationReceipts?: Prisma.NotificationReceiptUncheckedUpdateManyWithoutUserNestedInput
-}
-
-export type UserCreateWithoutOwnershipsInput = {
-  id?: string
-  name?: string | null
-  email?: string | null
-  emailVerified?: boolean
-  image?: string | null
-  role?: string
-  banned?: boolean
-  banReason?: string | null
-  banExpires?: Date | string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
-  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
-  permission?: Prisma.PermissionCreateNestedManyWithoutUserInput
-  ListingEdit?: Prisma.ListingEditCreateNestedManyWithoutUserInput
-  proposedListings?: Prisma.ListingCreateNestedManyWithoutProposerInput
-  webAccess?: Prisma.WebAccessCreateNestedManyWithoutUserInput
-  notifications?: Prisma.NotificationCreateNestedManyWithoutCreatedByInput
-  notificationReceipts?: Prisma.NotificationReceiptCreateNestedManyWithoutUserInput
-}
-
-export type UserUncheckedCreateWithoutOwnershipsInput = {
-  id?: string
-  name?: string | null
-  email?: string | null
-  emailVerified?: boolean
-  image?: string | null
-  role?: string
-  banned?: boolean
-  banReason?: string | null
-  banExpires?: Date | string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
-  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
-  permission?: Prisma.PermissionUncheckedCreateNestedManyWithoutUserInput
-  ListingEdit?: Prisma.ListingEditUncheckedCreateNestedManyWithoutUserInput
-  proposedListings?: Prisma.ListingUncheckedCreateNestedManyWithoutProposerInput
-  webAccess?: Prisma.WebAccessUncheckedCreateNestedManyWithoutUserInput
-  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutCreatedByInput
-  notificationReceipts?: Prisma.NotificationReceiptUncheckedCreateNestedManyWithoutUserInput
-}
-
-export type UserCreateOrConnectWithoutOwnershipsInput = {
-  where: Prisma.UserWhereUniqueInput
-  create: Prisma.XOR<Prisma.UserCreateWithoutOwnershipsInput, Prisma.UserUncheckedCreateWithoutOwnershipsInput>
-}
-
-export type UserUpsertWithoutOwnershipsInput = {
-  update: Prisma.XOR<Prisma.UserUpdateWithoutOwnershipsInput, Prisma.UserUncheckedUpdateWithoutOwnershipsInput>
-  create: Prisma.XOR<Prisma.UserCreateWithoutOwnershipsInput, Prisma.UserUncheckedCreateWithoutOwnershipsInput>
-  where?: Prisma.UserWhereInput
-}
-
-export type UserUpdateToOneWithWhereWithoutOwnershipsInput = {
-  where?: Prisma.UserWhereInput
-  data: Prisma.XOR<Prisma.UserUpdateWithoutOwnershipsInput, Prisma.UserUncheckedUpdateWithoutOwnershipsInput>
-}
-
-export type UserUpdateWithoutOwnershipsInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.StringFieldUpdateOperationsInput | string
-  banned?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
-  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
-  permission?: Prisma.PermissionUpdateManyWithoutUserNestedInput
-  ListingEdit?: Prisma.ListingEditUpdateManyWithoutUserNestedInput
-  proposedListings?: Prisma.ListingUpdateManyWithoutProposerNestedInput
-  webAccess?: Prisma.WebAccessUpdateManyWithoutUserNestedInput
-  notifications?: Prisma.NotificationUpdateManyWithoutCreatedByNestedInput
-  notificationReceipts?: Prisma.NotificationReceiptUpdateManyWithoutUserNestedInput
-}
-
-export type UserUncheckedUpdateWithoutOwnershipsInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.StringFieldUpdateOperationsInput | string
-  banned?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
-  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
-  permission?: Prisma.PermissionUncheckedUpdateManyWithoutUserNestedInput
-  ListingEdit?: Prisma.ListingEditUncheckedUpdateManyWithoutUserNestedInput
   proposedListings?: Prisma.ListingUncheckedUpdateManyWithoutProposerNestedInput
   webAccess?: Prisma.WebAccessUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -1286,8 +1000,6 @@ export type UserCreateWithoutWebAccessInput = {
   updatedAt?: Date | string
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
-  permission?: Prisma.PermissionCreateNestedManyWithoutUserInput
-  ownerships?: Prisma.OwnershipCreateNestedManyWithoutUserInput
   ListingEdit?: Prisma.ListingEditCreateNestedManyWithoutUserInput
   proposedListings?: Prisma.ListingCreateNestedManyWithoutProposerInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutCreatedByInput
@@ -1308,8 +1020,6 @@ export type UserUncheckedCreateWithoutWebAccessInput = {
   updatedAt?: Date | string
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
-  permission?: Prisma.PermissionUncheckedCreateNestedManyWithoutUserInput
-  ownerships?: Prisma.OwnershipUncheckedCreateNestedManyWithoutUserInput
   ListingEdit?: Prisma.ListingEditUncheckedCreateNestedManyWithoutUserInput
   proposedListings?: Prisma.ListingUncheckedCreateNestedManyWithoutProposerInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutCreatedByInput
@@ -1346,8 +1056,6 @@ export type UserUpdateWithoutWebAccessInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
-  permission?: Prisma.PermissionUpdateManyWithoutUserNestedInput
-  ownerships?: Prisma.OwnershipUpdateManyWithoutUserNestedInput
   ListingEdit?: Prisma.ListingEditUpdateManyWithoutUserNestedInput
   proposedListings?: Prisma.ListingUpdateManyWithoutProposerNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutCreatedByNestedInput
@@ -1368,8 +1076,6 @@ export type UserUncheckedUpdateWithoutWebAccessInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
-  permission?: Prisma.PermissionUncheckedUpdateManyWithoutUserNestedInput
-  ownerships?: Prisma.OwnershipUncheckedUpdateManyWithoutUserNestedInput
   ListingEdit?: Prisma.ListingEditUncheckedUpdateManyWithoutUserNestedInput
   proposedListings?: Prisma.ListingUncheckedUpdateManyWithoutProposerNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -1390,8 +1096,6 @@ export type UserCreateWithoutNotificationsInput = {
   updatedAt?: Date | string
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
-  permission?: Prisma.PermissionCreateNestedManyWithoutUserInput
-  ownerships?: Prisma.OwnershipCreateNestedManyWithoutUserInput
   ListingEdit?: Prisma.ListingEditCreateNestedManyWithoutUserInput
   proposedListings?: Prisma.ListingCreateNestedManyWithoutProposerInput
   webAccess?: Prisma.WebAccessCreateNestedManyWithoutUserInput
@@ -1412,8 +1116,6 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   updatedAt?: Date | string
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
-  permission?: Prisma.PermissionUncheckedCreateNestedManyWithoutUserInput
-  ownerships?: Prisma.OwnershipUncheckedCreateNestedManyWithoutUserInput
   ListingEdit?: Prisma.ListingEditUncheckedCreateNestedManyWithoutUserInput
   proposedListings?: Prisma.ListingUncheckedCreateNestedManyWithoutProposerInput
   webAccess?: Prisma.WebAccessUncheckedCreateNestedManyWithoutUserInput
@@ -1450,8 +1152,6 @@ export type UserUpdateWithoutNotificationsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
-  permission?: Prisma.PermissionUpdateManyWithoutUserNestedInput
-  ownerships?: Prisma.OwnershipUpdateManyWithoutUserNestedInput
   ListingEdit?: Prisma.ListingEditUpdateManyWithoutUserNestedInput
   proposedListings?: Prisma.ListingUpdateManyWithoutProposerNestedInput
   webAccess?: Prisma.WebAccessUpdateManyWithoutUserNestedInput
@@ -1472,8 +1172,6 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
-  permission?: Prisma.PermissionUncheckedUpdateManyWithoutUserNestedInput
-  ownerships?: Prisma.OwnershipUncheckedUpdateManyWithoutUserNestedInput
   ListingEdit?: Prisma.ListingEditUncheckedUpdateManyWithoutUserNestedInput
   proposedListings?: Prisma.ListingUncheckedUpdateManyWithoutProposerNestedInput
   webAccess?: Prisma.WebAccessUncheckedUpdateManyWithoutUserNestedInput
@@ -1494,8 +1192,6 @@ export type UserCreateWithoutNotificationReceiptsInput = {
   updatedAt?: Date | string
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
-  permission?: Prisma.PermissionCreateNestedManyWithoutUserInput
-  ownerships?: Prisma.OwnershipCreateNestedManyWithoutUserInput
   ListingEdit?: Prisma.ListingEditCreateNestedManyWithoutUserInput
   proposedListings?: Prisma.ListingCreateNestedManyWithoutProposerInput
   webAccess?: Prisma.WebAccessCreateNestedManyWithoutUserInput
@@ -1516,8 +1212,6 @@ export type UserUncheckedCreateWithoutNotificationReceiptsInput = {
   updatedAt?: Date | string
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
-  permission?: Prisma.PermissionUncheckedCreateNestedManyWithoutUserInput
-  ownerships?: Prisma.OwnershipUncheckedCreateNestedManyWithoutUserInput
   ListingEdit?: Prisma.ListingEditUncheckedCreateNestedManyWithoutUserInput
   proposedListings?: Prisma.ListingUncheckedCreateNestedManyWithoutProposerInput
   webAccess?: Prisma.WebAccessUncheckedCreateNestedManyWithoutUserInput
@@ -1554,8 +1248,6 @@ export type UserUpdateWithoutNotificationReceiptsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
-  permission?: Prisma.PermissionUpdateManyWithoutUserNestedInput
-  ownerships?: Prisma.OwnershipUpdateManyWithoutUserNestedInput
   ListingEdit?: Prisma.ListingEditUpdateManyWithoutUserNestedInput
   proposedListings?: Prisma.ListingUpdateManyWithoutProposerNestedInput
   webAccess?: Prisma.WebAccessUpdateManyWithoutUserNestedInput
@@ -1576,8 +1268,6 @@ export type UserUncheckedUpdateWithoutNotificationReceiptsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
-  permission?: Prisma.PermissionUncheckedUpdateManyWithoutUserNestedInput
-  ownerships?: Prisma.OwnershipUncheckedUpdateManyWithoutUserNestedInput
   ListingEdit?: Prisma.ListingEditUncheckedUpdateManyWithoutUserNestedInput
   proposedListings?: Prisma.ListingUncheckedUpdateManyWithoutProposerNestedInput
   webAccess?: Prisma.WebAccessUncheckedUpdateManyWithoutUserNestedInput
@@ -1592,8 +1282,6 @@ export type UserUncheckedUpdateWithoutNotificationReceiptsInput = {
 export type UserCountOutputType = {
   accounts: number
   sessions: number
-  permission: number
-  ownerships: number
   ListingEdit: number
   proposedListings: number
   webAccess: number
@@ -1604,8 +1292,6 @@ export type UserCountOutputType = {
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   accounts?: boolean | UserCountOutputTypeCountAccountsArgs
   sessions?: boolean | UserCountOutputTypeCountSessionsArgs
-  permission?: boolean | UserCountOutputTypeCountPermissionArgs
-  ownerships?: boolean | UserCountOutputTypeCountOwnershipsArgs
   ListingEdit?: boolean | UserCountOutputTypeCountListingEditArgs
   proposedListings?: boolean | UserCountOutputTypeCountProposedListingsArgs
   webAccess?: boolean | UserCountOutputTypeCountWebAccessArgs
@@ -1635,20 +1321,6 @@ export type UserCountOutputTypeCountAccountsArgs<ExtArgs extends runtime.Types.E
  */
 export type UserCountOutputTypeCountSessionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.SessionWhereInput
-}
-
-/**
- * UserCountOutputType without action
- */
-export type UserCountOutputTypeCountPermissionArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.PermissionWhereInput
-}
-
-/**
- * UserCountOutputType without action
- */
-export type UserCountOutputTypeCountOwnershipsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.OwnershipWhereInput
 }
 
 /**
@@ -1701,8 +1373,6 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   updatedAt?: boolean
   accounts?: boolean | Prisma.User$accountsArgs<ExtArgs>
   sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
-  permission?: boolean | Prisma.User$permissionArgs<ExtArgs>
-  ownerships?: boolean | Prisma.User$ownershipsArgs<ExtArgs>
   ListingEdit?: boolean | Prisma.User$ListingEditArgs<ExtArgs>
   proposedListings?: boolean | Prisma.User$proposedListingsArgs<ExtArgs>
   webAccess?: boolean | Prisma.User$webAccessArgs<ExtArgs>
@@ -1757,8 +1427,6 @@ export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = run
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   accounts?: boolean | Prisma.User$accountsArgs<ExtArgs>
   sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
-  permission?: boolean | Prisma.User$permissionArgs<ExtArgs>
-  ownerships?: boolean | Prisma.User$ownershipsArgs<ExtArgs>
   ListingEdit?: boolean | Prisma.User$ListingEditArgs<ExtArgs>
   proposedListings?: boolean | Prisma.User$proposedListingsArgs<ExtArgs>
   webAccess?: boolean | Prisma.User$webAccessArgs<ExtArgs>
@@ -1774,8 +1442,6 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   objects: {
     accounts: Prisma.$AccountPayload<ExtArgs>[]
     sessions: Prisma.$SessionPayload<ExtArgs>[]
-    permission: Prisma.$PermissionPayload<ExtArgs>[]
-    ownerships: Prisma.$OwnershipPayload<ExtArgs>[]
     ListingEdit: Prisma.$ListingEditPayload<ExtArgs>[]
     proposedListings: Prisma.$ListingPayload<ExtArgs>[]
     webAccess: Prisma.$WebAccessPayload<ExtArgs>[]
@@ -2190,8 +1856,6 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   readonly [Symbol.toStringTag]: "PrismaPromise"
   accounts<T extends Prisma.User$accountsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$accountsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   sessions<T extends Prisma.User$sessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$sessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  permission<T extends Prisma.User$permissionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$permissionArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PermissionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  ownerships<T extends Prisma.User$ownershipsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$ownershipsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OwnershipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   ListingEdit<T extends Prisma.User$ListingEditArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$ListingEditArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ListingEditPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   proposedListings<T extends Prisma.User$proposedListingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$proposedListingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ListingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   webAccess<T extends Prisma.User$webAccessArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$webAccessArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WebAccessPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2675,54 +2339,6 @@ export type User$sessionsArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   take?: number
   skip?: number
   distinct?: Prisma.SessionScalarFieldEnum | Prisma.SessionScalarFieldEnum[]
-}
-
-/**
- * User.permission
- */
-export type User$permissionArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the Permission
-   */
-  select?: Prisma.PermissionSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the Permission
-   */
-  omit?: Prisma.PermissionOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.PermissionInclude<ExtArgs> | null
-  where?: Prisma.PermissionWhereInput
-  orderBy?: Prisma.PermissionOrderByWithRelationInput | Prisma.PermissionOrderByWithRelationInput[]
-  cursor?: Prisma.PermissionWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.PermissionScalarFieldEnum | Prisma.PermissionScalarFieldEnum[]
-}
-
-/**
- * User.ownerships
- */
-export type User$ownershipsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the Ownership
-   */
-  select?: Prisma.OwnershipSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the Ownership
-   */
-  omit?: Prisma.OwnershipOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.OwnershipInclude<ExtArgs> | null
-  where?: Prisma.OwnershipWhereInput
-  orderBy?: Prisma.OwnershipOrderByWithRelationInput | Prisma.OwnershipOrderByWithRelationInput[]
-  cursor?: Prisma.OwnershipWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.OwnershipScalarFieldEnum | Prisma.OwnershipScalarFieldEnum[]
 }
 
 /**
