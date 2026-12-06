@@ -101,7 +101,7 @@ const listingForm = (fields: Record<string, string>) => {
     title: 'Food Hub',
     slug: 'food-hub',
     website: '',
-    description: '',
+    description: 'A food hub',
     email: '',
     tags: '',
     removedTags: '',

@@ -133,6 +133,31 @@ describe('PUT /api/listings/[slug]', () => {
     ).toBe('Original')
   })
 
+  it('turns away a category that is not a number and leaves the listing alone', async () => {
+    const web = await createWeb({ slug: 'bristol' })
+    const listing = await createListing(web.id, {
+      title: 'Original',
+      slug: 'food-hub',
+    })
+    const { user } = await createUserWithWebAccess(web.id, WebRole.EDITOR)
+    signInAs({ id: user.id, email: user.email })
+
+    const response = await put(
+      'food-hub',
+      listingForm({
+        id: String(listing.id),
+        webId: String(web.id),
+        title: 'Changed',
+        category: 'food',
+      }),
+    )
+
+    expect(response.status).toBe(400)
+    expect(
+      (await prisma.listing.findUnique({ where: { id: listing.id } }))?.title,
+    ).toBe('Original')
+  })
+
   it('lets an editor of the web update the listing', async () => {
     const web = await createWeb({ slug: 'bristol' })
     const listing = await createListing(web.id, {
