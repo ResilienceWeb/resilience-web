@@ -62,9 +62,10 @@ export default function VerifyOTP() {
       })
 
       if (verifyError) {
-        const isExpectedError = ['INVALID_OTP', 'OTP_EXPIRED'].includes(
-          verifyError.code ?? '',
-        )
+        // Better Auth's rate limiter answers 429 with a message but no code.
+        const isExpectedError =
+          ['INVALID_OTP', 'OTP_EXPIRED'].includes(verifyError.code ?? '') ||
+          verifyError.status === 429
         if (!isExpectedError) {
           Sentry.captureException(
             new Error(verifyError.message ?? 'OTP verification failed'),
