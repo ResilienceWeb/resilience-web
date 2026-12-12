@@ -280,6 +280,19 @@ describe('POST /api/listings', () => {
     expect(await prisma.listing.count()).toBe(0)
   })
 
+  it('says the link is taken when the web already has a listing at that slug', async () => {
+    const web = await createWeb({ slug: 'bristol' })
+    await createListing(web.id, { slug: 'food-hub' })
+
+    const response = await post(
+      newListingForm({ webId: String(web.id), slug: 'food-hub' }),
+    )
+
+    expect(response.status).toBe(409)
+    expect((await response.json()).error).toMatch(/already/i)
+    expect(await prisma.listing.count()).toBe(1)
+  })
+
   it('404s for a soft-deleted web instead of creating an orphan', async () => {
     const web = await createWeb({ slug: 'bristol', deletedAt: new Date() })
 
