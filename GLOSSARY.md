@@ -4,6 +4,30 @@ A directory of local groups working on social and environmental justice, organis
 
 ## Language
 
+### Listings across webs
+
+**Placement**:
+A listing's appearance in one web, with its own address, category and tags there. A listing has one placement per web it appears in.
+_Avoid_: Assignment, copy, link
+
+**Sharing a listing**:
+Giving a listing a placement in another web, so the same listing appears in both.
+_Avoid_: Assigning, cross-posting, duplicating
+
+### Access
+
+**Web feature**:
+Something switched on or off for a whole web, changing what that web shows or what its editors can do.
+_Avoid_: Feature flag, setting
+
+**Capability**:
+Something a site admin can grant to a person, letting them take an action that their webs' web features may not allow.
+_Avoid_: User feature, permission, feature
+
+**Featured listing**:
+A listing pinned to the top of its web for a short time. Unrelated to web features and capabilities.
+_Avoid_: Promoted, pinned
+
 ### Tagging
 
 **Tag**:
