@@ -301,6 +301,16 @@ export async function POST(request) {
       },
     )
   } catch (e) {
+    // The only unique constraint a brand-new listing can hit is (web, slug).
+    if (
+      e instanceof Prisma.PrismaClientKnownRequestError &&
+      e.code === 'P2002'
+    ) {
+      return Response.json(
+        { error: 'A listing with this link already exists in this web.' },
+        { status: 409 },
+      )
+    }
     console.error(`[RW] Unable to create listing - ${e}`)
     Sentry.captureException(e)
     return new Response(`Unable to create listing - ${e}`, {
