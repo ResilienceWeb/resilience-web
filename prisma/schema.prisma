@@ -52,6 +52,7 @@ model User {
 
   notifications        Notification[]        @relation("notificationAuthor")
   notificationReceipts NotificationReceipt[]
+  capabilities         UserCapability[]
 
   @@map("users")
 }
@@ -341,6 +342,18 @@ model WebFeature {
 
   @@unique([webId, feature])
   @@map("web_features")
+}
+
+// A row means the capability is granted; revoking deletes it.
+model UserCapability {
+  id         Int      @id @default(autoincrement())
+  createdAt  DateTime @default(now()) @map("created_at")
+  userId     String   @map("user_id")
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  capability String
+
+  @@unique([userId, capability])
+  @@map("user_capabilities")
 }
 
 model ListingAnalyticsDaily {

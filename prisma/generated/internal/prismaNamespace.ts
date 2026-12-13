@@ -415,6 +415,7 @@ export const ModelName = {
   WebLocation: 'WebLocation',
   WebAccess: 'WebAccess',
   WebFeature: 'WebFeature',
+  UserCapability: 'UserCapability',
   ListingAnalyticsDaily: 'ListingAnalyticsDaily',
   WebAnalyticsDaily: 'WebAnalyticsDaily',
   Notification: 'Notification',
@@ -436,7 +437,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "account" | "user" | "session" | "verification" | "verificationToken" | "web" | "category" | "tag" | "webSharedTag" | "listing" | "listingPlacement" | "listingSocialMedia" | "listingAction" | "listingEdit" | "listingLocation" | "webLocation" | "webAccess" | "webFeature" | "listingAnalyticsDaily" | "webAnalyticsDaily" | "notification" | "notificationReceipt" | "notificationWeb" | "rateLimit"
+    modelProps: "account" | "user" | "session" | "verification" | "verificationToken" | "web" | "category" | "tag" | "webSharedTag" | "listing" | "listingPlacement" | "listingSocialMedia" | "listingAction" | "listingEdit" | "listingLocation" | "webLocation" | "webAccess" | "webFeature" | "userCapability" | "listingAnalyticsDaily" | "webAnalyticsDaily" | "notification" | "notificationReceipt" | "notificationWeb" | "rateLimit"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1772,6 +1773,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    UserCapability: {
+      payload: Prisma.$UserCapabilityPayload<ExtArgs>
+      fields: Prisma.UserCapabilityFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.UserCapabilityFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserCapabilityPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.UserCapabilityFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserCapabilityPayload>
+        }
+        findFirst: {
+          args: Prisma.UserCapabilityFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserCapabilityPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.UserCapabilityFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserCapabilityPayload>
+        }
+        findMany: {
+          args: Prisma.UserCapabilityFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserCapabilityPayload>[]
+        }
+        create: {
+          args: Prisma.UserCapabilityCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserCapabilityPayload>
+        }
+        createMany: {
+          args: Prisma.UserCapabilityCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.UserCapabilityCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserCapabilityPayload>[]
+        }
+        delete: {
+          args: Prisma.UserCapabilityDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserCapabilityPayload>
+        }
+        update: {
+          args: Prisma.UserCapabilityUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserCapabilityPayload>
+        }
+        deleteMany: {
+          args: Prisma.UserCapabilityDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.UserCapabilityUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.UserCapabilityUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserCapabilityPayload>[]
+        }
+        upsert: {
+          args: Prisma.UserCapabilityUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserCapabilityPayload>
+        }
+        aggregate: {
+          args: Prisma.UserCapabilityAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateUserCapability>
+        }
+        groupBy: {
+          args: Prisma.UserCapabilityGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UserCapabilityGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.UserCapabilityCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UserCapabilityCountAggregateOutputType> | number
+        }
+      }
+    }
     ListingAnalyticsDaily: {
       payload: Prisma.$ListingAnalyticsDailyPayload<ExtArgs>
       fields: Prisma.ListingAnalyticsDailyFieldRefs
@@ -2510,6 +2585,16 @@ export const WebFeatureScalarFieldEnum = {
 export type WebFeatureScalarFieldEnum = (typeof WebFeatureScalarFieldEnum)[keyof typeof WebFeatureScalarFieldEnum]
 
 
+export const UserCapabilityScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  userId: 'userId',
+  capability: 'capability'
+} as const
+
+export type UserCapabilityScalarFieldEnum = (typeof UserCapabilityScalarFieldEnum)[keyof typeof UserCapabilityScalarFieldEnum]
+
+
 export const ListingAnalyticsDailyScalarFieldEnum = {
   id: 'id',
   listingId: 'listingId',
@@ -2856,6 +2941,7 @@ export type GlobalOmitConfig = {
   webLocation?: Prisma.WebLocationOmit
   webAccess?: Prisma.WebAccessOmit
   webFeature?: Prisma.WebFeatureOmit
+  userCapability?: Prisma.UserCapabilityOmit
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyOmit
   webAnalyticsDaily?: Prisma.WebAnalyticsDailyOmit
   notification?: Prisma.NotificationOmit

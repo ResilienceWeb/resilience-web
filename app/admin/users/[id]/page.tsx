@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { authClient } from '@auth-client'
 import DeleteConfirmationDialog from '@components/admin/delete-confirmation-dialog'
+import UserCapabilities from '@components/admin/user-capabilities'
 import { Badge } from '@components/ui/badge'
 import { Button } from '@components/ui/button'
 import { Spinner } from '@components/ui/spinner'
@@ -246,6 +247,8 @@ export default function UserPage() {
           </TableBody>
         </Table>
       </div>
+
+      <UserCapabilities userId={user.id} />
 
       <DeleteConfirmationDialog
         isOpen={isBanOpen}

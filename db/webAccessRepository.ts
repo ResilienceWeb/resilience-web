@@ -1,5 +1,6 @@
 import { WebRole } from '@prisma-client'
 import prisma from '@prisma-rw'
+import { CAPABILITIES, type Capability } from '@helpers/capabilities'
 import { FEATURES } from '@helpers/features'
 import { getWebBySlug } from './webRepository'
 
@@ -220,8 +221,9 @@ export async function canUserEditWebBySlug(
  * Determine whether a user may share a listing across webs.
  *
  * Allowed if the listing is placed in at least one web that the user can edit
- * (OWNER/EDITOR) and that web has the share-listings feature enabled. Global
- * admins are handled separately by the caller and bypass this check.
+ * (OWNER/EDITOR), and either that web has the share-listings feature enabled
+ * or the user has been granted the share-listings capability. Global admins
+ * are handled separately by the caller and bypass this check.
  */
 export async function canUserShareListing(
   email: string,
@@ -249,18 +251,38 @@ export async function canUserShareListing(
     return false
   }
 
+  const hasCapability = await userHasCapability(
+    email,
+    CAPABILITIES.shareListings,
+  )
+
   const enabledWeb = await prisma.web.findFirst({
     where: {
       id: { in: editableWebIds },
       deletedAt: null,
-      features: {
-        some: { feature: FEATURES.shareListings, enabled: true },
-      },
+      ...(hasCapability
+        ? {}
+        : {
+            features: {
+              some: { feature: FEATURES.shareListings, enabled: true },
+            },
+          }),
     },
     select: { id: true },
   })
 
   return Boolean(enabledWeb)
+}
+
+export async function userHasCapability(
+  email: string,
+  capability: Capability,
+): Promise<boolean> {
+  const grant = await prisma.userCapability.findFirst({
+    where: { capability, user: { email } },
+    select: { id: true },
+  })
+  return Boolean(grant)
 }
 
 /**

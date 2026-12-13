@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { HiTrash } from 'react-icons/hi'
 import { useSession } from '@auth-client'
+import { CAPABILITIES } from '@helpers/capabilities'
 import { FEATURES, isFeatureEnabled } from '@helpers/features'
 import { generateSlug } from '@helpers/utils'
 import { Button } from '@components/ui/button'
@@ -14,6 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@components/ui/select'
+import useCurrentUser from '@hooks/user/useCurrentUser'
 import useWebs from '@hooks/webs/useWebs'
 
 type Placement = {
@@ -48,9 +50,11 @@ export default function SharePlacements({
     () => (webs ?? []).find((w: any) => w.id === currentWebId),
     [webs, currentWebId],
   )
+  const { user } = useCurrentUser()
   const canShare =
     isAdmin ||
-    isFeatureEnabled(FEATURES.shareListings, currentWeb?.features ?? [])
+    isFeatureEnabled(FEATURES.shareListings, currentWeb?.features ?? []) ||
+    Boolean(user?.capabilities?.includes(CAPABILITIES.shareListings))
   const [targetWebId, setTargetWebId] = useState<string>('')
   const [slug, setSlug] = useState<string>(() => generateSlug(listingTitle))
   const [categoryId, setCategoryId] = useState<string>('')
