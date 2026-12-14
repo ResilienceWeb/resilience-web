@@ -1,7 +1,8 @@
+import { recordRequests, stubCategories } from '@/test/msw/handlers'
 import { server } from '@/test/msw/server'
 import { renderPage } from '@/test/render'
 import { signInAs } from '@/test/session'
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
 import SharePlacements from '../SharePlacements'
@@ -91,5 +92,71 @@ describe('SharePlacements', () => {
     expect(
       screen.queryByText('Share this listing across multiple webs.'),
     ).not.toBeInTheDocument()
+  })
+
+  it('shares through a dialog and lists the new web without reloading', async () => {
+    stubPlatform({ bristolSharing: true, capabilities: [] })
+    const share = recordRequests({
+      placement: { webId: cambridge.id, slug: 'food-hub', web: cambridge },
+    })
+    server.use(
+      stubCategories([{ id: 7, label: 'Food' }]),
+      http.post('/api/listing/10/share', share.resolver),
+    )
+
+    const { user } = renderSharing()
+
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
+    await user.click(
+      await screen.findByRole('button', { name: 'Share to another web…' }),
+    )
+
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Share to another web',
+    })
+    await user.click(within(dialog).getByRole('combobox', { name: 'Web' }))
+    await user.click(await screen.findByRole('option', { name: 'Cambridge' }))
+    await user.click(within(dialog).getByRole('combobox', { name: 'Category' }))
+    await user.click(await screen.findByRole('option', { name: 'Food' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Share' }))
+
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
+    )
+    expect(share.calls[0]?.body).toEqual({
+      webId: cambridge.id,
+      slug: 'food-hub',
+      categoryId: 7,
+    })
+    expect(screen.getByText('Cambridge')).toBeInTheDocument()
+  })
+
+  it('keeps the dialog open and explains when sharing fails', async () => {
+    stubPlatform({ bristolSharing: true, capabilities: [] })
+    server.use(
+      stubCategories([]),
+      http.post('/api/listing/10/share', () =>
+        HttpResponse.json(
+          { error: 'That slug is already taken in Cambridge.' },
+          { status: 409 },
+        ),
+      ),
+    )
+
+    const { user } = renderSharing()
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Share to another web…' }),
+    )
+    const dialog = await screen.findByRole('dialog')
+    await user.click(within(dialog).getByRole('combobox', { name: 'Web' }))
+    await user.click(await screen.findByRole('option', { name: 'Cambridge' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Share' }))
+
+    expect(
+      await within(dialog).findByText(
+        'That slug is already taken in Cambridge.',
+      ),
+    ).toBeInTheDocument()
   })
 })

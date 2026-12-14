@@ -7,7 +7,16 @@ import { CAPABILITIES } from '@helpers/capabilities'
 import { FEATURES, isFeatureEnabled } from '@helpers/features'
 import { generateSlug } from '@helpers/utils'
 import { Button } from '@components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@components/ui/dialog'
 import { Input } from '@components/ui/input'
+import { Label } from '@components/ui/label'
 import {
   Select,
   SelectContent,
@@ -39,7 +48,7 @@ export default function SharePlacements({
   currentWebId,
   currentWebTitle,
   currentSlug,
-  sharedWith,
+  sharedWith: initialSharedWith,
 }: Props) {
   const { data: session } = useSession()
   const isAdmin = session?.user?.role === 'admin'
@@ -55,6 +64,10 @@ export default function SharePlacements({
     isAdmin ||
     isFeatureEnabled(FEATURES.shareListings, currentWeb?.features ?? []) ||
     Boolean(user?.capabilities?.includes(CAPABILITIES.shareListings))
+  // Kept locally rather than reloading the page, which would throw away
+  // unsaved edits in the surrounding listing form.
+  const [sharedWith, setSharedWith] = useState<Placement[]>(initialSharedWith)
+  const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [targetWebId, setTargetWebId] = useState<string>('')
   const [slug, setSlug] = useState<string>(() => generateSlug(listingTitle))
   const [categoryId, setCategoryId] = useState<string>('')
@@ -99,6 +112,15 @@ export default function SharePlacements({
 
   if (!canShare) return null
 
+  const openDialog = () => {
+    setTargetWebId('')
+    setSlug(generateSlug(listingTitle))
+    setCategoryId('')
+    setCategories([])
+    setError(null)
+    setIsDialogOpen(true)
+  }
+
   const handleShare = async () => {
     setError(null)
     if (!targetWebId || !slug.trim()) {
@@ -123,8 +145,9 @@ export default function SharePlacements({
         )
         return
       }
-      // Refresh page so the new placement appears in the form's sharedWith list.
-      window.location.reload()
+      const { placement } = await response.json()
+      setSharedWith((current) => [...current, placement])
+      setIsDialogOpen(false)
     } finally {
       setIsWorking(false)
     }
@@ -152,7 +175,7 @@ export default function SharePlacements({
         )
         return
       }
-      window.location.reload()
+      setSharedWith((current) => current.filter((p) => p.webId !== webId))
     } finally {
       setIsWorking(false)
     }
@@ -198,62 +221,94 @@ export default function SharePlacements({
         </div>
       )}
 
+      {error && !isDialogOpen && (
+        <p className="mt-2 text-sm text-red-600">{error}</p>
+      )}
+
       {eligibleWebs.length > 0 && (
-        <div
-          className={
-            sharedWith.length > 0
-              ? 'mt-4 space-y-2 border-t border-gray-200 pt-4'
-              : 'space-y-2'
-          }
+        <Button
+          type="button"
+          variant="outline"
+          className={sharedWith.length > 0 ? 'mt-4 bg-white' : 'bg-white'}
+          onClick={openDialog}
         >
-          <p className="text-sm font-medium text-gray-700">
-            Add to another web
-          </p>
-          <div className="grid gap-2 sm:grid-cols-3">
-            <Select value={targetWebId} onValueChange={handleTargetWebChange}>
-              <SelectTrigger className="bg-white">
-                <SelectValue placeholder="Pick a web" />
-              </SelectTrigger>
-              <SelectContent className="z-1001">
-                {eligibleWebs.map((w: any) => (
-                  <SelectItem key={w.id} value={String(w.id)}>
-                    {w.title}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Input
-              value={slug}
-              onChange={(e) => setSlug(e.target.value)}
-              placeholder="slug-in-this-web"
-            />
-            <Select
-              value={categoryId}
-              onValueChange={setCategoryId}
-              disabled={!targetWebId || categories.length === 0}
-            >
-              <SelectTrigger className="bg-white">
-                <SelectValue
-                  placeholder={
-                    !targetWebId
-                      ? 'Pick a web first'
-                      : categories.length === 0
-                        ? 'No categories'
-                        : 'Pick a category'
-                  }
-                />
-              </SelectTrigger>
-              <SelectContent className="z-1001">
-                {categories.map((c) => (
-                  <SelectItem key={c.id} value={String(c.id)}>
-                    {c.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+          Share to another web…
+        </Button>
+      )}
+
+      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Share to another web</DialogTitle>
+            <DialogDescription>
+              {listingTitle} will also appear in the web you pick. This happens
+              straight away, separately from the listing&apos;s Update button.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="share-web">Web</Label>
+              <Select value={targetWebId} onValueChange={handleTargetWebChange}>
+                <SelectTrigger id="share-web">
+                  <SelectValue placeholder="Pick a web" />
+                </SelectTrigger>
+                <SelectContent className="z-1001">
+                  {eligibleWebs.map((w: any) => (
+                    <SelectItem key={w.id} value={String(w.id)}>
+                      {w.title}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="share-slug">Address in that web</Label>
+              <Input
+                id="share-slug"
+                value={slug}
+                onChange={(e) => setSlug(e.target.value)}
+                placeholder="slug-in-this-web"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="share-category">Category</Label>
+              <Select
+                value={categoryId}
+                onValueChange={setCategoryId}
+                disabled={!targetWebId || categories.length === 0}
+              >
+                <SelectTrigger id="share-category">
+                  <SelectValue
+                    placeholder={
+                      !targetWebId
+                        ? 'Pick a web first'
+                        : categories.length === 0
+                          ? 'No categories'
+                          : 'Pick a category'
+                    }
+                  />
+                </SelectTrigger>
+                <SelectContent className="z-1001">
+                  {categories.map((c) => (
+                    <SelectItem key={c.id} value={String(c.id)}>
+                      {c.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            {error && <p className="text-sm text-red-600">{error}</p>}
           </div>
-          {error && <p className="text-sm text-red-600">{error}</p>}
-          <div className="mt-3">
+
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setIsDialogOpen(false)}
+            >
+              Cancel
+            </Button>
             <Button
               type="button"
               onClick={handleShare}
@@ -261,9 +316,9 @@ export default function SharePlacements({
             >
               Share
             </Button>
-          </div>
-        </div>
-      )}
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
