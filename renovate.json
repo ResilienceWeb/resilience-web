@@ -7,6 +7,8 @@
   "npmrcMerge": true,
   "timezone": "Europe/London",
   "schedule": ["before 6am on monday"],
+  "minimumReleaseAge": "1 day",
+  "internalChecksFilter": "strict",
   "packageRules": [
     {
       "description": "Later rules override earlier ones, so these two catch-alls only cover what no named group below claims",
@@ -17,7 +19,8 @@
     },
     {
       "matchManagers": ["npm"],
-      "matchDepTypes": ["devDependencies"],
+      "description": "overrides pin the same version as the direct dependency, so they must move in the same branch or npm fails with EOVERRIDE",
+      "matchDepTypes": ["devDependencies", "overrides"],
       "matchUpdateTypes": ["minor", "patch"],
       "groupName": "dev dependencies"
     },
