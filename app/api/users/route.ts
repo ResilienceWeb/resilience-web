@@ -23,10 +23,15 @@ export async function GET(request: NextRequest) {
 
     const user = await prisma.user.findUnique({
       where: { email: session.user.email },
+      include: { capabilities: { select: { capability: true } } },
     })
 
     return Response.json({
-      data: { ...user, subscribed: subscribedToMailingList },
+      data: {
+        ...user,
+        capabilities: (user?.capabilities ?? []).map((c) => c.capability),
+        subscribed: subscribedToMailingList,
+      },
     })
   } catch (e) {
     console.error(`[RW] Unable to get user - ${e}`)

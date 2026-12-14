@@ -108,6 +108,11 @@ export type WebAccess = Prisma.WebAccessModel
  */
 export type WebFeature = Prisma.WebFeatureModel
 /**
+ * Model UserCapability
+ * 
+ */
+export type UserCapability = Prisma.UserCapabilityModel
+/**
  * Model ListingAnalyticsDaily
  * 
  */

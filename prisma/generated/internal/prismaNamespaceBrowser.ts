@@ -69,6 +69,7 @@ export const ModelName = {
   WebLocation: 'WebLocation',
   WebAccess: 'WebAccess',
   WebFeature: 'WebFeature',
+  UserCapability: 'UserCapability',
   ListingAnalyticsDaily: 'ListingAnalyticsDaily',
   WebAnalyticsDaily: 'WebAnalyticsDaily',
   Notification: 'Notification',
@@ -346,6 +347,16 @@ export const WebFeatureScalarFieldEnum = {
 } as const
 
 export type WebFeatureScalarFieldEnum = (typeof WebFeatureScalarFieldEnum)[keyof typeof WebFeatureScalarFieldEnum]
+
+
+export const UserCapabilityScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  userId: 'userId',
+  capability: 'capability'
+} as const
+
+export type UserCapabilityScalarFieldEnum = (typeof UserCapabilityScalarFieldEnum)[keyof typeof UserCapabilityScalarFieldEnum]
 
 
 export const ListingAnalyticsDailyScalarFieldEnum = {
