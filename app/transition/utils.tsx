@@ -13,15 +13,15 @@ export const CATEGORY_COLOR_MAPPING = {
 // countries (e.g. 'Anguilla') or multiple regions. Pick the first known
 // region, falling back to 'United Kingdom' when there is none.
 export function getRegionFromCountries(countries: string): string {
-  const regions = countries
+  const region = countries
     .replace(/&amp;/g, '&')
     .split('|')
     .map((entry) => entry.trim())
-    .filter(
+    .find(
       (entry) => entry !== 'United Kingdom' && entry in CATEGORY_COLOR_MAPPING,
     )
 
-  return regions[0] ?? 'United Kingdom'
+  return region ?? 'United Kingdom'
 }
 
 export const TAG_COLOR_MAPPING = {

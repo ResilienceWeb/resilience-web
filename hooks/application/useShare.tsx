@@ -22,7 +22,7 @@ const createShareActions = () => {
           url,
         })
         console.log('Successfully shared')
-      } catch (error) {
+      } catch {
         copy(url)
       }
     } else {

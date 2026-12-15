@@ -17,7 +17,7 @@ export const stringToBoolean = function (value: string): boolean {
 
   if (value === 'false') return false
 
-  throw Error(
+  throw new Error(
     'Invalid input. This function only takes "true" or "false" and converts them to primitive boolean.',
   )
 }

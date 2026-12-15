@@ -55,7 +55,7 @@ export function ValidationSummary({
 
   const errorRowNumbers = Object.keys(errorsByRow)
     .map(Number)
-    .sort((a, b) => a - b)
+    .toSorted((a, b) => a - b)
 
   return (
     <div className="flex flex-col gap-4">

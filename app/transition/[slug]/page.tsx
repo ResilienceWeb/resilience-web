@@ -90,7 +90,7 @@ async function getListing({ listingSlug }): Promise<any> {
         const { body: cached } = await cachedResponse.json()
         return transformAndFindListing(cached, listingSlug)
       }
-    } catch (_) {
+    } catch {
       // Ignore cache errors and return null
     }
 

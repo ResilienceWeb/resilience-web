@@ -53,7 +53,7 @@ function getCentralNodeSize(
   ctx: CanvasRenderingContext2D,
 ): { w: number; h: number; label: string } {
   const label =
-    node.label.length > 30 ? node.label.substring(0, 30) + '...' : node.label
+    node.label.length > 30 ? node.label.slice(0, 30) + '...' : node.label
   ctx.font = CENTRAL_LABEL_FONT
   const textWidth = ctx.measureText(label).width
   return {
@@ -561,7 +561,7 @@ const Network = ({ data, selectedId, setSelectedId, webId }) => {
     const maxLabelLength = node.group === 'central-node' ? 30 : 28
     const displayLabel =
       label.length > maxLabelLength
-        ? label.substring(0, maxLabelLength) + '...'
+        ? label.slice(0, maxLabelLength) + '...'
         : label
 
     // Position label below the node

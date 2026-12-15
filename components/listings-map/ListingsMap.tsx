@@ -63,7 +63,7 @@ function descriptionExcerpt(html: string): string {
     new DOMParser().parseFromString(html, 'text/html').body.textContent ?? ''
   const trimmed = text.replace(/\s+/g, ' ').trim()
   return trimmed.length > POPUP_EXCERPT_LENGTH
-    ? trimmed.substring(0, POPUP_EXCERPT_LENGTH) + '...'
+    ? trimmed.slice(0, POPUP_EXCERPT_LENGTH) + '...'
     : trimmed
 }
 

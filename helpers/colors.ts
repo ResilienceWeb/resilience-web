@@ -35,7 +35,7 @@ export function contrastRatio(hex1: string, hex2: string): number | null {
   if (!rgb1 || !rgb2) {
     return null
   }
-  const [lighter, darker] = [luminance(rgb1), luminance(rgb2)].sort(
+  const [lighter, darker] = [luminance(rgb1), luminance(rgb2)].toSorted(
     (a, b) => b - a,
   )
   return (lighter + 0.05) / (darker + 0.05)

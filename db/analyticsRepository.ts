@@ -183,7 +183,7 @@ export async function getListingAnalyticsForWeb(
     }
   }
 
-  return Object.values(grouped).sort((a, b) => b.views - a.views)
+  return Object.values(grouped).toSorted((a, b) => b.views - a.views)
 }
 
 export async function getWebAnalytics(webId: number, days: number = 30) {
@@ -272,7 +272,7 @@ export async function getDailyAnalyticsForWeb(
     }
   }
 
-  return Array.from(buckets.values()).sort((a, b) =>
+  return Array.from(buckets.values()).toSorted((a, b) =>
     a.date.localeCompare(b.date),
   )
 }

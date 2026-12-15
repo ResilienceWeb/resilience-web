@@ -35,8 +35,7 @@ const WebSelector = () => {
     if (!myWebs) return []
 
     return myWebs
-      .slice()
-      .sort((a, b) => a.title.localeCompare(b.title))
+      .toSorted((a, b) => a.title.localeCompare(b.title))
       .map((s) => ({
         value: s.slug,
         label: s.title,

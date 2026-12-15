@@ -37,9 +37,9 @@ const EditableList = ({ deleteListing, items }) => {
     }
 
     return results
-      .sort((a, b) => a.title.localeCompare(b.title))
-      .sort((a, b) => b.pending - a.pending)
-      .sort((a, b) => b.edits.length - a.edits.length)
+      .toSorted((a, b) => a.title.localeCompare(b.title))
+      .toSorted((a, b) => b.pending - a.pending)
+      .toSorted((a, b) => b.edits.length - a.edits.length)
   })()
 
   const goToCreateListing = () => {

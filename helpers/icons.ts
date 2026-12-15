@@ -216,7 +216,9 @@ export const iconSets: IconSet[] = (
   return {
     ...set,
     icons: choosable,
-    categories: [...new Set(choosable.map((icon) => icon.category))].sort(),
+    categories: [...new Set(choosable.map((icon) => icon.category))].toSorted(
+      (a, b) => a.localeCompare(b),
+    ),
   }
 })
 

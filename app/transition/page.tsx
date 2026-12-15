@@ -79,7 +79,7 @@ async function getData() {
         const { body: cached } = await cachedResponse.json()
         return transformData(cached)
       }
-    } catch (_) {
+    } catch {
       // Ignore cache errors and proceed to minimal fallback
     }
 
@@ -109,17 +109,17 @@ function transformData(data) {
 
   data.forEach((item) => {
     const categoryLabel = getRegionFromCountries(item.countries)
-    if (!categories.some((c) => c.label === categoryLabel)) {
+    if (categories.every((c) => c.label !== categoryLabel)) {
       categories.push({
         label: categoryLabel,
-        color: CATEGORY_COLOR_MAPPING[categoryLabel]?.substring(1) ?? '000000',
+        color: CATEGORY_COLOR_MAPPING[categoryLabel]?.slice(1) ?? '000000',
       })
     }
 
     const itemTags = []
     item.tags?.forEach((tagLabel) => {
       const tagId = tags.length + 1
-      if (!tags.some((t) => t.label === tagLabel)) {
+      if (tags.every((t) => t.label !== tagLabel)) {
         tags.push({
           id: tagId,
           label: tagLabel,

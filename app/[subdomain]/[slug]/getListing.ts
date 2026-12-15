@@ -40,7 +40,7 @@ export function placementLinks(
 export function sortCategoriesByLabel<T extends { label: string }>(
   categories: T[] = [],
 ): T[] {
-  return [...categories].sort((a, b) => {
+  return categories.toSorted((a, b) => {
     if (a.label < b.label) return -1
     if (a.label > b.label) return 1
     return 0

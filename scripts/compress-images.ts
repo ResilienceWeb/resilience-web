@@ -8,11 +8,11 @@
  *
  * Usage: npx ts-node scripts/compress-images.ts <folder-path>
  */
-import fs from 'fs'
-import path from 'path'
+import fs from 'node:fs'
+import path from 'node:path'
 import sharp from 'sharp'
 
-const SUPPORTED_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp']
+const SUPPORTED_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp'])
 
 interface CompressionResult {
   file: string
@@ -110,7 +110,7 @@ async function main() {
 
   const files = fs.readdirSync(absolutePath)
   const imageFiles = files.filter((file) =>
-    SUPPORTED_EXTENSIONS.includes(path.extname(file).toLowerCase()),
+    SUPPORTED_EXTENSIONS.has(path.extname(file).toLowerCase()),
   )
 
   if (imageFiles.length === 0) {

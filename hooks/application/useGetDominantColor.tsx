@@ -128,7 +128,7 @@ async function extractDominantColors(
           const { s, v } = parseHsvString(hsvToString)
           return { r, g, b, a, count: colorMap[color], saturation: s * v }
         })
-        .sort((a, b) =>
+        .toSorted((a, b) =>
           sortBy === 'dominance'
             ? b.count - a.count
             : b.saturation - a.saturation,

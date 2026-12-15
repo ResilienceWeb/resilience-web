@@ -21,7 +21,11 @@ import { Input } from '@components/ui/input'
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@components/ui/input-otp'
 import { Label } from '@components/ui/label'
 
-const EXPECTED_ERRORS = ['INVALID_OTP', 'OTP_EXPIRED', 'TOO_MANY_ATTEMPTS']
+const EXPECTED_ERRORS = new Set([
+  'INVALID_OTP',
+  'OTP_EXPIRED',
+  'TOO_MANY_ATTEMPTS',
+])
 
 // Better Auth reports a taken address with a bare message rather than a code.
 // This is also what someone hits when the address has a pending invite, since
@@ -41,7 +45,7 @@ function report(
   action: string,
   error: { code?: string; status?: number; message?: string },
 ) {
-  if (EXPECTED_ERRORS.includes(error.code ?? '')) return
+  if (EXPECTED_ERRORS.has(error.code ?? '')) return
   if (error.message === 'Email already in use') return
   Sentry.captureException(new Error(error.message ?? `${action} failed`), {
     extra: { code: error.code, status: error.status },

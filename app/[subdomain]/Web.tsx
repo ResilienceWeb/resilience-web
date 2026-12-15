@@ -232,7 +232,7 @@ const Web = ({
           (item) =>
             item.id === CENTRAL_NODE_ID ||
             categoriesParam.length === 0 ||
-            categoriesParam.some((l) => l === item.label),
+            categoriesParam.includes(item.label),
         )
     : []
 
@@ -247,8 +247,8 @@ const Web = ({
           item.group !== 'central-node' &&
           item.group !== 'related-web',
       )
-      .sort(sortStringsFunc)
-      .sort((a, b) => {
+      .toSorted(sortStringsFunc)
+      .toSorted((a, b) => {
         // Sort by featured first (if date is in the future), then new, then regular
         const aFeatured = isFeatured(a)
         const bFeatured = isFeatured(b)

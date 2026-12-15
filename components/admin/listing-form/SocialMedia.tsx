@@ -207,9 +207,8 @@ const SocialMedia = () => {
             className="mt-2 w-fit"
             onClick={() => {
               const currentSocials = methods.getValues('socials') || []
-              const unusedPlatforms = socialMediaPlatforms.filter(
-                (platform) =>
-                  !currentSocials.some((item) => item.platform === platform.id),
+              const unusedPlatforms = socialMediaPlatforms.filter((platform) =>
+                currentSocials.every((item) => item.platform !== platform.id),
               )
 
               if (unusedPlatforms.length > 0) {
