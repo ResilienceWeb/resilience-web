@@ -17,7 +17,7 @@ import {
   useMap,
   ZoomControl,
 } from 'react-leaflet'
-import { useParams, useRouter } from 'next/navigation'
+import { useRouter } from 'next/navigation'
 import L from 'leaflet'
 import type { MarkerClusterGroup as ClusterGroup } from 'leaflet.markercluster'
 import 'leaflet.markercluster/dist/MarkerCluster.Default.css'
@@ -45,6 +45,7 @@ interface RelatedWeb {
 }
 
 interface MapProps {
+  webSlug: string
   items?: any[]
   relatedWebs?: RelatedWeb[]
   /** Every category in this web, label-sorted. */
@@ -172,7 +173,12 @@ function FitBoundsToMarkers({ markers }: { markers: [number, number][] }) {
   return null
 }
 
-function ListingsMap({ items = [], relatedWebs = [], categories }: MapProps) {
+function ListingsMap({
+  webSlug,
+  items = [],
+  relatedWebs = [],
+  categories,
+}: MapProps) {
   const router = useRouter()
   const [isLoading, setIsLoading] = useState(true)
   const [isFullScreen, setIsFullScreen] = useState(false)
@@ -180,11 +186,8 @@ function ListingsMap({ items = [], relatedWebs = [], categories }: MapProps) {
   const [isUnmappedPanelOpen, setIsUnmappedPanelOpen] = useState(false)
   const mapContainerRef = useRef<HTMLDivElement>(null)
 
-  // A web page's listings come without their description; the Transition
-  // page's carry their own.
-  const { subdomain } = useParams<{ subdomain?: string }>()
   const { descriptions } = useWebDescriptions(
-    subdomain,
+    webSlug,
     items.some((item) => item.description === undefined),
   )
   const descriptionsRef = useRef(descriptions)

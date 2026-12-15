@@ -14,6 +14,7 @@ const renderNetwork = () =>
       selectedId={null}
       setSelectedId={() => {}}
       webId={1}
+      webSlug="bristol"
     />,
   )
 

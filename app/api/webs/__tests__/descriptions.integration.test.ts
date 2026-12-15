@@ -1,6 +1,6 @@
 import { createCategory, createListing, createWeb } from '@/test/factories'
 import { params, request } from '@/test/http'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { GET } from '../[slug]/descriptions/route.ts'
 
 const get = (slug: string) =>
@@ -65,5 +65,31 @@ describe('GET /api/webs/[slug]/descriptions', () => {
     const response = await get('not a slug')
 
     expect(response.status).toBe(404)
+  })
+
+  it("returns the Transition page's descriptions from Transition Network's feed", async () => {
+    const initiative = (title: string, description: string) => ({
+      id: 1,
+      title,
+      description,
+      countries: 'France',
+      location: {},
+      contact: {},
+    })
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      Response.json({
+        body: [
+          initiative('Transition Town Totnes', '<p>The first one</p>'),
+          initiative('Transition Town Totnes', '<p>A duplicate</p>'),
+          initiative('Quiet Group', ''),
+        ],
+      }),
+    )
+
+    const response = await get('transition')
+
+    expect(await response.json()).toEqual({
+      data: { 'transition-town-totnes': '<p>The first one</p>' },
+    })
   })
 })

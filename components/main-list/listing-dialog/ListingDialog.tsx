@@ -8,7 +8,7 @@ import {
   HiOutlineMail,
 } from 'react-icons/hi'
 import Link from 'next/link'
-import { useParams, useSearchParams } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
 import { toast } from 'sonner'
 import { actionTypes, actionIconStyles } from '@helpers/actions'
 import { getWebUrl } from '@helpers/config'
@@ -31,6 +31,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@components/ui/tooltip'
 import useWebDescriptions from '@hooks/webs/useWebDescriptions'
 
 interface DialogProps {
+  webSlug: string
   isOpen: boolean
   isMobile?: boolean
   item: any
@@ -39,18 +40,17 @@ interface DialogProps {
 }
 
 const ListingDialog = ({
+  webSlug,
   isOpen,
   isMobile,
   item,
   onClose,
   isFullScreen = false,
 }: DialogProps) => {
-  const { subdomain } = useParams<{ subdomain: string }>()
-  // A web page's listings come without their description; the Transition
-  // page's carry their own.
+  // A listing on a web page comes without its description.
   const needsDescription = isOpen && item.description === undefined
   const { descriptions, isLoading: isDescriptionLoading } = useWebDescriptions(
-    subdomain,
+    webSlug,
     needsDescription,
   )
   const description = needsDescription
@@ -67,7 +67,7 @@ const ListingDialog = ({
     })
   }
 
-  const individualListingLink = `${getWebUrl(subdomain)}/${item.slug}`
+  const individualListingLink = `${getWebUrl(webSlug)}/${item.slug}`
   const handleShareButtonClick = () => {
     void navigator.clipboard.writeText(individualListingLink)
     showCopiedToClipboardToast()
@@ -256,7 +256,7 @@ const ListingDialog = ({
               return (
                 <Link
                   key={tag.id}
-                  href={`${getWebUrl(subdomain)}?web=${webSearchParam}&tags=${urlEncodedTag}`}
+                  href={`${getWebUrl(webSlug)}?web=${webSearchParam}&tags=${urlEncodedTag}`}
                   onClick={onClose}
                   className="flex"
                 >
