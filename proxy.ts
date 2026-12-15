@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { isProbePath } from './lib/probe-paths'
+import { signInRedirect } from './lib/sign-in-gate'
 
 export default function middleware(req: NextRequest) {
   const url = req.nextUrl.clone()
@@ -89,6 +90,11 @@ export default function middleware(req: NextRequest) {
       currentHost === 'www' ||
       hostname.endsWith('--resilienceweb.netlify.app')
     ) {
+      const signIn = signInRedirect(pathname, req.headers)
+      if (signIn) {
+        return NextResponse.redirect(new URL(signIn, req.url))
+      }
+
       return NextResponse.rewrite(url)
     }
 
