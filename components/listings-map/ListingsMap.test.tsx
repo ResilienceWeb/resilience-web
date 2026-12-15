@@ -22,7 +22,13 @@ describe('ListingsMap', () => {
 
   // iPhone Safari has no element fullscreen API, and neither does jsdom.
   it('offers no fullscreen button when the browser cannot go fullscreen', async () => {
-    renderPage(<ListingsMap items={ITEMS} categories={[{ label: 'Food' }]} />)
+    renderPage(
+      <ListingsMap
+        webSlug="bristol"
+        items={ITEMS}
+        categories={[{ label: 'Food' }]}
+      />,
+    )
 
     expect(
       await screen.findByRole('button', { name: 'Zoom in' }),
@@ -38,7 +44,13 @@ describe('ListingsMap', () => {
       configurable: true,
     })
 
-    renderPage(<ListingsMap items={ITEMS} categories={[{ label: 'Food' }]} />)
+    renderPage(
+      <ListingsMap
+        webSlug="bristol"
+        items={ITEMS}
+        categories={[{ label: 'Food' }]}
+      />,
+    )
 
     expect(
       await screen.findByRole('button', { name: 'Fullscreen' }),

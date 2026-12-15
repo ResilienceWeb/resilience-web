@@ -1,6 +1,5 @@
 import { recordRequests, stubWebDescriptions } from '@/test/msw/handlers'
 import { server } from '@/test/msw/server'
-import { setRoute } from '@/test/next-navigation'
 import { renderPage } from '@/test/render'
 import { screen, within } from '@testing-library/react'
 import { http } from 'msw'
@@ -16,9 +15,9 @@ const item = {
 }
 
 function renderDialog(alsoListedIn?: AlsoListedIn[]) {
-  setRoute({ params: { subdomain: 'bristol' } })
   renderPage(
     <ListingDialog
+      webSlug="bristol"
       isOpen
       item={{ ...item, alsoListedIn }}
       onClose={() => {}}
@@ -49,9 +48,9 @@ describe('the listing dialog', () => {
 
 describe("the listing dialog's tags", () => {
   it("show the tag's icon", () => {
-    setRoute({ params: { subdomain: 'bristol' } })
     renderPage(
       <ListingDialog
+        webSlug="bristol"
         isOpen
         item={{
           ...item,
@@ -76,10 +75,14 @@ describe("the listing dialog's description", () => {
         'food-hub': '<p>Surplus food shared every Saturday.</p>',
       }),
     )
-    setRoute({ params: { subdomain: 'bristol' } })
     const { description: _, ...withoutDescription } = item
     renderPage(
-      <ListingDialog isOpen item={withoutDescription} onClose={() => {}} />,
+      <ListingDialog
+        webSlug="bristol"
+        isOpen
+        item={withoutDescription}
+        onClose={() => {}}
+      />,
     )
 
     expect(
@@ -90,9 +93,9 @@ describe("the listing dialog's description", () => {
   it('shows a description the listing already carries without fetching', () => {
     const requests = recordRequests({ data: {} })
     server.use(http.get('/api/webs/:slug/descriptions', requests.resolver))
-    setRoute({ params: { subdomain: 'bristol' } })
     renderPage(
       <ListingDialog
+        webSlug="bristol"
         isOpen
         item={{ ...item, description: '<p>Our own words.</p>' }}
         onClose={() => {}}

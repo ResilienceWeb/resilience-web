@@ -117,7 +117,7 @@ function wrapLabel(
   return lines
 }
 
-const Network = ({ data, selectedId, setSelectedId, webId }) => {
+const Network = ({ data, selectedId, setSelectedId, webId, webSlug }) => {
   const router = useRouter()
   const [isFullScreen, setIsFullScreen] = useState(false)
   const canFullScreen = useCanFullScreen()
@@ -779,6 +779,7 @@ const Network = ({ data, selectedId, setSelectedId, webId }) => {
           selectedItem?.group !== 'related-web' &&
           selectedItem?.group !== 'central-node' && (
             <ListingDialog
+              webSlug={webSlug}
               isOpen={isOpen}
               item={selectedItem}
               onClose={onCloseDialog}

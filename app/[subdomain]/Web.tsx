@@ -146,10 +146,7 @@ const Web = ({
   const [searchTerm, setSearchTerm] = useState('')
   const [searchTermValue] = useDebounceValue(searchTerm, 500)
   // Until they arrive, a search matches on titles alone.
-  const { descriptions } = useWebDescriptions(
-    webSlug,
-    Boolean(searchTermValue) && !isTransitionMode,
-  )
+  const { descriptions } = useWebDescriptions(webSlug, Boolean(searchTermValue))
   const handleSearchTermChange = (event) => setSearchTerm(event.target.value)
   const handleClearSearchTermValue = () => setSearchTerm('')
 
@@ -418,6 +415,7 @@ const Web = ({
               selectedId={selectedId}
               setSelectedId={setSelectedId}
               webId={webId}
+              webSlug={webSlug}
             />
           ))}
 
@@ -430,6 +428,7 @@ const Web = ({
         )}
         {activeTab === 'map' && (
           <ListingsMap
+            webSlug={webSlug}
             items={filteredItems}
             relatedWebs={relatedWebs}
             categories={webCategories}
