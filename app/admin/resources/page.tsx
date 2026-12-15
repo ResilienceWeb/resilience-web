@@ -80,6 +80,30 @@ const badges = [
   },
 ]
 
+const printables = [
+  {
+    title: 'Printable Sticker',
+    description: 'A print-ready sticker with a QR code to Resilience Web.',
+    file: 'resilience-web-sticker.pdf',
+    buttonLabel: 'Download PDF',
+    preview: '/resilience-web-sticker-preview.jpg',
+    alt: 'Resilience Web sticker with a QR code linking to resilienceweb.org.uk',
+    width: 501,
+    height: 800,
+  },
+  {
+    title: 'QR Code',
+    description:
+      'Links to resilienceweb.org.uk. Add it to posters, flyers or slides.',
+    file: 'resilience-web-qr-code.png',
+    buttonLabel: 'Download PNG',
+    preview: '/resilience-web-qr-code.png',
+    alt: 'QR code linking to resilienceweb.org.uk',
+    width: 1014,
+    height: 1014,
+  },
+]
+
 export default function ResourcesPage() {
   return (
     <div className="mb-6 flex flex-col gap-6">
@@ -91,15 +115,15 @@ export default function ResourcesPage() {
         </p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {badges.map((badge) => (
           <Card key={badge.filename}>
             <CardHeader className="pb-3">
-              <CardTitle className="text-base">{badge.title}</CardTitle>
+              <CardTitle className="text-sm">{badge.title}</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-col gap-3">
               <div
-                className={`overflow-hidden rounded-lg border ${badge.transparent ? 'bg-[repeating-conic-gradient(#e5e7eb_0%_25%,transparent_0%_50%)] bg-size-[16px_16px]' : ''}`}
+                className={`flex h-28 items-center justify-center overflow-hidden rounded-lg border p-2 ${badge.transparent ? 'bg-[repeating-conic-gradient(#e5e7eb_0%_25%,transparent_0%_50%)] bg-size-[16px_16px]' : ''}`}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -107,7 +131,7 @@ export default function ResourcesPage() {
                   alt="Proud to be part of Resilience Web"
                   width={badge.width}
                   height={badge.height}
-                  className="h-auto w-full"
+                  className="max-h-full w-auto max-w-full object-contain"
                 />
               </div>
               <Button
@@ -121,20 +145,49 @@ export default function ResourcesPage() {
             </CardContent>
           </Card>
         ))}
-
-        <Card className="md:col-span-2">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base">Embed Code</CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-3">
-            <CodeSnippet />
-            <p className="text-muted-foreground text-sm">
-              Copy and paste this code into your website&apos;s HTML where
-              you&apos;d like the badge to appear.
-            </p>
-          </CardContent>
-        </Card>
       </div>
+
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        {printables.map((item) => (
+          <Card key={item.file}>
+            <CardContent className="flex gap-4 pt-4">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={item.preview}
+                alt={item.alt}
+                width={item.width}
+                height={item.height}
+                className="h-40 w-auto rounded-md border"
+              />
+              <div className="flex max-w-48 flex-col gap-2">
+                <CardTitle className="text-sm">{item.title}</CardTitle>
+                <p className="text-muted-foreground text-sm">
+                  {item.description}
+                </p>
+                <Button asChild size="sm" className="mt-auto w-full">
+                  <a href={`/${item.file}`} download={item.file}>
+                    <HiDownload className="mr-2 h-4 w-4" />
+                    {item.buttonLabel}
+                  </a>
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      <Card className="min-w-0">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-sm">Embed Code</CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-3">
+          <CodeSnippet />
+          <p className="text-muted-foreground text-sm">
+            Copy and paste this code into your website&apos;s HTML where
+            you&apos;d like the badge to appear.
+          </p>
+        </CardContent>
+      </Card>
     </div>
   )
 }
