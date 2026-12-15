@@ -4,7 +4,7 @@ import * as Sentry from '@sentry/nextjs'
 import type { AnalyticsEventInput } from '@db/analyticsRepository'
 import { isBot, recordEvents } from '@db/analyticsRepository'
 
-const VALID_EVENT_TYPES = [
+const VALID_EVENT_TYPES = new Set([
   'view',
   'action_volunteer',
   'action_contact',
@@ -12,7 +12,7 @@ const VALID_EVENT_TYPES = [
   'action_newsletter',
   'action_resources',
   'action_corporate_volunteering',
-]
+])
 
 /** One request carries a whole session, so cap what a single caller can write. */
 const MAX_EVENTS_PER_REQUEST = 50
@@ -22,7 +22,7 @@ function parseEvent(raw: any): AnalyticsEventInput | null {
   if (!raw || typeof raw !== 'object') return null
 
   const { listingId, webId, eventType } = raw
-  if (!eventType || !VALID_EVENT_TYPES.includes(eventType)) return null
+  if (!eventType || !VALID_EVENT_TYPES.has(eventType)) return null
   if (!Number.isInteger(webId)) return null
   if (listingId !== undefined && !Number.isInteger(listingId)) return null
 

@@ -35,7 +35,7 @@ export async function getUserSignupsByDay(
     if (bucket) bucket.count += 1
   }
 
-  return Array.from(buckets.values()).sort((a, b) =>
+  return Array.from(buckets.values()).toSorted((a, b) =>
     a.date.localeCompare(b.date),
   )
 }
@@ -69,7 +69,7 @@ export async function getListingsCreatedByDay(
     if (bucket) bucket.count += 1
   }
 
-  return Array.from(buckets.values()).sort((a, b) =>
+  return Array.from(buckets.values()).toSorted((a, b) =>
     a.date.localeCompare(b.date),
   )
 }
@@ -138,7 +138,7 @@ export async function getPlatformAnalyticsByDay(
     }
   }
 
-  return Array.from(buckets.values()).sort((a, b) =>
+  return Array.from(buckets.values()).toSorted((a, b) =>
     a.date.localeCompare(b.date),
   )
 }

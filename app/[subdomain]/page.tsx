@@ -366,7 +366,7 @@ async function getData({ webSlug }): Promise<DataType> {
   // what picks a listing's placeholder pattern.
   const publicCategories = categories
     .map(({ label, color, icon }) => ({ label, color, icon }))
-    .sort((a, b) => {
+    .toSorted((a, b) => {
       if (a.label < b.label) return -1
       if (a.label > b.label) return 1
       return 0
@@ -384,7 +384,7 @@ async function getData({ webSlug }): Promise<DataType> {
       }
     }
   }
-  const publicTags = [...tagsById.values()].sort((a, b) => a.id - b.id)
+  const publicTags = [...tagsById.values()].toSorted((a, b) => a.id - b.id)
 
   return {
     // Sent as plain JSON: Brotli on the response compresses it better than

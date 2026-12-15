@@ -59,7 +59,7 @@ export default function DashboardPage() {
 
   const sortedWebs = (() => {
     if (!webs) return []
-    return [...webs].sort((web1, web2) => {
+    return webs.toSorted((web1, web2) => {
       if (web1.published !== web2.published) {
         return web2.published ? 1 : -1
       }

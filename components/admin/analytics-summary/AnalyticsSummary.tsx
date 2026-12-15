@@ -79,11 +79,9 @@ export default function AnalyticsSummary({
   const totalViews = listings.reduce((sum, l) => sum + l.views, 0)
   const totalActionClicks = listings.reduce((sum, l) => sum + l.actionClicks, 0)
 
-  const hasData =
-    daily.length > 0 &&
-    daily.some(
-      (d) => d.webVisits > 0 || d.listingViews > 0 || d.actionClicks > 0,
-    )
+  const hasData = daily.some(
+    (d) => d.webVisits > 0 || d.listingViews > 0 || d.actionClicks > 0,
+  )
 
   const totals = [
     { key: 'webVisits', label: 'Web Visits', value: webVisits },

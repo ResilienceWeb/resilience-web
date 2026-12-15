@@ -18,7 +18,7 @@ describe('Security - CSV Injection Protection', () => {
     const csvRow = {
       Name: '=cmd|"/c calc"',
       Description: '=1+1',
-      Website: '=HYPERLINK("http://evil.com","Click here")',
+      Website: '=HYPERLINK("https://evil.com","Click here")',
     }
 
     const columnMapping: ColumnMapping = {

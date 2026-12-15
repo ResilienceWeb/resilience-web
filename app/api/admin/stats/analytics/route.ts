@@ -3,7 +3,7 @@ import * as Sentry from '@sentry/nextjs'
 import { getSessionSafe } from '@auth'
 import { getPlatformAnalyticsByDay } from '@db/platformStatsRepository'
 
-const VALID_PERIODS = [30, 90, 365]
+const VALID_PERIODS = new Set([30, 90, 365])
 
 export async function GET(request: NextRequest) {
   try {
@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url)
     const period = Number(searchParams.get('period') ?? 90)
 
-    if (!VALID_PERIODS.includes(period)) {
+    if (!VALID_PERIODS.has(period)) {
       return Response.json(
         { error: 'Invalid period. Must be 30, 90, or 365.' },
         { status: 400 },

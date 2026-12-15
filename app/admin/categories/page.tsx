@@ -47,7 +47,7 @@ export default function CategoriesPage() {
   const { tags, isPending: isTagsPending, isError: isTagsError } = useTags()
   const { categories, isPending: isCategoriesPending } = useCategories()
 
-  const orderedCategories = categories?.sort((a, b) =>
+  const orderedCategories = categories?.toSorted((a, b) =>
     a.label.localeCompare(b.label),
   )
 

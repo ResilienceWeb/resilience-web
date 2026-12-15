@@ -1,4 +1,4 @@
-import path from 'path'
+import path from 'node:path'
 import { supabaseAdmin, STORAGE_BUCKET } from '../lib/supabase-storage'
 
 export default async function deleteImage(imageKey: string): Promise<void> {

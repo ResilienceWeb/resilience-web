@@ -42,7 +42,7 @@ const refreshedPaths = () =>
   vi
     .mocked(revalidatePath)
     .mock.calls.map(([path]) => path)
-    .sort()
+    .toSorted((a, b) => a.localeCompare(b))
 
 const SHARED_LISTING_PATHS = [
   '/bath',

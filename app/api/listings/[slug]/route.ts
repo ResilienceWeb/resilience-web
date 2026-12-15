@@ -140,7 +140,7 @@ async function resolvePlacementWebId(
     return { webId: existing.placements[0].webId }
   }
 
-  if (!existing.placements.some((p) => p.webId === requestedWebId)) {
+  if (existing.placements.every((p) => p.webId !== requestedWebId)) {
     return {
       error: new Response('Listing not found in this web', { status: 404 }),
     }
