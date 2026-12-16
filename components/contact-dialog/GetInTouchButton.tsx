@@ -5,7 +5,6 @@ import { MdOutlineQuestionMark } from 'react-icons/md'
 import dynamic from 'next/dynamic'
 import { Button } from '@components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@components/ui/tooltip'
-import useIsMobile from '@hooks/application/useIsMobile'
 
 const ContactDialog = dynamic(() => import('./ContactDialog'), { ssr: false })
 
@@ -20,35 +19,24 @@ const GetInTouchButton = ({
   userEmail?: string
   webName?: string
 }) => {
-  const isMobile = useIsMobile()
   const [isContactDialogOpen, setIsContactDialogOpen] = useState(false)
 
   return (
     <>
       <Tooltip>
         <TooltipTrigger asChild>
-          {isMobile ? (
-            <Button
-              variant="outline"
-              size="icon"
-              className="text-xl"
-              onPointerEnter={warmContactDialog}
-              onFocus={warmContactDialog}
-              onClick={() => setIsContactDialogOpen(true)}
-            >
-              <MdOutlineQuestionMark className="h-5 w-5" />
-              <span className="sr-only">Help & feedback</span>
-            </Button>
-          ) : (
-            <Button
-              variant="outline"
-              onPointerEnter={warmContactDialog}
-              onFocus={warmContactDialog}
-              onClick={() => setIsContactDialogOpen(true)}
-            >
-              Help & feedback
-            </Button>
-          )}
+          {/* CSS picks the icon or the label: the server can't know the screen
+              width, and choosing in JS made phones fail hydration. */}
+          <Button
+            variant="outline"
+            className="max-md:w-9 max-md:px-0 max-md:text-xl"
+            onPointerEnter={warmContactDialog}
+            onFocus={warmContactDialog}
+            onClick={() => setIsContactDialogOpen(true)}
+          >
+            <MdOutlineQuestionMark className="h-5 w-5 md:hidden" />
+            <span className="max-md:sr-only">Help & feedback</span>
+          </Button>
         </TooltipTrigger>
         <TooltipContent>
           <p>
