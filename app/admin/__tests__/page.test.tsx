@@ -105,6 +105,34 @@ describe('the dashboard while its data is still arriving', () => {
   })
 })
 
+describe('what the dashboard waits for', () => {
+  const everyWebNeverArrives = () =>
+    server.use(
+      http.get('/api/webs', async () => {
+        await delay('infinite')
+        return HttpResponse.json({ data: [] })
+      }),
+    )
+
+  it('shows a team member their listings without the list of every web', async () => {
+    everyWebNeverArrives()
+
+    renderDashboard()
+
+    expect(await screen.findByText('Bike Kitchen')).toBeInTheDocument()
+  })
+
+  it('waits for the list of every web for a site admin, who may open any', async () => {
+    signInAs({ id: 'a1', email: 'admin@example.com', role: 'admin' })
+    everyWebNeverArrives()
+
+    renderDashboard()
+
+    await new Promise((resolve) => setTimeout(resolve, 150))
+    expect(spinner()).toBeInTheDocument()
+  })
+})
+
 describe('the dashboard once its data is there', () => {
   it('lists the listings of the web being edited', async () => {
     renderDashboard()

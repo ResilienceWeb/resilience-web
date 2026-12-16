@@ -9,7 +9,10 @@ async function fetchWebsRequest({ queryKey }) {
   return webs || []
 }
 
-export default function useWebs({ withAdminInfo = false } = {}) {
+export default function useWebs({
+  withAdminInfo = false,
+  enabled = true,
+} = {}) {
   const {
     data: webs,
     isPending,
@@ -19,6 +22,7 @@ export default function useWebs({ withAdminInfo = false } = {}) {
     queryKey: ['webs', { withAdminInfo }],
     queryFn: fetchWebsRequest,
     refetchOnWindowFocus: false,
+    enabled,
   })
 
   return {

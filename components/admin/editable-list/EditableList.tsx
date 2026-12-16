@@ -7,7 +7,7 @@ import { removeNonAlphaNumeric } from '@helpers/utils'
 import DeleteConfirmationDialog from '@components/admin/delete-confirmation-dialog'
 import { Button } from '@components/ui/button'
 import { useAppContext } from '@store/hooks'
-import { tour } from '../../../app/admin/tour'
+import { advanceTour } from '../../../app/admin/tour'
 import Table from './table/Table'
 import TableActions from './table/TableActions'
 
@@ -43,9 +43,7 @@ const EditableList = ({ deleteListing, items }) => {
   })()
 
   const goToCreateListing = () => {
-    if (tour.isActive) {
-      tour.moveNext()
-    }
+    advanceTour()
     router.push('/admin/new-listing')
   }
 
