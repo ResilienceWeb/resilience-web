@@ -1,10 +1,10 @@
 import Link from 'next/link'
 import { REMOTE_URL } from '@helpers/config'
-import Layout from '@components/layout'
+import NotFoundLayout from './NotFoundLayout'
 
 export default function NotFoundPage() {
   return (
-    <Layout>
+    <NotFoundLayout>
       <h1>
         We couldn&apos;t find a Web at that address. Head back to the homepage{' '}
         <Link href={REMOTE_URL} className="text-green-800 hover:underline">
@@ -12,7 +12,7 @@ export default function NotFoundPage() {
         </Link>
         .
       </h1>
-    </Layout>
+    </NotFoundLayout>
   )
 }
 
