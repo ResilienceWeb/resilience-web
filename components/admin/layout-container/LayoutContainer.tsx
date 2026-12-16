@@ -14,9 +14,9 @@ const LayoutContainer = ({ children }) => {
       <Sidebar isOpen={isOpen} onClose={onClose} />
       <div className="w-full flex-1 lg:max-w-[calc(100%-239px)]">
         <Nav onOpen={onOpen} />
-        <div className="mx-4 mt-4 min-h-[calc(100vh-186px)] flex-1 md:min-h-[calc(100vh-328px)]">
-          {children}
-        </div>
+        {/* Starts the footer below the fold: placed at the bottom of the
+            screen, it jumped down whenever a page's spinner became content. */}
+        <div className="mx-4 mt-4 min-h-screen flex-1">{children}</div>
         <Footer />
       </div>
     </div>

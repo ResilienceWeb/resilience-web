@@ -98,6 +98,12 @@ const WebSelector = () => {
     pathname?.includes('/admin/stats') ||
     pathname?.includes('/admin/user-settings')
 
+  // The selection comes from localStorage, which the server can't read. Until
+  // the session is in, server and first client render both draw nothing.
+  if (isLoadingAllowedWebs) {
+    return null
+  }
+
   // A single web and no admin powers: nothing to switch between.
   if (webOptions.length === 1 && !impersonatedOption && !isAdmin) {
     return (

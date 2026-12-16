@@ -1,6 +1,6 @@
-import { driver } from 'driver.js'
+import type { Config, Driver } from 'driver.js'
 
-export const tour = driver({
+const config: Config = {
   showProgress: true,
   allowClose: true,
   steps: [
@@ -61,4 +61,23 @@ export const tour = driver({
       },
     },
   ],
-})
+}
+
+// driver.js and its CSS only matter to people who've just created a web, so
+// they load when the tour starts rather than with every dashboard visit.
+let tour: Driver | null = null
+
+export async function startTour() {
+  const [{ driver }] = await Promise.all([
+    import('driver.js'),
+    import('driver.js/dist/driver.css'),
+  ])
+  tour = driver(config)
+  tour.drive()
+}
+
+export function advanceTour() {
+  if (tour?.isActive()) {
+    tour.moveNext()
+  }
+}

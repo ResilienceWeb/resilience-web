@@ -2,17 +2,17 @@
 
 import { useEffect } from 'react'
 import { useSearchParams, useRouter, redirect } from 'next/navigation'
-import 'driver.js/dist/driver.css'
 import { captureEvent } from '@helpers/posthog'
 import EditableList from '@components/admin/editable-list'
 import Faq from '@components/faq'
 import { Spinner } from '@components/ui/spinner'
+import useCategories from '@hooks/categories/useCategories'
 import useDeleteListing from '@hooks/listings/useDeleteListing'
 import useListings from '@hooks/listings/useListings'
 import useCanEditWeb from '@hooks/web-access/useCanEditWeb'
 import useAllowedWebs from '@hooks/webs/useAllowedWebs'
 import { useAppContext } from '@store/hooks'
-import { tour } from './tour'
+import { startTour } from './tour'
 
 const faqs = [
   {
@@ -50,6 +50,9 @@ export default function AdminPage() {
     isLoading: isLoadingAllowedWebs,
   } = useAllowedWebs()
   const { listings, isPending: isLoadingListings } = useListings()
+  // The list's category filter asks for these once it renders; asking here
+  // fetches them alongside the listings instead of after them.
+  useCategories()
   const { mutate: deleteListing } = useDeleteListing()
 
   const allowedListings = canEditCurrentWeb ? listings : null
@@ -64,7 +67,7 @@ export default function AdminPage() {
     if (firstTime === 'true') {
       captureEvent('web-creation-dashboard-landing')
       const timeout = setTimeout(() => {
-        tour.drive()
+        void startTour()
         clearSearchParams()
       }, 2000)
       return () => clearTimeout(timeout)
