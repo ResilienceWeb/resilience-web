@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { Star } from 'lucide-react'
 import { withAlpha } from '@helpers/colors'
-import { isBranchDeploy } from '@helpers/config'
+import { getWebUrl } from '@helpers/config'
 import CategoryTag from '@components/category-tag'
 import ListingImage from '@components/listing-image'
 import { Badge } from '@components/ui/badge'
@@ -29,9 +29,9 @@ const Item = ({
 }: Props) => {
   const { subdomain } = useParams<{ subdomain: string }>()
 
-  const listingHref = isBranchDeploy()
-    ? `/${subdomain}/${dataItem.slug}`
-    : `/${dataItem.slug}`
+  // Absolute, because a web is also served at www.<host>/<web>, where a bare
+  // `/${slug}` would be read as a web called `slug`.
+  const listingHref = `${getWebUrl(subdomain)}/${dataItem.slug}`
 
   const categoryBackgroundColor = withAlpha(dataItem.category.color, 0.5)
 
