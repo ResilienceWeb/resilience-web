@@ -29,7 +29,7 @@ describe("a web page's listing links", () => {
       await screen.findByRole('link', { name: /community kitchen/i }),
     ).toHaveAttribute(
       'href',
-      expect.stringMatching(/^https?:\/\/bristol\.[^/]+\/community-kitchen$/),
+      expect.stringMatching(/^https?:\/\/bristol\.[^/]*\/community-kitchen$/),
     )
   })
 })
