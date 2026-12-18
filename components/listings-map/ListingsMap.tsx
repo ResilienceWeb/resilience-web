@@ -68,7 +68,11 @@ function descriptionExcerpt(html: string): string {
     : trimmed
 }
 
-function popupContent(item, description: string | undefined): string {
+function popupContent(
+  item,
+  description: string | undefined,
+  webSlug: string,
+): string {
   const excerpt = description ? descriptionExcerpt(description) : ''
 
   return `
@@ -82,7 +86,7 @@ function popupContent(item, description: string | undefined): string {
         </div>`
           : ''
       }
-      <a href="/${item.slug}" class="text-sm text-blue-600 hover:underline">View details</a>
+      <a href="${getWebUrl(webSlug)}/${item.slug}" class="text-sm text-blue-600 hover:underline">View details</a>
     </div>
   `
 }
@@ -90,9 +94,11 @@ function popupContent(item, description: string | undefined): string {
 function MarkerClusterGroup({
   items,
   descriptionsRef,
+  webSlug,
 }: {
   items: any[]
   descriptionsRef: RefObject<Record<string, string> | undefined>
+  webSlug: string
 }) {
   const map = useMap()
 
@@ -137,6 +143,7 @@ function MarkerClusterGroup({
           popupContent(
             item,
             item.description ?? descriptionsRef.current?.[item.slug],
+            webSlug,
           ),
         )
         clusterGroup.addLayer(marker)
@@ -153,7 +160,7 @@ function MarkerClusterGroup({
         map.removeLayer(asLeafletLayer(clusterGroup))
       }
     }
-  }, [map, items, descriptionsRef])
+  }, [map, items, descriptionsRef, webSlug])
 
   return null
 }
@@ -366,6 +373,7 @@ function ListingsMap({
               <MarkerClusterGroup
                 items={listingsWithCoordinates}
                 descriptionsRef={descriptionsRef}
+                webSlug={webSlug}
               />
 
               {relatedWebs.map((web) => (
