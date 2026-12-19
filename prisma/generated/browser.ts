@@ -88,6 +88,13 @@ export type ListingAction = Prisma.ListingActionModel
  */
 export type ListingEdit = Prisma.ListingEditModel
 /**
+ * Model ListingReport
+ * A visitor telling a web's team that something is wrong with one of its
+ * listings. Belongs to the web it was made from, not to every web the listing
+ * is in.
+ */
+export type ListingReport = Prisma.ListingReportModel
+/**
  * Model ListingLocation
  * 
  */

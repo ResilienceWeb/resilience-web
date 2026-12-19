@@ -57,6 +57,7 @@ model User {
   notifications        Notification[]        @relation("notificationAuthor")
   notificationReceipts NotificationReceipt[]
   capabilities         UserCapability[]
+  closedReports        ListingReport[]
 
   @@map("users")
 }
@@ -126,6 +127,7 @@ model Web {
   listingAnalyticsDaily ListingAnalyticsDaily[]
   notificationTargets   NotificationWeb[]
   sharedTags            WebSharedTag[]
+  listingReports        ListingReport[]
 
   @@map("Location")
 }
@@ -203,6 +205,7 @@ model Listing {
   actions           ListingAction[]
   analyticsDaily    ListingAnalyticsDaily[]
   placements        ListingPlacement[]
+  reports           ListingReport[]
 
   @@map("listings")
 }
@@ -288,6 +291,48 @@ model ListingEdit {
 
   @@index([webId])
   @@map("listing_edits")
+}
+
+/// A visitor telling a web's team that something is wrong with one of its
+/// listings. Belongs to the web it was made from, not to every web the listing
+/// is in.
+model ListingReport {
+  id            Int                 @id @default(autoincrement())
+  createdAt     DateTime            @default(now()) @map("created_at")
+  updatedAt     DateTime            @default(now()) @updatedAt @map("updated_at")
+  listingId     Int                 @map("listing_id")
+  listing       Listing             @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  webId         Int                 @map("web_id")
+  web           Web                 @relation(fields: [webId], references: [id], onDelete: Cascade)
+  reason        ListingReportReason
+  details       String?
+  // Cleared 90 days after the report is closed
+  reporterEmail String?             @map("reporter_email")
+  status        ListingReportStatus @default(OPEN)
+  closedAt      DateTime?           @map("closed_at")
+  closedById    String?             @map("closed_by_id")
+  closedBy      User?               @relation(fields: [closedById], references: [id], onDelete: SetNull)
+  closingNote   String?             @map("closing_note")
+
+  @@index([webId, status])
+  @@index([status, createdAt])
+  @@index([closedAt])
+  @@map("listing_reports")
+}
+
+enum ListingReportReason {
+  WRONG
+  NO_LONGER_RUNNING
+  DOES_NOT_BELONG
+  INAPPROPRIATE
+  REMOVAL_REQUEST
+  OTHER
+}
+
+enum ListingReportStatus {
+  OPEN
+  RESOLVED
+  DISMISSED
 }
 
 model ListingLocation {

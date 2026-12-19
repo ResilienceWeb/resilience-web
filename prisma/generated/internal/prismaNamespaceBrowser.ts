@@ -65,6 +65,7 @@ export const ModelName = {
   ListingSocialMedia: 'ListingSocialMedia',
   ListingAction: 'ListingAction',
   ListingEdit: 'ListingEdit',
+  ListingReport: 'ListingReport',
   ListingLocation: 'ListingLocation',
   WebLocation: 'WebLocation',
   WebAccess: 'WebAccess',
@@ -301,6 +302,24 @@ export const ListingEditScalarFieldEnum = {
 } as const
 
 export type ListingEditScalarFieldEnum = (typeof ListingEditScalarFieldEnum)[keyof typeof ListingEditScalarFieldEnum]
+
+
+export const ListingReportScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  listingId: 'listingId',
+  webId: 'webId',
+  reason: 'reason',
+  details: 'details',
+  reporterEmail: 'reporterEmail',
+  status: 'status',
+  closedAt: 'closedAt',
+  closedById: 'closedById',
+  closingNote: 'closingNote'
+} as const
+
+export type ListingReportScalarFieldEnum = (typeof ListingReportScalarFieldEnum)[keyof typeof ListingReportScalarFieldEnum]
 
 
 export const ListingLocationScalarFieldEnum = {

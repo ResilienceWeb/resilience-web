@@ -215,6 +215,40 @@ export type BoolNullableWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedBoolNullableFilter<$PrismaModel>
 }
 
+export type EnumListingReportReasonFilter<$PrismaModel = never> = {
+  equals?: $Enums.ListingReportReason | Prisma.EnumListingReportReasonFieldRefInput<$PrismaModel>
+  in?: $Enums.ListingReportReason[] | Prisma.ListEnumListingReportReasonFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ListingReportReason[] | Prisma.ListEnumListingReportReasonFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumListingReportReasonFilter<$PrismaModel> | $Enums.ListingReportReason
+}
+
+export type EnumListingReportStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.ListingReportStatus | Prisma.EnumListingReportStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ListingReportStatus[] | Prisma.ListEnumListingReportStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ListingReportStatus[] | Prisma.ListEnumListingReportStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumListingReportStatusFilter<$PrismaModel> | $Enums.ListingReportStatus
+}
+
+export type EnumListingReportReasonWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ListingReportReason | Prisma.EnumListingReportReasonFieldRefInput<$PrismaModel>
+  in?: $Enums.ListingReportReason[] | Prisma.ListEnumListingReportReasonFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ListingReportReason[] | Prisma.ListEnumListingReportReasonFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumListingReportReasonWithAggregatesFilter<$PrismaModel> | $Enums.ListingReportReason
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumListingReportReasonFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumListingReportReasonFilter<$PrismaModel>
+}
+
+export type EnumListingReportStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ListingReportStatus | Prisma.EnumListingReportStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ListingReportStatus[] | Prisma.ListEnumListingReportStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ListingReportStatus[] | Prisma.ListEnumListingReportStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumListingReportStatusWithAggregatesFilter<$PrismaModel> | $Enums.ListingReportStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumListingReportStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumListingReportStatusFilter<$PrismaModel>
+}
+
 export type FloatNullableFilter<$PrismaModel = never> = {
   equals?: number | Prisma.FloatFieldRefInput<$PrismaModel> | null
   in?: number[] | Prisma.ListFloatFieldRefInput<$PrismaModel> | null
@@ -471,6 +505,40 @@ export type NestedBoolNullableWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
   _min?: Prisma.NestedBoolNullableFilter<$PrismaModel>
   _max?: Prisma.NestedBoolNullableFilter<$PrismaModel>
+}
+
+export type NestedEnumListingReportReasonFilter<$PrismaModel = never> = {
+  equals?: $Enums.ListingReportReason | Prisma.EnumListingReportReasonFieldRefInput<$PrismaModel>
+  in?: $Enums.ListingReportReason[] | Prisma.ListEnumListingReportReasonFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ListingReportReason[] | Prisma.ListEnumListingReportReasonFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumListingReportReasonFilter<$PrismaModel> | $Enums.ListingReportReason
+}
+
+export type NestedEnumListingReportStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.ListingReportStatus | Prisma.EnumListingReportStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ListingReportStatus[] | Prisma.ListEnumListingReportStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ListingReportStatus[] | Prisma.ListEnumListingReportStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumListingReportStatusFilter<$PrismaModel> | $Enums.ListingReportStatus
+}
+
+export type NestedEnumListingReportReasonWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ListingReportReason | Prisma.EnumListingReportReasonFieldRefInput<$PrismaModel>
+  in?: $Enums.ListingReportReason[] | Prisma.ListEnumListingReportReasonFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ListingReportReason[] | Prisma.ListEnumListingReportReasonFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumListingReportReasonWithAggregatesFilter<$PrismaModel> | $Enums.ListingReportReason
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumListingReportReasonFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumListingReportReasonFilter<$PrismaModel>
+}
+
+export type NestedEnumListingReportStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ListingReportStatus | Prisma.EnumListingReportStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ListingReportStatus[] | Prisma.ListEnumListingReportStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ListingReportStatus[] | Prisma.ListEnumListingReportStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumListingReportStatusWithAggregatesFilter<$PrismaModel> | $Enums.ListingReportStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumListingReportStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumListingReportStatusFilter<$PrismaModel>
 }
 
 export type NestedFloatNullableWithAggregatesFilter<$PrismaModel = never> = {

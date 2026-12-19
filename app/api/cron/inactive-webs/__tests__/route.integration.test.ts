@@ -123,6 +123,35 @@ describe('POST /api/cron/inactive-webs', () => {
     expect((await getWeb(web.id)).deletionScheduledAt).toBeNull()
   })
 
+  it('counts the team closing a report as activity, but not a site admin closing one', async () => {
+    const { web, user } = await createInactiveWeb()
+    const admin = await createUser({ role: 'admin' })
+    const { listingId } = await prisma.listingPlacement.findFirstOrThrow({
+      where: { webId: web.id },
+    })
+    const closedReport = (closedById: string) =>
+      prisma.listingReport.create({
+        data: {
+          webId: web.id,
+          listingId,
+          reason: 'WRONG',
+          status: 'RESOLVED',
+          closedAt: daysAgo(10),
+          closedById,
+        },
+      })
+
+    await closedReport(admin.id)
+    expect(await run()).toMatchObject({
+      results: [{ slug: 'dormant', action: 'schedule' }],
+    })
+
+    await closedReport(user.id)
+    expect(await run()).toMatchObject({
+      results: [{ slug: 'dormant', action: 'cancel' }],
+    })
+  })
+
   it("doesn't count a visitor proposing a listing as activity", async () => {
     const { web } = await createInactiveWeb()
     await createListing(web.id, { pending: true })

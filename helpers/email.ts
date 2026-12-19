@@ -83,10 +83,12 @@ export const sendMultipleEmails = async ({
   toEmails,
   subject,
   email,
+  replyTo,
 }: {
   toEmails: string[]
   subject: string
   email: ReactElement
+  replyTo?: string
 }) => {
   if (toEmails.length === 0) return
 
@@ -94,7 +96,7 @@ export const sendMultipleEmails = async ({
   const emails = toEmails.map((to) => ({
     to,
     subject,
-    replyTo: process.env.EMAIL_FROM,
+    replyTo: replyTo ?? process.env.EMAIL_FROM,
     ...content,
   }))
 
