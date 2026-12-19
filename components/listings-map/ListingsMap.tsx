@@ -122,8 +122,13 @@ function MarkerClusterGroup({
       })
 
       items.forEach((item) => {
-        const markerIcon = item.category?.icon
-          ? createCustomIcon(item.category.icon, item.category.color)
+        // A category without an icon (e.g. on the Transition web) still gets
+        // its colour, so lone markers match the cluster icons around them.
+        const markerIcon = item.category
+          ? createCustomIcon(
+              item.category.icon ?? 'default',
+              item.category.color,
+            )
           : new L.Icon.Default()
 
         const marker = L.marker(

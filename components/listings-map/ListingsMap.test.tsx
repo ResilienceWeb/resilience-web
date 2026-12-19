@@ -1,6 +1,6 @@
 import { renderPage } from '@/test/render'
 import { screen } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import ListingsMap from './ListingsMap'
 
 const ITEMS = [
@@ -18,6 +18,7 @@ describe('ListingsMap', () => {
   afterEach(() => {
     // @ts-expect-error -- removes the own property a test defined, restoring jsdom's
     delete document.fullscreenEnabled
+    vi.restoreAllMocks()
   })
 
   // iPhone Safari has no element fullscreen API, and neither does jsdom.
@@ -55,5 +56,35 @@ describe('ListingsMap', () => {
     expect(
       await screen.findByRole('button', { name: 'Fullscreen' }),
     ).toBeInTheDocument()
+  })
+
+  // The Transition web's categories have a colour but no icon.
+  it('draws a listing whose category has no icon in its category colour', async () => {
+    // jsdom lays nothing out, and the cluster layer only draws markers that
+    // fall inside the map's visible size.
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(800)
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(600)
+
+    const { container } = renderPage(
+      <ListingsMap
+        webSlug="transition"
+        items={[
+          {
+            ...ITEMS[0],
+            category: { label: 'Europe', color: '#f28c28' },
+          },
+        ]}
+        categories={[{ label: 'Europe' }]}
+      />,
+    )
+
+    await screen.findByRole('button', { name: 'Zoom in' })
+    await expect
+      .poll(() => container.querySelector('.custom-icon div'))
+      .not.toBeNull()
+    expect(
+      container.querySelector<HTMLElement>('.custom-icon div')?.style
+        .borderColor,
+    ).toBe('rgb(242, 140, 40)')
   })
 })
