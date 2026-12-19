@@ -39,11 +39,13 @@ Stop with `needs-info` if the issue is too vague to implement without inventing 
 behaviour. Ask specific questions in your comment.
 
 Stop with `ready-for-human` if it needs any of these:
-- a database migration
+- a migration that drops, renames or retypes anything, makes an existing column
+  required, or rewrites existing data. Migrations that only add tables, nullable columns,
+  columns with a default, or indexes are fine (see step 3).
 - a new dependency or a new environment variable
 - access to an outside service, or a design or product decision the issue doesn't make
-- a change so large or spread out (roughly over 400 lines, or many unrelated areas) that
-  one PR would be hard to review
+
+A large PR is fine, as long as everything in it is the issue's work.
 
 Also check that no open PR already covers it: `gh pr list --state open --search "<number>"`.
 
@@ -55,6 +57,12 @@ The CLAUDE.md rule against committing is lifted for this job, for `agent/` branc
 2. Make the change. Follow CLAUDE.md, especially the comment rules and the testing
    section: put tests at the right layer, and check that each new test fails without
    your change.
+   - **Schema changes:** edit `prisma/schema.prisma`, then run
+     `npx prisma migrate dev --name <snake_case_description>`. That creates the
+     migration, applies it to the local Docker database and regenerates the client.
+     Commit the migration folder and `prisma/generated/` with the change. The runner
+     points the worktree at the local database, so you don't need to look at `.env`.
+     Never run `prisma migrate deploy`, `migrate reset` or `db push`.
 3. Run `npm run quality:dry`. If you touched route handlers or `db/`, also run
    `npm run test:integration`. Both must pass. Don't start the dev server, run a
    production build or run e2e tests.
@@ -85,6 +93,8 @@ The body covers:
 - What changed and why, briefly
 - How you verified it
 - Anything a reviewer should look at closely
+- If it adds a migration, a section headed `⚠️ Migration` naming it and saying it must be
+  applied to production **before merging**, because deploys don't run migrations
 
 End the body with `🤖 Opened by the issue agent`.
 
@@ -96,8 +106,12 @@ Write `outcome.txt` into the run folder. It holds exactly one word:
 - `ready-for-human` if a person needs to take it
 
 For `needs-info` or `ready-for-human`, also write `comment.md` in the run folder. It gets
-posted on the issue: a few friendly sentences giving the specific questions, or the reason
-a human is needed.
+posted on the issue: the specific questions, or the reason a human is needed.
+
+It's posted from the owner's own account, usually on their own issue, so write it as a
+status note, not a reply to someone. No thanks, greetings or praise ("Thanks for the
+detailed spec"), and don't address the reader. Start with the outcome, for example
+"Not started: needs a person because…", then give the reasons or questions as a list.
 
 ## 6. Write the summary
 
