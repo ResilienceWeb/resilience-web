@@ -3,6 +3,7 @@ import { prismaAdapter } from 'better-auth/adapters/prisma'
 import { isAPIError } from 'better-auth/api'
 import { betterAuth } from 'better-auth/minimal'
 import { emailOTP, admin } from 'better-auth/plugins'
+import { z } from 'zod'
 import prisma from '@prisma-rw'
 import { onAccountEmailChanged } from '@helpers/accountEmailChanged'
 import { sendEmail } from '@helpers/email'
@@ -96,6 +97,13 @@ export const auth = betterAuth({
   user: {
     deleteUser: {
       enabled: true,
+    },
+    additionalFields: {
+      referralSource: {
+        type: 'string',
+        required: false,
+        validator: { input: z.string().trim().max(500) },
+      },
     },
   },
   databaseHooks: {

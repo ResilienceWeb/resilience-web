@@ -172,6 +172,16 @@ export default function UserPage() {
               </TableCell>
               <TableCell>{user.email || '-'}</TableCell>
             </TableRow>
+            {user.referralSource ? (
+              <TableRow>
+                <TableCell className="w-56 font-medium text-muted-foreground">
+                  Heard about us from
+                </TableCell>
+                <TableCell className="whitespace-pre-wrap">
+                  {user.referralSource}
+                </TableCell>
+              </TableRow>
+            ) : null}
             {'emailVerified' in user ? (
               <TableRow>
                 <TableCell className="w-56 font-medium text-muted-foreground">

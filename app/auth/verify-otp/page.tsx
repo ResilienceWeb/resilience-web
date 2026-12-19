@@ -89,16 +89,18 @@ export default function VerifyOTP() {
         return
       }
 
-      // If signing up with a name, update the user's name
       const name = sessionStorage.getItem('otp-name')
-      if (name) {
-        const { error: updateError } = await authClient.updateUser({ name })
+      const referralSource = sessionStorage.getItem('otp-referral-source')
+      if (name || referralSource) {
+        const { error: updateError } = await authClient.updateUser({
+          ...(name && { name }),
+          ...(referralSource && { referralSource }),
+        })
         sessionStorage.removeItem('otp-name')
+        sessionStorage.removeItem('otp-referral-source')
         if (updateError) {
           Sentry.captureException(
-            new Error(
-              updateError.message ?? 'Failed to set user name on signup',
-            ),
+            new Error(updateError.message ?? 'Failed to save signup details'),
             {
               extra: {
                 email,
