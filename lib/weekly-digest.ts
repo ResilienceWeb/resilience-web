@@ -1,0 +1,75 @@
+import { sendEmail } from '@helpers/email'
+import { isInactiveWeb, scheduledOn } from '@helpers/inactiveWebs'
+import WeeklyDigestEmail from '@components/emails/WeeklyDigestEmail'
+import {
+  getWebActivity,
+  getWebsDeletedForInactivitySince,
+} from '@db/inactiveWebRepository'
+import { getWeeklyStats } from '@db/weeklyStatsRepository'
+import { formatDate } from './inactive-webs'
+
+export const WEEKLY_DIGEST_TO = 'info@resilienceweb.org.uk'
+
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000
+
+export async function buildWeeklyDigest(now: Date) {
+  const weekAgo = new Date(now.getTime() - WEEK_MS)
+  const [stats, webs, deleted] = await Promise.all([
+    getWeeklyStats(weekAgo),
+    getWebActivity(),
+    getWebsDeletedForInactivitySince(weekAgo),
+  ])
+
+  const scheduled = webs.filter((web) => web.deletionScheduledAt)
+
+  return {
+    weekStarting: formatDate(weekAgo),
+    stats,
+    activeWebs: webs.filter((web) => web.lastActivityAt >= weekAgo).length,
+    inactive: {
+      newlyScheduled: scheduled
+        .filter((web) => scheduledOn(web.deletionScheduledAt) >= weekAgo)
+        .map((web) => ({
+          slug: web.slug,
+          title: web.title,
+          detail: `to be deleted ${formatDate(web.deletionScheduledAt)}`,
+        })),
+      stillScheduled: scheduled
+        .filter((web) => scheduledOn(web.deletionScheduledAt) < weekAgo)
+        .map((web) => ({
+          slug: web.slug,
+          title: web.title,
+          detail: `to be deleted ${formatDate(web.deletionScheduledAt)}`,
+        })),
+      deleted: deleted.map((web) => ({
+        slug: web.slug,
+        title: web.title,
+        detail: `deleted ${formatDate(web.deletedAt)}`,
+      })),
+      keptWithNoTeam: webs
+        .filter(
+          (web) =>
+            !web.deletionScheduledAt &&
+            web.teamEmails.length === 0 &&
+            isInactiveWeb(web, now),
+        )
+        .map((web) => ({
+          slug: web.slug,
+          title: web.title,
+          detail: `last active ${formatDate(web.lastActivityAt)}`,
+        })),
+    },
+  }
+}
+
+export type WeeklyDigest = Awaited<ReturnType<typeof buildWeeklyDigest>>
+
+export async function sendWeeklyDigest(now: Date) {
+  const digest = await buildWeeklyDigest(now)
+  await sendEmail({
+    to: WEEKLY_DIGEST_TO,
+    subject: `Resilience Web: the week since ${digest.weekStarting}`,
+    email: WeeklyDigestEmail(digest),
+  })
+  return digest
+}

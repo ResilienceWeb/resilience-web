@@ -47,6 +47,8 @@ model User {
   banExpires       DateTime?
   // Self-reported at signup, in the person's own words
   referralSource   String?       @map("referral_source")
+  // Sessions are deleted on sign-out, so they can't say when someone last signed in
+  lastSignedInAt   DateTime?     @map("last_signed_in_at")
 
   createdAt DateTime    @default(now()) @map("created_at")
   updatedAt DateTime    @updatedAt @map("updated_at")
@@ -116,6 +118,9 @@ model Web {
   locationId            Int?                    @unique
   webAccess             WebAccess[]
   deletedAt             DateTime?               @map("deleted_at")
+  // Set when an inactive web's team is warned; kept once the web is deleted,
+  // which marks the deletion as automatic rather than an admin's
+  deletionScheduledAt   DateTime?               @map("deletion_scheduled_at")
   analyticsDaily        WebAnalyticsDaily[]
   listingEdits          ListingEdit[]
   listingAnalyticsDaily ListingAnalyticsDaily[]
