@@ -451,9 +451,21 @@ export async function DELETE(
 
     if (isOnlyPlacement) {
       // Last web: remove the listing entirely (cascade clears the placement).
-      const deleted = await prisma.listing.delete({
-        where: { id: placement.listingId },
+      // Edits don't cascade at the database level, so they go first.
+      const edits = await prisma.listingEdit.findMany({
+        where: { listingId: placement.listingId },
+        select: { image: true },
       })
+      const [, deleted] = await prisma.$transaction([
+        prisma.listingEdit.deleteMany({
+          where: { listingId: placement.listingId },
+        }),
+        prisma.listing.delete({ where: { id: placement.listingId } }),
+      ])
+
+      for (const { image } of edits) {
+        if (image) await deleteImage(image)
+      }
 
       if (deleted.locationId) {
         await prisma.listingLocation.delete({

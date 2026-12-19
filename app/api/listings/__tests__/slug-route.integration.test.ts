@@ -1,5 +1,6 @@
 import {
   createListing,
+  createListingEdit,
   createSharedTag,
   createTag,
   createUser,
@@ -9,8 +10,9 @@ import {
 import { params, request } from '@/test/http'
 import { signInAs } from '@/test/session'
 import { WebRole } from '@prisma-client'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import prisma from '@prisma-rw'
+import deleteImage from '@helpers/deleteImage'
 import { DELETE, GET, PUT } from '../[slug]/route.ts'
 
 const listingForm = (fields: Record<string, string> = {}) => {
@@ -320,5 +322,22 @@ describe('DELETE /api/listings/[slug]', () => {
 
     expect(response.status).toBe(200)
     expect(await prisma.listing.count()).toBe(0)
+  })
+
+  it('deletes a listing that has proposed edits, along with the edits', async () => {
+    const web = await createWeb({ slug: 'bristol' })
+    const listing = await createListing(web.id, { slug: 'food-hub' })
+    const { user } = await createUserWithWebAccess(web.id, WebRole.EDITOR)
+    await createListingEdit(web.id, listing.id, user.id, {
+      image: 'proposed.png',
+    })
+    signInAs({ id: user.id, email: user.email })
+
+    const response = await del('food-hub', web.id)
+
+    expect(response.status).toBe(200)
+    expect(await prisma.listing.count()).toBe(0)
+    expect(await prisma.listingEdit.count()).toBe(0)
+    expect(vi.mocked(deleteImage)).toHaveBeenCalledWith('proposed.png')
   })
 })
