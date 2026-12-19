@@ -2,7 +2,7 @@ import type { NextRequest } from 'next/server'
 import { sanitizeRichText } from '@/lib/sanitize-rich-text'
 import { Prisma } from '@prisma-client'
 import * as Sentry from '@sentry/nextjs'
-import checkWebInactiveTask from '@trigger/check-web-inactive'
+import nudgeNewWebTask from '@trigger/nudge-new-web'
 import prisma from '@prisma-rw'
 import { getSessionSafe } from '@auth'
 import { PROTOCOL, REMOTE_HOSTNAME } from '@helpers/config'
@@ -196,13 +196,13 @@ export async function POST(request: NextRequest) {
     })
 
     try {
-      const handle = await checkWebInactiveTask.trigger({
+      const handle = await nudgeNewWebTask.trigger({
         email: session?.user.email,
         webId: web.id,
       })
       console.log('[RW]Task is running with handle', handle.id)
     } catch (e) {
-      console.error(`[RW] Unable to schedule web inactive check - ${e}`)
+      console.error(`[RW] Unable to schedule the new web nudge - ${e}`)
       Sentry.captureException(e)
     }
 

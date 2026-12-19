@@ -45,3 +45,27 @@ _Avoid_: Deleted tag, archived tag
 **Web tag**:
 A tag a web's editors create for their own web, with no meaning outside it.
 _Avoid_: Custom tag, local tag
+
+### Web lifecycle
+
+**Team activity**:
+Anything a web's owners or editors do in it, from signing in to changing its content. Visitors viewing a web or proposing edits to it is not team activity.
+_Avoid_: Engagement, usage
+
+**Inactive web**:
+A web with fewer than 5 listings that has seen no team activity for 6 months.
+_Avoid_: Dormant, abandoned, stale web
+
+**Scheduled deletion**:
+The 30-day notice an inactive web's team is given before the web is deleted. Any team activity in that time cancels it.
+_Avoid_: Deactivation, pending deletion
+
+### Reports
+
+**Report**:
+A visitor telling a web's team that something is wrong with one of its listings, giving a reason. Anyone can make one, signed in or not. A report never changes the listing; the team decides what to do about it.
+_Avoid_: Flag, complaint, ticket
+
+**Removal request**:
+A report from someone asking for their own organisation's listing to be taken down.
+_Avoid_: Takedown, deletion request

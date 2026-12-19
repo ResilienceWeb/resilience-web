@@ -125,6 +125,7 @@ export const UserScalarFieldEnum = {
   banReason: 'banReason',
   banExpires: 'banExpires',
   referralSource: 'referralSource',
+  lastSignedInAt: 'lastSignedInAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -180,7 +181,8 @@ export const WebScalarFieldEnum = {
   publishedAt: 'publishedAt',
   image: 'image',
   locationId: 'locationId',
-  deletedAt: 'deletedAt'
+  deletedAt: 'deletedAt',
+  deletionScheduledAt: 'deletionScheduledAt'
 } as const
 
 export type WebScalarFieldEnum = (typeof WebScalarFieldEnum)[keyof typeof WebScalarFieldEnum]

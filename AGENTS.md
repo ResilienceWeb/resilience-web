@@ -132,7 +132,8 @@ Images stored on **Supabase Storage**:
 ### Background Jobs
 
 **Trigger.dev** for scheduled tasks:
-- [trigger/check-web-inactive.ts](trigger/check-web-inactive.ts) - Monitor inactive webs
+- [trigger/nudge-new-web.ts](trigger/nudge-new-web.ts) - Asks a new web's team if they need help, 4 days in
+- [trigger/inactive-webs.ts](trigger/inactive-webs.ts) - Deletes inactive webs after a 30-day notice, and sends admins a weekly digest. The work runs in [app/api/cron/inactive-webs/](app/api/cron/inactive-webs/) because deleting a web has to revalidate its pages; set `CRON_SECRET` and `NEXT_PUBLIC_BASE_URL` in Trigger.dev, and `INACTIVE_WEB_DELETION=live` in the app to stop dry-running
 - Config: [trigger.config.ts](trigger.config.ts)
 - Run locally: `npm run trigger`
 

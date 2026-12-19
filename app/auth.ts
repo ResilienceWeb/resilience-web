@@ -107,6 +107,19 @@ export const auth = betterAuth({
     },
   },
   databaseHooks: {
+    session: {
+      create: {
+        // Inactive webs are judged partly by when their team last signed in.
+        // An admin impersonating someone isn't that person signing in.
+        after: async (session) => {
+          if ((session as { impersonatedBy?: string }).impersonatedBy) return
+          await prisma.user.update({
+            where: { id: session.userId },
+            data: { lastSignedInAt: session.createdAt },
+          })
+        },
+      },
+    },
     user: {
       update: {
         // The endpoint's session still holds the user as they were before the

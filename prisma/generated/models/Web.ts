@@ -49,6 +49,7 @@ export type WebMinAggregateOutputType = {
   image: string | null
   locationId: number | null
   deletedAt: Date | null
+  deletionScheduledAt: Date | null
 }
 
 export type WebMaxAggregateOutputType = {
@@ -64,6 +65,7 @@ export type WebMaxAggregateOutputType = {
   image: string | null
   locationId: number | null
   deletedAt: Date | null
+  deletionScheduledAt: Date | null
 }
 
 export type WebCountAggregateOutputType = {
@@ -79,6 +81,7 @@ export type WebCountAggregateOutputType = {
   image: number
   locationId: number
   deletedAt: number
+  deletionScheduledAt: number
   _all: number
 }
 
@@ -106,6 +109,7 @@ export type WebMinAggregateInputType = {
   image?: true
   locationId?: true
   deletedAt?: true
+  deletionScheduledAt?: true
 }
 
 export type WebMaxAggregateInputType = {
@@ -121,6 +125,7 @@ export type WebMaxAggregateInputType = {
   image?: true
   locationId?: true
   deletedAt?: true
+  deletionScheduledAt?: true
 }
 
 export type WebCountAggregateInputType = {
@@ -136,6 +141,7 @@ export type WebCountAggregateInputType = {
   image?: true
   locationId?: true
   deletedAt?: true
+  deletionScheduledAt?: true
   _all?: true
 }
 
@@ -238,6 +244,7 @@ export type WebGroupByOutputType = {
   image: string | null
   locationId: number | null
   deletedAt: Date | null
+  deletionScheduledAt: Date | null
   _count: WebCountAggregateOutputType | null
   _avg: WebAvgAggregateOutputType | null
   _sum: WebSumAggregateOutputType | null
@@ -276,6 +283,7 @@ export type WebWhereInput = {
   image?: Prisma.StringNullableFilter<"Web"> | string | null
   locationId?: Prisma.IntNullableFilter<"Web"> | number | null
   deletedAt?: Prisma.DateTimeNullableFilter<"Web"> | Date | string | null
+  deletionScheduledAt?: Prisma.DateTimeNullableFilter<"Web"> | Date | string | null
   categories?: Prisma.CategoryListRelationFilter
   listings?: Prisma.ListingPlacementListRelationFilter
   tags?: Prisma.TagListRelationFilter
@@ -304,6 +312,7 @@ export type WebOrderByWithRelationInput = {
   image?: Prisma.SortOrderInput | Prisma.SortOrder
   locationId?: Prisma.SortOrderInput | Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  deletionScheduledAt?: Prisma.SortOrderInput | Prisma.SortOrder
   categories?: Prisma.CategoryOrderByRelationAggregateInput
   listings?: Prisma.ListingPlacementOrderByRelationAggregateInput
   tags?: Prisma.TagOrderByRelationAggregateInput
@@ -335,6 +344,7 @@ export type WebWhereUniqueInput = Prisma.AtLeast<{
   publishedAt?: Prisma.DateTimeNullableFilter<"Web"> | Date | string | null
   image?: Prisma.StringNullableFilter<"Web"> | string | null
   deletedAt?: Prisma.DateTimeNullableFilter<"Web"> | Date | string | null
+  deletionScheduledAt?: Prisma.DateTimeNullableFilter<"Web"> | Date | string | null
   categories?: Prisma.CategoryListRelationFilter
   listings?: Prisma.ListingPlacementListRelationFilter
   tags?: Prisma.TagListRelationFilter
@@ -363,6 +373,7 @@ export type WebOrderByWithAggregationInput = {
   image?: Prisma.SortOrderInput | Prisma.SortOrder
   locationId?: Prisma.SortOrderInput | Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  deletionScheduledAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.WebCountOrderByAggregateInput
   _avg?: Prisma.WebAvgOrderByAggregateInput
   _max?: Prisma.WebMaxOrderByAggregateInput
@@ -386,6 +397,7 @@ export type WebScalarWhereWithAggregatesInput = {
   image?: Prisma.StringNullableWithAggregatesFilter<"Web"> | string | null
   locationId?: Prisma.IntNullableWithAggregatesFilter<"Web"> | number | null
   deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Web"> | Date | string | null
+  deletionScheduledAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Web"> | Date | string | null
 }
 
 export type WebCreateInput = {
@@ -399,6 +411,7 @@ export type WebCreateInput = {
   publishedAt?: Date | string | null
   image?: string | null
   deletedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
   categories?: Prisma.CategoryCreateNestedManyWithoutWebInput
   listings?: Prisma.ListingPlacementCreateNestedManyWithoutWebInput
   tags?: Prisma.TagCreateNestedManyWithoutWebInput
@@ -427,6 +440,7 @@ export type WebUncheckedCreateInput = {
   image?: string | null
   locationId?: number | null
   deletedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
   categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutWebInput
   listings?: Prisma.ListingPlacementUncheckedCreateNestedManyWithoutWebInput
   tags?: Prisma.TagUncheckedCreateNestedManyWithoutWebInput
@@ -452,6 +466,7 @@ export type WebUpdateInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   categories?: Prisma.CategoryUpdateManyWithoutWebNestedInput
   listings?: Prisma.ListingPlacementUpdateManyWithoutWebNestedInput
   tags?: Prisma.TagUpdateManyWithoutWebNestedInput
@@ -480,6 +495,7 @@ export type WebUncheckedUpdateInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locationId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   categories?: Prisma.CategoryUncheckedUpdateManyWithoutWebNestedInput
   listings?: Prisma.ListingPlacementUncheckedUpdateManyWithoutWebNestedInput
   tags?: Prisma.TagUncheckedUpdateManyWithoutWebNestedInput
@@ -507,6 +523,7 @@ export type WebCreateManyInput = {
   image?: string | null
   locationId?: number | null
   deletedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
 }
 
 export type WebUpdateManyMutationInput = {
@@ -520,6 +537,7 @@ export type WebUpdateManyMutationInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type WebUncheckedUpdateManyInput = {
@@ -535,6 +553,7 @@ export type WebUncheckedUpdateManyInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locationId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type WebListRelationFilter = {
@@ -560,6 +579,7 @@ export type WebCountOrderByAggregateInput = {
   image?: Prisma.SortOrder
   locationId?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
+  deletionScheduledAt?: Prisma.SortOrder
 }
 
 export type WebAvgOrderByAggregateInput = {
@@ -580,6 +600,7 @@ export type WebMaxOrderByAggregateInput = {
   image?: Prisma.SortOrder
   locationId?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
+  deletionScheduledAt?: Prisma.SortOrder
 }
 
 export type WebMinOrderByAggregateInput = {
@@ -595,6 +616,7 @@ export type WebMinOrderByAggregateInput = {
   image?: Prisma.SortOrder
   locationId?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
+  deletionScheduledAt?: Prisma.SortOrder
 }
 
 export type WebSumOrderByAggregateInput = {
@@ -883,6 +905,7 @@ export type WebCreateWithoutRelationOfInput = {
   publishedAt?: Date | string | null
   image?: string | null
   deletedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
   categories?: Prisma.CategoryCreateNestedManyWithoutWebInput
   listings?: Prisma.ListingPlacementCreateNestedManyWithoutWebInput
   tags?: Prisma.TagCreateNestedManyWithoutWebInput
@@ -910,6 +933,7 @@ export type WebUncheckedCreateWithoutRelationOfInput = {
   image?: string | null
   locationId?: number | null
   deletedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
   categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutWebInput
   listings?: Prisma.ListingPlacementUncheckedCreateNestedManyWithoutWebInput
   tags?: Prisma.TagUncheckedCreateNestedManyWithoutWebInput
@@ -939,6 +963,7 @@ export type WebCreateWithoutRelationsInput = {
   publishedAt?: Date | string | null
   image?: string | null
   deletedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
   categories?: Prisma.CategoryCreateNestedManyWithoutWebInput
   listings?: Prisma.ListingPlacementCreateNestedManyWithoutWebInput
   tags?: Prisma.TagCreateNestedManyWithoutWebInput
@@ -966,6 +991,7 @@ export type WebUncheckedCreateWithoutRelationsInput = {
   image?: string | null
   locationId?: number | null
   deletedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
   categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutWebInput
   listings?: Prisma.ListingPlacementUncheckedCreateNestedManyWithoutWebInput
   tags?: Prisma.TagUncheckedCreateNestedManyWithoutWebInput
@@ -1016,6 +1042,7 @@ export type WebScalarWhereInput = {
   image?: Prisma.StringNullableFilter<"Web"> | string | null
   locationId?: Prisma.IntNullableFilter<"Web"> | number | null
   deletedAt?: Prisma.DateTimeNullableFilter<"Web"> | Date | string | null
+  deletionScheduledAt?: Prisma.DateTimeNullableFilter<"Web"> | Date | string | null
 }
 
 export type WebUpsertWithWhereUniqueWithoutRelationsInput = {
@@ -1045,6 +1072,7 @@ export type WebCreateWithoutCategoriesInput = {
   publishedAt?: Date | string | null
   image?: string | null
   deletedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
   listings?: Prisma.ListingPlacementCreateNestedManyWithoutWebInput
   tags?: Prisma.TagCreateNestedManyWithoutWebInput
   features?: Prisma.WebFeatureCreateNestedManyWithoutWebInput
@@ -1072,6 +1100,7 @@ export type WebUncheckedCreateWithoutCategoriesInput = {
   image?: string | null
   locationId?: number | null
   deletedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
   listings?: Prisma.ListingPlacementUncheckedCreateNestedManyWithoutWebInput
   tags?: Prisma.TagUncheckedCreateNestedManyWithoutWebInput
   features?: Prisma.WebFeatureUncheckedCreateNestedManyWithoutWebInput
@@ -1112,6 +1141,7 @@ export type WebUpdateWithoutCategoriesInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   listings?: Prisma.ListingPlacementUpdateManyWithoutWebNestedInput
   tags?: Prisma.TagUpdateManyWithoutWebNestedInput
   features?: Prisma.WebFeatureUpdateManyWithoutWebNestedInput
@@ -1139,6 +1169,7 @@ export type WebUncheckedUpdateWithoutCategoriesInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locationId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   listings?: Prisma.ListingPlacementUncheckedUpdateManyWithoutWebNestedInput
   tags?: Prisma.TagUncheckedUpdateManyWithoutWebNestedInput
   features?: Prisma.WebFeatureUncheckedUpdateManyWithoutWebNestedInput
@@ -1163,6 +1194,7 @@ export type WebCreateWithoutTagsInput = {
   publishedAt?: Date | string | null
   image?: string | null
   deletedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
   categories?: Prisma.CategoryCreateNestedManyWithoutWebInput
   listings?: Prisma.ListingPlacementCreateNestedManyWithoutWebInput
   features?: Prisma.WebFeatureCreateNestedManyWithoutWebInput
@@ -1190,6 +1222,7 @@ export type WebUncheckedCreateWithoutTagsInput = {
   image?: string | null
   locationId?: number | null
   deletedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
   categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutWebInput
   listings?: Prisma.ListingPlacementUncheckedCreateNestedManyWithoutWebInput
   features?: Prisma.WebFeatureUncheckedCreateNestedManyWithoutWebInput
@@ -1230,6 +1263,7 @@ export type WebUpdateWithoutTagsInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   categories?: Prisma.CategoryUpdateManyWithoutWebNestedInput
   listings?: Prisma.ListingPlacementUpdateManyWithoutWebNestedInput
   features?: Prisma.WebFeatureUpdateManyWithoutWebNestedInput
@@ -1257,6 +1291,7 @@ export type WebUncheckedUpdateWithoutTagsInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locationId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   categories?: Prisma.CategoryUncheckedUpdateManyWithoutWebNestedInput
   listings?: Prisma.ListingPlacementUncheckedUpdateManyWithoutWebNestedInput
   features?: Prisma.WebFeatureUncheckedUpdateManyWithoutWebNestedInput
@@ -1281,6 +1316,7 @@ export type WebCreateWithoutSharedTagsInput = {
   publishedAt?: Date | string | null
   image?: string | null
   deletedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
   categories?: Prisma.CategoryCreateNestedManyWithoutWebInput
   listings?: Prisma.ListingPlacementCreateNestedManyWithoutWebInput
   tags?: Prisma.TagCreateNestedManyWithoutWebInput
@@ -1308,6 +1344,7 @@ export type WebUncheckedCreateWithoutSharedTagsInput = {
   image?: string | null
   locationId?: number | null
   deletedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
   categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutWebInput
   listings?: Prisma.ListingPlacementUncheckedCreateNestedManyWithoutWebInput
   tags?: Prisma.TagUncheckedCreateNestedManyWithoutWebInput
@@ -1348,6 +1385,7 @@ export type WebUpdateWithoutSharedTagsInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   categories?: Prisma.CategoryUpdateManyWithoutWebNestedInput
   listings?: Prisma.ListingPlacementUpdateManyWithoutWebNestedInput
   tags?: Prisma.TagUpdateManyWithoutWebNestedInput
@@ -1375,6 +1413,7 @@ export type WebUncheckedUpdateWithoutSharedTagsInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locationId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   categories?: Prisma.CategoryUncheckedUpdateManyWithoutWebNestedInput
   listings?: Prisma.ListingPlacementUncheckedUpdateManyWithoutWebNestedInput
   tags?: Prisma.TagUncheckedUpdateManyWithoutWebNestedInput
@@ -1399,6 +1438,7 @@ export type WebCreateWithoutListingsInput = {
   publishedAt?: Date | string | null
   image?: string | null
   deletedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
   categories?: Prisma.CategoryCreateNestedManyWithoutWebInput
   tags?: Prisma.TagCreateNestedManyWithoutWebInput
   features?: Prisma.WebFeatureCreateNestedManyWithoutWebInput
@@ -1426,6 +1466,7 @@ export type WebUncheckedCreateWithoutListingsInput = {
   image?: string | null
   locationId?: number | null
   deletedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
   categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutWebInput
   tags?: Prisma.TagUncheckedCreateNestedManyWithoutWebInput
   features?: Prisma.WebFeatureUncheckedCreateNestedManyWithoutWebInput
@@ -1466,6 +1507,7 @@ export type WebUpdateWithoutListingsInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   categories?: Prisma.CategoryUpdateManyWithoutWebNestedInput
   tags?: Prisma.TagUpdateManyWithoutWebNestedInput
   features?: Prisma.WebFeatureUpdateManyWithoutWebNestedInput
@@ -1493,6 +1535,7 @@ export type WebUncheckedUpdateWithoutListingsInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locationId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   categories?: Prisma.CategoryUncheckedUpdateManyWithoutWebNestedInput
   tags?: Prisma.TagUncheckedUpdateManyWithoutWebNestedInput
   features?: Prisma.WebFeatureUncheckedUpdateManyWithoutWebNestedInput
@@ -1517,6 +1560,7 @@ export type WebCreateWithoutListingEditsInput = {
   publishedAt?: Date | string | null
   image?: string | null
   deletedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
   categories?: Prisma.CategoryCreateNestedManyWithoutWebInput
   listings?: Prisma.ListingPlacementCreateNestedManyWithoutWebInput
   tags?: Prisma.TagCreateNestedManyWithoutWebInput
@@ -1544,6 +1588,7 @@ export type WebUncheckedCreateWithoutListingEditsInput = {
   image?: string | null
   locationId?: number | null
   deletedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
   categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutWebInput
   listings?: Prisma.ListingPlacementUncheckedCreateNestedManyWithoutWebInput
   tags?: Prisma.TagUncheckedCreateNestedManyWithoutWebInput
@@ -1584,6 +1629,7 @@ export type WebUpdateWithoutListingEditsInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   categories?: Prisma.CategoryUpdateManyWithoutWebNestedInput
   listings?: Prisma.ListingPlacementUpdateManyWithoutWebNestedInput
   tags?: Prisma.TagUpdateManyWithoutWebNestedInput
@@ -1611,6 +1657,7 @@ export type WebUncheckedUpdateWithoutListingEditsInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locationId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   categories?: Prisma.CategoryUncheckedUpdateManyWithoutWebNestedInput
   listings?: Prisma.ListingPlacementUncheckedUpdateManyWithoutWebNestedInput
   tags?: Prisma.TagUncheckedUpdateManyWithoutWebNestedInput
@@ -1635,6 +1682,7 @@ export type WebCreateWithoutLocationInput = {
   publishedAt?: Date | string | null
   image?: string | null
   deletedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
   categories?: Prisma.CategoryCreateNestedManyWithoutWebInput
   listings?: Prisma.ListingPlacementCreateNestedManyWithoutWebInput
   tags?: Prisma.TagCreateNestedManyWithoutWebInput
@@ -1661,6 +1709,7 @@ export type WebUncheckedCreateWithoutLocationInput = {
   publishedAt?: Date | string | null
   image?: string | null
   deletedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
   categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutWebInput
   listings?: Prisma.ListingPlacementUncheckedCreateNestedManyWithoutWebInput
   tags?: Prisma.TagUncheckedCreateNestedManyWithoutWebInput
@@ -1702,6 +1751,7 @@ export type WebUpdateWithoutLocationInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   categories?: Prisma.CategoryUpdateManyWithoutWebNestedInput
   listings?: Prisma.ListingPlacementUpdateManyWithoutWebNestedInput
   tags?: Prisma.TagUpdateManyWithoutWebNestedInput
@@ -1728,6 +1778,7 @@ export type WebUncheckedUpdateWithoutLocationInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   categories?: Prisma.CategoryUncheckedUpdateManyWithoutWebNestedInput
   listings?: Prisma.ListingPlacementUncheckedUpdateManyWithoutWebNestedInput
   tags?: Prisma.TagUncheckedUpdateManyWithoutWebNestedInput
@@ -1753,6 +1804,7 @@ export type WebCreateWithoutWebAccessInput = {
   publishedAt?: Date | string | null
   image?: string | null
   deletedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
   categories?: Prisma.CategoryCreateNestedManyWithoutWebInput
   listings?: Prisma.ListingPlacementCreateNestedManyWithoutWebInput
   tags?: Prisma.TagCreateNestedManyWithoutWebInput
@@ -1780,6 +1832,7 @@ export type WebUncheckedCreateWithoutWebAccessInput = {
   image?: string | null
   locationId?: number | null
   deletedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
   categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutWebInput
   listings?: Prisma.ListingPlacementUncheckedCreateNestedManyWithoutWebInput
   tags?: Prisma.TagUncheckedCreateNestedManyWithoutWebInput
@@ -1820,6 +1873,7 @@ export type WebUpdateWithoutWebAccessInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   categories?: Prisma.CategoryUpdateManyWithoutWebNestedInput
   listings?: Prisma.ListingPlacementUpdateManyWithoutWebNestedInput
   tags?: Prisma.TagUpdateManyWithoutWebNestedInput
@@ -1847,6 +1901,7 @@ export type WebUncheckedUpdateWithoutWebAccessInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locationId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   categories?: Prisma.CategoryUncheckedUpdateManyWithoutWebNestedInput
   listings?: Prisma.ListingPlacementUncheckedUpdateManyWithoutWebNestedInput
   tags?: Prisma.TagUncheckedUpdateManyWithoutWebNestedInput
@@ -1871,6 +1926,7 @@ export type WebCreateWithoutFeaturesInput = {
   publishedAt?: Date | string | null
   image?: string | null
   deletedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
   categories?: Prisma.CategoryCreateNestedManyWithoutWebInput
   listings?: Prisma.ListingPlacementCreateNestedManyWithoutWebInput
   tags?: Prisma.TagCreateNestedManyWithoutWebInput
@@ -1898,6 +1954,7 @@ export type WebUncheckedCreateWithoutFeaturesInput = {
   image?: string | null
   locationId?: number | null
   deletedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
   categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutWebInput
   listings?: Prisma.ListingPlacementUncheckedCreateNestedManyWithoutWebInput
   tags?: Prisma.TagUncheckedCreateNestedManyWithoutWebInput
@@ -1938,6 +1995,7 @@ export type WebUpdateWithoutFeaturesInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   categories?: Prisma.CategoryUpdateManyWithoutWebNestedInput
   listings?: Prisma.ListingPlacementUpdateManyWithoutWebNestedInput
   tags?: Prisma.TagUpdateManyWithoutWebNestedInput
@@ -1965,6 +2023,7 @@ export type WebUncheckedUpdateWithoutFeaturesInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locationId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   categories?: Prisma.CategoryUncheckedUpdateManyWithoutWebNestedInput
   listings?: Prisma.ListingPlacementUncheckedUpdateManyWithoutWebNestedInput
   tags?: Prisma.TagUncheckedUpdateManyWithoutWebNestedInput
@@ -1989,6 +2048,7 @@ export type WebCreateWithoutListingAnalyticsDailyInput = {
   publishedAt?: Date | string | null
   image?: string | null
   deletedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
   categories?: Prisma.CategoryCreateNestedManyWithoutWebInput
   listings?: Prisma.ListingPlacementCreateNestedManyWithoutWebInput
   tags?: Prisma.TagCreateNestedManyWithoutWebInput
@@ -2016,6 +2076,7 @@ export type WebUncheckedCreateWithoutListingAnalyticsDailyInput = {
   image?: string | null
   locationId?: number | null
   deletedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
   categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutWebInput
   listings?: Prisma.ListingPlacementUncheckedCreateNestedManyWithoutWebInput
   tags?: Prisma.TagUncheckedCreateNestedManyWithoutWebInput
@@ -2056,6 +2117,7 @@ export type WebUpdateWithoutListingAnalyticsDailyInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   categories?: Prisma.CategoryUpdateManyWithoutWebNestedInput
   listings?: Prisma.ListingPlacementUpdateManyWithoutWebNestedInput
   tags?: Prisma.TagUpdateManyWithoutWebNestedInput
@@ -2083,6 +2145,7 @@ export type WebUncheckedUpdateWithoutListingAnalyticsDailyInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locationId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   categories?: Prisma.CategoryUncheckedUpdateManyWithoutWebNestedInput
   listings?: Prisma.ListingPlacementUncheckedUpdateManyWithoutWebNestedInput
   tags?: Prisma.TagUncheckedUpdateManyWithoutWebNestedInput
@@ -2107,6 +2170,7 @@ export type WebCreateWithoutAnalyticsDailyInput = {
   publishedAt?: Date | string | null
   image?: string | null
   deletedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
   categories?: Prisma.CategoryCreateNestedManyWithoutWebInput
   listings?: Prisma.ListingPlacementCreateNestedManyWithoutWebInput
   tags?: Prisma.TagCreateNestedManyWithoutWebInput
@@ -2134,6 +2198,7 @@ export type WebUncheckedCreateWithoutAnalyticsDailyInput = {
   image?: string | null
   locationId?: number | null
   deletedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
   categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutWebInput
   listings?: Prisma.ListingPlacementUncheckedCreateNestedManyWithoutWebInput
   tags?: Prisma.TagUncheckedCreateNestedManyWithoutWebInput
@@ -2174,6 +2239,7 @@ export type WebUpdateWithoutAnalyticsDailyInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   categories?: Prisma.CategoryUpdateManyWithoutWebNestedInput
   listings?: Prisma.ListingPlacementUpdateManyWithoutWebNestedInput
   tags?: Prisma.TagUpdateManyWithoutWebNestedInput
@@ -2201,6 +2267,7 @@ export type WebUncheckedUpdateWithoutAnalyticsDailyInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locationId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   categories?: Prisma.CategoryUncheckedUpdateManyWithoutWebNestedInput
   listings?: Prisma.ListingPlacementUncheckedUpdateManyWithoutWebNestedInput
   tags?: Prisma.TagUncheckedUpdateManyWithoutWebNestedInput
@@ -2225,6 +2292,7 @@ export type WebCreateWithoutNotificationTargetsInput = {
   publishedAt?: Date | string | null
   image?: string | null
   deletedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
   categories?: Prisma.CategoryCreateNestedManyWithoutWebInput
   listings?: Prisma.ListingPlacementCreateNestedManyWithoutWebInput
   tags?: Prisma.TagCreateNestedManyWithoutWebInput
@@ -2252,6 +2320,7 @@ export type WebUncheckedCreateWithoutNotificationTargetsInput = {
   image?: string | null
   locationId?: number | null
   deletedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
   categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutWebInput
   listings?: Prisma.ListingPlacementUncheckedCreateNestedManyWithoutWebInput
   tags?: Prisma.TagUncheckedCreateNestedManyWithoutWebInput
@@ -2292,6 +2361,7 @@ export type WebUpdateWithoutNotificationTargetsInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   categories?: Prisma.CategoryUpdateManyWithoutWebNestedInput
   listings?: Prisma.ListingPlacementUpdateManyWithoutWebNestedInput
   tags?: Prisma.TagUpdateManyWithoutWebNestedInput
@@ -2319,6 +2389,7 @@ export type WebUncheckedUpdateWithoutNotificationTargetsInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locationId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   categories?: Prisma.CategoryUncheckedUpdateManyWithoutWebNestedInput
   listings?: Prisma.ListingPlacementUncheckedUpdateManyWithoutWebNestedInput
   tags?: Prisma.TagUncheckedUpdateManyWithoutWebNestedInput
@@ -2343,6 +2414,7 @@ export type WebUpdateWithoutRelationOfInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   categories?: Prisma.CategoryUpdateManyWithoutWebNestedInput
   listings?: Prisma.ListingPlacementUpdateManyWithoutWebNestedInput
   tags?: Prisma.TagUpdateManyWithoutWebNestedInput
@@ -2370,6 +2442,7 @@ export type WebUncheckedUpdateWithoutRelationOfInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locationId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   categories?: Prisma.CategoryUncheckedUpdateManyWithoutWebNestedInput
   listings?: Prisma.ListingPlacementUncheckedUpdateManyWithoutWebNestedInput
   tags?: Prisma.TagUncheckedUpdateManyWithoutWebNestedInput
@@ -2396,6 +2469,7 @@ export type WebUncheckedUpdateManyWithoutRelationOfInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locationId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type WebUpdateWithoutRelationsInput = {
@@ -2409,6 +2483,7 @@ export type WebUpdateWithoutRelationsInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   categories?: Prisma.CategoryUpdateManyWithoutWebNestedInput
   listings?: Prisma.ListingPlacementUpdateManyWithoutWebNestedInput
   tags?: Prisma.TagUpdateManyWithoutWebNestedInput
@@ -2436,6 +2511,7 @@ export type WebUncheckedUpdateWithoutRelationsInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locationId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   categories?: Prisma.CategoryUncheckedUpdateManyWithoutWebNestedInput
   listings?: Prisma.ListingPlacementUncheckedUpdateManyWithoutWebNestedInput
   tags?: Prisma.TagUncheckedUpdateManyWithoutWebNestedInput
@@ -2462,6 +2538,7 @@ export type WebUncheckedUpdateManyWithoutRelationsInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   locationId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 
@@ -2607,6 +2684,7 @@ export type WebSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = ru
   image?: boolean
   locationId?: boolean
   deletedAt?: boolean
+  deletionScheduledAt?: boolean
   categories?: boolean | Prisma.Web$categoriesArgs<ExtArgs>
   listings?: boolean | Prisma.Web$listingsArgs<ExtArgs>
   tags?: boolean | Prisma.Web$tagsArgs<ExtArgs>
@@ -2636,6 +2714,7 @@ export type WebSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extension
   image?: boolean
   locationId?: boolean
   deletedAt?: boolean
+  deletionScheduledAt?: boolean
   location?: boolean | Prisma.Web$locationArgs<ExtArgs>
 }, ExtArgs["result"]["web"]>
 
@@ -2652,6 +2731,7 @@ export type WebSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extension
   image?: boolean
   locationId?: boolean
   deletedAt?: boolean
+  deletionScheduledAt?: boolean
   location?: boolean | Prisma.Web$locationArgs<ExtArgs>
 }, ExtArgs["result"]["web"]>
 
@@ -2668,9 +2748,10 @@ export type WebSelectScalar = {
   image?: boolean
   locationId?: boolean
   deletedAt?: boolean
+  deletionScheduledAt?: boolean
 }
 
-export type WebOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"createdAt" | "updatedAt" | "id" | "title" | "slug" | "description" | "contactEmail" | "published" | "publishedAt" | "image" | "locationId" | "deletedAt", ExtArgs["result"]["web"]>
+export type WebOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"createdAt" | "updatedAt" | "id" | "title" | "slug" | "description" | "contactEmail" | "published" | "publishedAt" | "image" | "locationId" | "deletedAt" | "deletionScheduledAt", ExtArgs["result"]["web"]>
 export type WebInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   categories?: boolean | Prisma.Web$categoriesArgs<ExtArgs>
   listings?: boolean | Prisma.Web$listingsArgs<ExtArgs>
@@ -2724,6 +2805,7 @@ export type $WebPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
     image: string | null
     locationId: number | null
     deletedAt: Date | null
+    deletionScheduledAt: Date | null
   }, ExtArgs["result"]["web"]>
   composites: {}
 }
@@ -3172,6 +3254,7 @@ export interface WebFieldRefs {
   readonly image: Prisma.FieldRef<"Web", 'String'>
   readonly locationId: Prisma.FieldRef<"Web", 'Int'>
   readonly deletedAt: Prisma.FieldRef<"Web", 'DateTime'>
+  readonly deletionScheduledAt: Prisma.FieldRef<"Web", 'DateTime'>
 }
     
 
