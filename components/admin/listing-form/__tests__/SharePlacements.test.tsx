@@ -26,6 +26,7 @@ function stubPlatform({
             features: [{ feature: 'share-listings', enabled: bristolSharing }],
           },
           { ...cambridge, features: [] },
+          { id: 3, slug: 'oxford', title: 'Oxford', features: [] },
         ],
       }),
     ),
@@ -129,6 +130,29 @@ describe('SharePlacements', () => {
       categoryId: 7,
     })
     expect(screen.getByText('Cambridge')).toBeInTheDocument()
+  })
+
+  it('narrows the webs to pick from as you type', async () => {
+    stubPlatform({ bristolSharing: true, capabilities: [] })
+    const { user } = renderSharing()
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Share to another web…' }),
+    )
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Share to another web',
+    })
+    await user.click(within(dialog).getByRole('combobox', { name: 'Web' }))
+    await user.type(await screen.findByPlaceholderText('Search webs…'), 'oxf')
+
+    expect(screen.queryByRole('option', { name: 'Cambridge' })).toBeNull()
+    expect(screen.getByRole('option', { name: 'Oxford' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('option', { name: 'Oxford' }))
+
+    expect(
+      within(dialog).getByRole('combobox', { name: 'Web' }),
+    ).toHaveTextContent('Oxford')
   })
 
   it('keeps the dialog open and explains when sharing fails', async () => {
