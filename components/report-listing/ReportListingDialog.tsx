@@ -142,20 +142,6 @@ const ReportListingForm = ({
               </p>
             )}
 
-            {reason === 'DOES_NOT_BELONG' && (
-              <p className="text-muted-foreground text-sm">
-                Listings are judged against the{' '}
-                <Link
-                  href="/community-contribution-policy"
-                  className="underline"
-                  target="_blank"
-                >
-                  Community Contribution Policy
-                </Link>
-                .
-              </p>
-            )}
-
             <FormField
               control={form.control}
               name="details"
