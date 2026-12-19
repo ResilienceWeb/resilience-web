@@ -9,6 +9,27 @@
 * 🟢 You can import this file directly.
 */
 
+export const ListingReportReason = {
+  WRONG: 'WRONG',
+  NO_LONGER_RUNNING: 'NO_LONGER_RUNNING',
+  DOES_NOT_BELONG: 'DOES_NOT_BELONG',
+  INAPPROPRIATE: 'INAPPROPRIATE',
+  REMOVAL_REQUEST: 'REMOVAL_REQUEST',
+  OTHER: 'OTHER'
+} as const
+
+export type ListingReportReason = (typeof ListingReportReason)[keyof typeof ListingReportReason]
+
+
+export const ListingReportStatus = {
+  OPEN: 'OPEN',
+  RESOLVED: 'RESOLVED',
+  DISMISSED: 'DISMISSED'
+} as const
+
+export type ListingReportStatus = (typeof ListingReportStatus)[keyof typeof ListingReportStatus]
+
+
 export const WebRole = {
   OWNER: 'OWNER',
   EDITOR: 'EDITOR'

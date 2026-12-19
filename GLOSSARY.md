@@ -69,3 +69,11 @@ _Avoid_: Flag, complaint, ticket
 **Removal request**:
 A report from someone asking for their own organisation's listing to be taken down.
 _Avoid_: Takedown, deletion request
+
+**Resolved report**:
+A report the team acted on. The reporter hears back if they left an email.
+_Avoid_: Fixed, done
+
+**Dismissed report**:
+A report the team decided needed nothing doing. The reporter hears back only if the team wrote a note.
+_Avoid_: Rejected, ignored

@@ -1,23 +1,27 @@
 import { sendEmail } from '@helpers/email'
 import { isInactiveWeb, scheduledOn } from '@helpers/inactiveWebs'
+import { OPEN_TOO_LONG_DAYS, reasonLabel } from '@helpers/listingReports'
 import WeeklyDigestEmail from '@components/emails/WeeklyDigestEmail'
 import {
   getWebActivity,
   getWebsDeletedForInactivitySince,
 } from '@db/inactiveWebRepository'
+import { getReportsOpenSince } from '@db/listingReportRepository'
 import { getWeeklyStats } from '@db/weeklyStatsRepository'
 import { formatDate } from './inactive-webs'
 
 export const WEEKLY_DIGEST_TO = 'info@resilienceweb.org.uk'
 
-const WEEK_MS = 7 * 24 * 60 * 60 * 1000
+const DAY_MS = 24 * 60 * 60 * 1000
+const WEEK_MS = 7 * DAY_MS
 
 export async function buildWeeklyDigest(now: Date) {
   const weekAgo = new Date(now.getTime() - WEEK_MS)
-  const [stats, webs, deleted] = await Promise.all([
+  const [stats, webs, deleted, unhandledReports] = await Promise.all([
     getWeeklyStats(weekAgo),
     getWebActivity(),
     getWebsDeletedForInactivitySince(weekAgo),
+    getReportsOpenSince(new Date(now.getTime() - OPEN_TOO_LONG_DAYS * DAY_MS)),
   ])
 
   const scheduled = webs.filter((web) => web.deletionScheduledAt)
@@ -26,6 +30,13 @@ export async function buildWeeklyDigest(now: Date) {
     weekStarting: formatDate(weekAgo),
     stats,
     activeWebs: webs.filter((web) => web.lastActivityAt >= weekAgo).length,
+    unhandledReports: unhandledReports.map((report) => ({
+      id: report.id,
+      webSlug: report.web.slug,
+      webTitle: report.web.title,
+      listingTitle: report.listing.title,
+      detail: `${reasonLabel(report.reason)}, reported ${formatDate(report.createdAt)}`,
+    })),
     inactive: {
       newlyScheduled: scheduled
         .filter((web) => scheduledOn(web.deletionScheduledAt) >= weekAgo)

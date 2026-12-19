@@ -96,4 +96,35 @@ describe('POST /api/cron/weekly-digest', () => {
       inactive: { deleted: [{ slug: 'auto' }] },
     })
   })
+
+  it('lists reports open for more than 14 days, across all webs', async () => {
+    const bristol = await createWeb({ slug: 'bristol', title: 'Bristol' })
+    const bath = await createWeb({ slug: 'bath', title: 'Bath' })
+    const kitchen = await createListing(bristol.id, { title: 'Bike Kitchen' })
+    const garden = await createListing(bath.id, { title: 'Community Garden' })
+    const report = (
+      webId: number,
+      listingId: number,
+      createdAt: Date,
+      status: 'OPEN' | 'RESOLVED' = 'OPEN',
+    ) =>
+      prisma.listingReport.create({
+        data: { webId, listingId, reason: 'WRONG', createdAt, status },
+      })
+    await report(bristol.id, kitchen.id, daysAgo(20))
+    await report(bath.id, garden.id, daysAgo(15))
+    await report(bath.id, garden.id, daysAgo(10))
+    await report(bristol.id, kitchen.id, daysAgo(30), 'RESOLVED')
+
+    expect((await sendDigest()).unhandledReports).toEqual([
+      expect.objectContaining({
+        webSlug: 'bristol',
+        listingTitle: 'Bike Kitchen',
+      }),
+      expect.objectContaining({
+        webSlug: 'bath',
+        listingTitle: 'Community Garden',
+      }),
+    ])
+  })
 })

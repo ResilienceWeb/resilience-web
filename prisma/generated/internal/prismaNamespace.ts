@@ -411,6 +411,7 @@ export const ModelName = {
   ListingSocialMedia: 'ListingSocialMedia',
   ListingAction: 'ListingAction',
   ListingEdit: 'ListingEdit',
+  ListingReport: 'ListingReport',
   ListingLocation: 'ListingLocation',
   WebLocation: 'WebLocation',
   WebAccess: 'WebAccess',
@@ -437,7 +438,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "account" | "user" | "session" | "verification" | "verificationToken" | "web" | "category" | "tag" | "webSharedTag" | "listing" | "listingPlacement" | "listingSocialMedia" | "listingAction" | "listingEdit" | "listingLocation" | "webLocation" | "webAccess" | "webFeature" | "userCapability" | "listingAnalyticsDaily" | "webAnalyticsDaily" | "notification" | "notificationReceipt" | "notificationWeb" | "rateLimit"
+    modelProps: "account" | "user" | "session" | "verification" | "verificationToken" | "web" | "category" | "tag" | "webSharedTag" | "listing" | "listingPlacement" | "listingSocialMedia" | "listingAction" | "listingEdit" | "listingReport" | "listingLocation" | "webLocation" | "webAccess" | "webFeature" | "userCapability" | "listingAnalyticsDaily" | "webAnalyticsDaily" | "notification" | "notificationReceipt" | "notificationWeb" | "rateLimit"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1474,6 +1475,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.ListingEditCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.ListingEditCountAggregateOutputType> | number
+        }
+      }
+    }
+    ListingReport: {
+      payload: Prisma.$ListingReportPayload<ExtArgs>
+      fields: Prisma.ListingReportFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ListingReportFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ListingReportPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ListingReportFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ListingReportPayload>
+        }
+        findFirst: {
+          args: Prisma.ListingReportFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ListingReportPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ListingReportFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ListingReportPayload>
+        }
+        findMany: {
+          args: Prisma.ListingReportFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ListingReportPayload>[]
+        }
+        create: {
+          args: Prisma.ListingReportCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ListingReportPayload>
+        }
+        createMany: {
+          args: Prisma.ListingReportCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ListingReportCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ListingReportPayload>[]
+        }
+        delete: {
+          args: Prisma.ListingReportDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ListingReportPayload>
+        }
+        update: {
+          args: Prisma.ListingReportUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ListingReportPayload>
+        }
+        deleteMany: {
+          args: Prisma.ListingReportDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ListingReportUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ListingReportUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ListingReportPayload>[]
+        }
+        upsert: {
+          args: Prisma.ListingReportUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ListingReportPayload>
+        }
+        aggregate: {
+          args: Prisma.ListingReportAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateListingReport>
+        }
+        groupBy: {
+          args: Prisma.ListingReportGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ListingReportGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ListingReportCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ListingReportCountAggregateOutputType> | number
         }
       }
     }
@@ -2539,6 +2614,24 @@ export const ListingEditScalarFieldEnum = {
 export type ListingEditScalarFieldEnum = (typeof ListingEditScalarFieldEnum)[keyof typeof ListingEditScalarFieldEnum]
 
 
+export const ListingReportScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  listingId: 'listingId',
+  webId: 'webId',
+  reason: 'reason',
+  details: 'details',
+  reporterEmail: 'reporterEmail',
+  status: 'status',
+  closedAt: 'closedAt',
+  closedById: 'closedById',
+  closingNote: 'closingNote'
+} as const
+
+export type ListingReportScalarFieldEnum = (typeof ListingReportScalarFieldEnum)[keyof typeof ListingReportScalarFieldEnum]
+
+
 export const ListingLocationScalarFieldEnum = {
   id: 'id',
   createdAt: 'createdAt',
@@ -2749,6 +2842,34 @@ export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel,
 
 
 /**
+ * Reference to a field of type 'ListingReportReason'
+ */
+export type EnumListingReportReasonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ListingReportReason'>
+    
+
+
+/**
+ * Reference to a field of type 'ListingReportReason[]'
+ */
+export type ListEnumListingReportReasonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ListingReportReason[]'>
+    
+
+
+/**
+ * Reference to a field of type 'ListingReportStatus'
+ */
+export type EnumListingReportStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ListingReportStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'ListingReportStatus[]'
+ */
+export type ListEnumListingReportStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ListingReportStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'Float'
  */
 export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
@@ -2940,6 +3061,7 @@ export type GlobalOmitConfig = {
   listingSocialMedia?: Prisma.ListingSocialMediaOmit
   listingAction?: Prisma.ListingActionOmit
   listingEdit?: Prisma.ListingEditOmit
+  listingReport?: Prisma.ListingReportOmit
   listingLocation?: Prisma.ListingLocationOmit
   webLocation?: Prisma.WebLocationOmit
   webAccess?: Prisma.WebAccessOmit

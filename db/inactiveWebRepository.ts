@@ -48,6 +48,14 @@ export async function getWebActivity(): Promise<WebActivity[]> {
         (SELECT MAX(t.added_at) FROM web_shared_tags t WHERE t."webId" = w.id),
         (SELECT MAX(a.updated_at) FROM web_access a WHERE a.web_id = w.id),
         (
+          -- A site admin closing one isn't the team's activity
+          SELECT MAX(r.closed_at)
+          FROM listing_reports r
+          JOIN users u ON u.id = r.closed_by_id
+          JOIN web_access a ON a.user_email = u.email AND a.web_id = r.web_id
+          WHERE r.web_id = w.id
+        ),
+        (
           SELECT MAX(GREATEST(u.last_signed_in_at, s.updated_at))
           FROM web_access a
           JOIN users u ON u.email = a.user_email

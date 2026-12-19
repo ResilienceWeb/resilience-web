@@ -11,6 +11,7 @@ import {
 } from 'react-email'
 import type { WeeklyDigest } from '@/lib/weekly-digest'
 import { getWebUrl } from '@helpers/config'
+import { OPEN_TOO_LONG_DAYS } from '@helpers/listingReports'
 import {
   main,
   container,
@@ -52,6 +53,7 @@ const WeeklyDigestEmail = ({
   weekStarting,
   stats,
   activeWebs,
+  unhandledReports,
   inactive,
 }: WeeklyDigest) => {
   const hasInactiveNews =
@@ -105,6 +107,29 @@ const WeeklyDigestEmail = ({
               detail: `${web.views.toLocaleString('en-GB')} views`,
             }))}
           />
+
+          <Text style={heading}>Listing reports</Text>
+          {unhandledReports.length > 0 ? (
+            <>
+              <Text style={paragraph}>
+                Open for more than {OPEN_TOO_LONG_DAYS} days (
+                {unhandledReports.length}):
+              </Text>
+              {unhandledReports.map((report) => (
+                <Text key={report.id} style={listItem}>
+                  • {report.listingTitle} on{' '}
+                  <Link href={getWebUrl(report.webSlug)}>
+                    {report.webTitle}
+                  </Link>
+                  : {report.detail}
+                </Text>
+              ))}
+            </>
+          ) : (
+            <Text style={paragraph}>
+              No reports open for more than {OPEN_TOO_LONG_DAYS} days.
+            </Text>
+          )}
 
           <Text style={heading}>Inactive webs</Text>
           {hasInactiveNews ? (
