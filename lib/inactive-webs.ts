@@ -4,30 +4,19 @@ import { REMOTE_URL } from '@helpers/config'
 import { sendMultipleEmails } from '@helpers/email'
 import {
   decideInactiveWebAction,
-  isInactiveWeb,
-  scheduledOn,
   deletionDateFrom,
   type InactiveWebAction,
   type WebActivity,
 } from '@helpers/inactiveWebs'
 import { syncWebMaintainersSegment } from '@helpers/webMaintainersSegment'
-import InactiveWebsDigestEmail from '@components/emails/InactiveWebsDigestEmail'
 import WebScheduledForDeletionEmail from '@components/emails/WebScheduledForDeletionEmail'
 import {
-  getSiteAdminEmails,
   getWebActivity,
-  getWebsDeletedForInactivitySince,
   setDeletionScheduledAt,
   softDeleteInactiveWeb,
 } from '@db/inactiveWebRepository'
 
-export type DeletionMode = 'dry-run' | 'live'
-
-/** Anything but an explicit "live" is a dry run, so a missing variable is safe. */
-export const deletionModeFromEnv = (): DeletionMode =>
-  process.env.INACTIVE_WEB_DELETION === 'live' ? 'live' : 'dry-run'
-
-const formatDate = (date: Date) =>
+export const formatDate = (date: Date) =>
   date.toLocaleDateString('en-GB', {
     day: 'numeric',
     month: 'long',
@@ -82,13 +71,7 @@ async function apply(web: WebActivity, action: InactiveWebAction, now: Date) {
  * The daily run. Each web is handled on its own, so one that fails is reported
  * and retried the next day without holding up the rest.
  */
-export async function runInactiveWebDeletion({
-  now,
-  mode,
-}: {
-  now: Date
-  mode: DeletionMode
-}) {
+export async function runInactiveWebDeletion(now: Date) {
   const webs = await getWebActivity()
   const results: { slug: string; action: InactiveWebAction }[] = []
 
@@ -96,7 +79,6 @@ export async function runInactiveWebDeletion({
     const action = decideInactiveWebAction(web, now)
     if (!action) continue
     results.push({ slug: web.slug, action })
-    if (mode !== 'live') continue
 
     try {
       await apply(web, action, now)
@@ -107,65 +89,5 @@ export async function runInactiveWebDeletion({
     }
   }
 
-  return { mode, results }
-}
-
-const WEEK_MS = 7 * 24 * 60 * 60 * 1000
-
-export async function sendInactiveWebsDigest({
-  now,
-  mode,
-}: {
-  now: Date
-  mode: DeletionMode
-}) {
-  const weekAgo = new Date(now.getTime() - WEEK_MS)
-  const [webs, deleted, adminEmails] = await Promise.all([
-    getWebActivity(),
-    getWebsDeletedForInactivitySince(weekAgo),
-    getSiteAdminEmails(),
-  ])
-
-  const inactiveUnscheduled = webs.filter(
-    (web) => !web.deletionScheduledAt && isInactiveWeb(web, now),
-  )
-  const lastActive = (web: WebActivity) =>
-    `last active ${formatDate(web.lastActivityAt)}, ${web.listingCount} listings`
-
-  const digest = {
-    isDryRun: mode !== 'live',
-    wouldBeScheduled:
-      mode === 'live'
-        ? []
-        : inactiveUnscheduled
-            .filter((web) => web.teamEmails.length > 0)
-            .map((web) => ({ ...web, detail: lastActive(web) })),
-    scheduled: webs
-      .filter((web) => web.deletionScheduledAt)
-      .map((web) => ({
-        ...web,
-        detail: `deleted on ${formatDate(web.deletionScheduledAt)}${
-          scheduledOn(web.deletionScheduledAt) >= weekAgo
-            ? ' (new this week)'
-            : ''
-        }`,
-      })),
-    deleted: deleted.map((web) => ({
-      ...web,
-      detail: `deleted ${formatDate(web.deletedAt)}`,
-    })),
-    skipped: inactiveUnscheduled
-      .filter((web) => web.teamEmails.length === 0)
-      .map((web) => ({ ...web, detail: lastActive(web) })),
-  }
-
-  await sendMultipleEmails({
-    toEmails: adminEmails,
-    subject: digest.isDryRun
-      ? 'Inactive webs this week (dry run)'
-      : 'Inactive webs this week',
-    email: InactiveWebsDigestEmail(digest),
-  })
-
-  return digest
+  return { results }
 }

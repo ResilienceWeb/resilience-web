@@ -10,7 +10,6 @@ import {
   createWeb,
 } from '../../../../../test/factories'
 import { request } from '../../../../../test/http'
-import { POST as digest } from '../digest/route'
 import { POST } from '../route'
 
 const SECRET = 'test-cron-secret'
@@ -52,7 +51,6 @@ const getWeb = (id: number) => prisma.web.findUniqueOrThrow({ where: { id } })
 
 beforeEach(() => {
   vi.stubEnv('CRON_SECRET', SECRET)
-  vi.stubEnv('INACTIVE_WEB_DELETION', 'live')
 })
 
 afterEach(() => {
@@ -85,7 +83,6 @@ describe('POST /api/cron/inactive-webs', () => {
     const { web, user } = await createInactiveWeb()
 
     expect(await run()).toMatchObject({
-      mode: 'live',
       results: [{ slug: 'dormant', action: 'schedule' }],
     })
 
@@ -104,18 +101,6 @@ describe('POST /api/cron/inactive-webs', () => {
     await run()
 
     expect(await run()).toMatchObject({ results: [] })
-  })
-
-  it('only reports what it would do in a dry run', async () => {
-    vi.stubEnv('INACTIVE_WEB_DELETION', '')
-    const { web } = await createInactiveWeb()
-
-    expect(await run()).toMatchObject({
-      mode: 'dry-run',
-      results: [{ slug: 'dormant', action: 'schedule' }],
-    })
-    expect((await getWeb(web.id)).deletionScheduledAt).toBeNull()
-    expect(sendMultipleEmails).not.toHaveBeenCalled()
   })
 
   it('never schedules a web with 5 or more listings', async () => {
@@ -210,40 +195,5 @@ describe('POST /api/cron/inactive-webs', () => {
     expect(deleted.deletedAt).not.toBeNull()
     expect(deleted.deletionScheduledAt).not.toBeNull()
     expect(setWebMaintainerMembership).toHaveBeenCalledWith(user.email, false)
-  })
-})
-
-describe('POST /api/cron/inactive-webs/digest', () => {
-  it('tells site admins what a dry run would schedule', async () => {
-    vi.stubEnv('INACTIVE_WEB_DELETION', '')
-    const admin = await createUser({ role: 'admin' })
-    await createInactiveWeb()
-
-    const response = await digest(cronRequest('/api/cron/inactive-webs/digest'))
-
-    expect(await response.json()).toMatchObject({
-      isDryRun: true,
-      wouldBeScheduled: [{ slug: 'dormant' }],
-    })
-    expect(sendMultipleEmails).toHaveBeenCalledWith(
-      expect.objectContaining({ toEmails: [admin.email] }),
-    )
-  })
-
-  it('lists webs deleted this week, but not ones an admin deleted by hand', async () => {
-    await createUser({ role: 'admin' })
-    await createWeb({ slug: 'auto', deletedAt: daysAgo(2) })
-    await createWeb({ slug: 'manual', deletedAt: daysAgo(2) })
-    await prisma.web.update({
-      where: { slug: 'auto' },
-      data: { deletionScheduledAt: daysAgo(2) },
-    })
-
-    const response = await digest(cronRequest('/api/cron/inactive-webs/digest'))
-
-    expect(await response.json()).toMatchObject({
-      isDryRun: false,
-      deleted: [{ slug: 'auto' }],
-    })
   })
 })

@@ -105,11 +105,3 @@ export async function getWebsDeletedForInactivitySince(since: Date) {
     orderBy: { deletedAt: 'asc' },
   })
 }
-
-export async function getSiteAdminEmails() {
-  const admins = await prisma.user.findMany({
-    where: { role: 'admin', email: { not: null } },
-    select: { email: true },
-  })
-  return admins.map((admin) => admin.email)
-}
