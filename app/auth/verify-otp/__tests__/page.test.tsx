@@ -1,4 +1,6 @@
+import { recordRequests } from '@/test/msw/handlers'
 import { server } from '@/test/msw/server'
+import { router } from '@/test/next-navigation'
 import { renderPage } from '@/test/render'
 import * as Sentry from '@sentry/nextjs'
 import { screen, waitFor } from '@testing-library/react'
@@ -71,5 +73,60 @@ describe('entering the sign-in code', () => {
       await screen.findByText('Too many requests. Please try again later.'),
     ).toBeInTheDocument()
     expect(vi.mocked(Sentry.captureException)).not.toHaveBeenCalled()
+  })
+})
+
+describe('finishing a signup', () => {
+  const UPDATE_USER = '*/api/auth/update-user'
+
+  beforeEach(() => {
+    sessionStorage.clear()
+    sessionStorage.setItem('otp-email', EMAIL)
+    server.use(
+      http.post(SIGN_IN_OTP, () =>
+        HttpResponse.json({ token: 't', user: { email: EMAIL } }),
+      ),
+    )
+  })
+
+  it('saves the name and where they heard about us', async () => {
+    sessionStorage.setItem('otp-name', 'Sam')
+    sessionStorage.setItem('otp-referral-source', 'A friend at the food bank')
+    const updated = recordRequests({ status: true })
+    server.use(http.post(UPDATE_USER, updated.resolver))
+    const { user } = renderPage(<VerifyOTP />)
+
+    await user.keyboard('123456')
+
+    await waitFor(() => expect(updated.calls).toHaveLength(1))
+    expect(updated.calls[0].body).toEqual({
+      name: 'Sam',
+      referralSource: 'A friend at the food bank',
+    })
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith('/admin'))
+    expect(sessionStorage.getItem('otp-referral-source')).toBeNull()
+  })
+
+  it('saves where they heard about us without a name', async () => {
+    sessionStorage.setItem('otp-referral-source', 'Instagram')
+    const updated = recordRequests({ status: true })
+    server.use(http.post(UPDATE_USER, updated.resolver))
+    const { user } = renderPage(<VerifyOTP />)
+
+    await user.keyboard('123456')
+
+    await waitFor(() => expect(updated.calls).toHaveLength(1))
+    expect(updated.calls[0].body).toEqual({ referralSource: 'Instagram' })
+  })
+
+  it('leaves the account alone when nothing was given at signup', async () => {
+    const updated = recordRequests({ status: true })
+    server.use(http.post(UPDATE_USER, updated.resolver))
+    const { user } = renderPage(<VerifyOTP />)
+
+    await user.keyboard('123456')
+
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith('/admin'))
+    expect(updated.calls).toHaveLength(0)
   })
 })

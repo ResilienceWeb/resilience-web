@@ -124,6 +124,7 @@ export const UserScalarFieldEnum = {
   banned: 'banned',
   banReason: 'banReason',
   banExpires: 'banExpires',
+  referralSource: 'referralSource',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

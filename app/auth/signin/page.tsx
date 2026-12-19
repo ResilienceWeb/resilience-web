@@ -81,6 +81,7 @@ export default function SignIn() {
                 // Signing in never sets a name; clear any stale value from a
                 // previously abandoned signup so it isn't applied here.
                 sessionStorage.removeItem('otp-name')
+                sessionStorage.removeItem('otp-referral-source')
                 setError('')
 
                 const verifyUrl = redirectTo

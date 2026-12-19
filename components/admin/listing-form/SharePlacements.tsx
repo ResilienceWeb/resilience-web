@@ -2,11 +2,20 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { HiTrash } from 'react-icons/hi'
+import { Check, ChevronsUpDown } from 'lucide-react'
 import { useSession } from '@auth-client'
 import { CAPABILITIES } from '@helpers/capabilities'
 import { FEATURES, isFeatureEnabled } from '@helpers/features'
 import { generateSlug } from '@helpers/utils'
+import { cn } from '@components/lib/utils'
 import { Button } from '@components/ui/button'
+import {
+  Command,
+  CommandEmpty,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from '@components/ui/command'
 import {
   Dialog,
   DialogContent,
@@ -17,6 +26,7 @@ import {
 } from '@components/ui/dialog'
 import { Input } from '@components/ui/input'
 import { Label } from '@components/ui/label'
+import { Popover, PopoverContent, PopoverTrigger } from '@components/ui/popover'
 import {
   Select,
   SelectContent,
@@ -69,6 +79,7 @@ export default function SharePlacements({
   const [sharedWith, setSharedWith] = useState<Placement[]>(initialSharedWith)
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [targetWebId, setTargetWebId] = useState<string>('')
+  const [isWebPickerOpen, setIsWebPickerOpen] = useState(false)
   const [slug, setSlug] = useState<string>(() => generateSlug(listingTitle))
   const [categoryId, setCategoryId] = useState<string>('')
   const [categories, setCategories] = useState<
@@ -86,7 +97,10 @@ export default function SharePlacements({
     return webs.filter((w: any) => !placedWebIds.has(w.id))
   }, [webs, placedWebIds])
 
+  const targetWeb = eligibleWebs.find((w: any) => String(w.id) === targetWebId)
+
   const handleTargetWebChange = (value: string) => {
+    setIsWebPickerOpen(false)
     setTargetWebId(value)
     setCategoryId('')
     setCategories([])
@@ -249,18 +263,56 @@ export default function SharePlacements({
           <div className="space-y-4">
             <div className="space-y-1.5">
               <Label htmlFor="share-web">Web</Label>
-              <Select value={targetWebId} onValueChange={handleTargetWebChange}>
-                <SelectTrigger id="share-web">
-                  <SelectValue placeholder="Pick a web" />
-                </SelectTrigger>
-                <SelectContent className="z-1001">
-                  {eligibleWebs.map((w: any) => (
-                    <SelectItem key={w.id} value={String(w.id)}>
-                      {w.title}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              {/* Modal, or the dialog underneath swallows scrolling in the list */}
+              <Popover
+                modal
+                open={isWebPickerOpen}
+                onOpenChange={setIsWebPickerOpen}
+              >
+                <PopoverTrigger asChild>
+                  <Button
+                    id="share-web"
+                    type="button"
+                    variant="outline"
+                    role="combobox"
+                    aria-expanded={isWebPickerOpen}
+                    className="w-full justify-between font-normal"
+                  >
+                    <span className={cn(!targetWeb && 'text-muted-foreground')}>
+                      {targetWeb?.title ?? 'Pick a web'}
+                    </span>
+                    <ChevronsUpDown className="h-4 w-4 shrink-0 opacity-50" />
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent
+                  align="start"
+                  className="z-1001 w-(--radix-popover-trigger-width) p-0"
+                >
+                  <Command>
+                    <CommandInput placeholder="Search webs…" />
+                    <CommandList>
+                      <CommandEmpty>No web found.</CommandEmpty>
+                      {eligibleWebs.map((w: any) => (
+                        <CommandItem
+                          key={w.id}
+                          value={`${w.title} ${w.id}`}
+                          onSelect={() => handleTargetWebChange(String(w.id))}
+                        >
+                          <Check
+                            className={cn(
+                              'h-4 w-4',
+                              String(w.id) === targetWebId
+                                ? 'opacity-100'
+                                : 'opacity-0',
+                            )}
+                          />
+                          {w.title}
+                        </CommandItem>
+                      ))}
+                    </CommandList>
+                  </Command>
+                </PopoverContent>
+              </Popover>
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="share-slug">Address in that web</Label>
