@@ -35,8 +35,7 @@ const WebSelector = () => {
     if (!myWebs) return []
 
     return myWebs
-      .slice()
-      .sort((a, b) => a.title.localeCompare(b.title))
+      .toSorted((a, b) => a.title.localeCompare(b.title))
       .map((s) => ({
         value: s.slug,
         label: s.title,
@@ -98,6 +97,12 @@ const WebSelector = () => {
     pathname?.includes('/admin/users') ||
     pathname?.includes('/admin/stats') ||
     pathname?.includes('/admin/user-settings')
+
+  // The selection comes from localStorage, which the server can't read. Until
+  // the session is in, server and first client render both draw nothing.
+  if (isLoadingAllowedWebs) {
+    return null
+  }
 
   // A single web and no admin powers: nothing to switch between.
   if (webOptions.length === 1 && !impersonatedOption && !isAdmin) {

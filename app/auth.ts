@@ -3,6 +3,7 @@ import { prismaAdapter } from 'better-auth/adapters/prisma'
 import { isAPIError } from 'better-auth/api'
 import { betterAuth } from 'better-auth/minimal'
 import { emailOTP, admin } from 'better-auth/plugins'
+import { z } from 'zod'
 import prisma from '@prisma-rw'
 import { onAccountEmailChanged } from '@helpers/accountEmailChanged'
 import { sendEmail } from '@helpers/email'
@@ -97,8 +98,28 @@ export const auth = betterAuth({
     deleteUser: {
       enabled: true,
     },
+    additionalFields: {
+      referralSource: {
+        type: 'string',
+        required: false,
+        validator: { input: z.string().trim().max(500) },
+      },
+    },
   },
   databaseHooks: {
+    session: {
+      create: {
+        // Inactive webs are judged partly by when their team last signed in.
+        // An admin impersonating someone isn't that person signing in.
+        after: async (session) => {
+          if ((session as { impersonatedBy?: string }).impersonatedBy) return
+          await prisma.user.update({
+            where: { id: session.userId },
+            data: { lastSignedInAt: session.createdAt },
+          })
+        },
+      },
+    },
     user: {
       update: {
         // The endpoint's session still holds the user as they were before the

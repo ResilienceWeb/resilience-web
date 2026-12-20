@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { selectTab } from './support/tabs.ts'
 
 test('Web title is displayed', async ({ page }) => {
   await page.goto('http://durham.localhost:4000')
@@ -11,7 +12,7 @@ test('Web title is displayed', async ({ page }) => {
 test('Listings are loaded', async ({ page }) => {
   await page.goto('http://durham.localhost:4000')
 
-  await page.getByRole('tab', { name: 'List' }).click()
+  await selectTab(page, 'List')
 
   await expect(page.getByText('Conservation Research Institute')).toBeVisible()
   await expect(page.getByText('Durham Community Kitchen')).toBeVisible()

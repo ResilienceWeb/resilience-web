@@ -1,16 +1,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { apiFetch } from '@helpers/api'
 import { captureEvent } from '@helpers/posthog'
 
-async function publishWebRequest(webSlug) {
-  const response = await fetch(`/api/webs/${webSlug}/publish`, {
-    method: 'POST',
-  })
-
-  if (!response.ok) {
-    throw new Error('Failed to publish web')
-  }
-
-  return response.json()
+function publishWebRequest(webSlug) {
+  return apiFetch(`/api/webs/${webSlug}/publish`, { method: 'POST' })
 }
 
 export default function usePublishWeb(webSlug) {

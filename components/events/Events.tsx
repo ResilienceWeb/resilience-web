@@ -82,7 +82,7 @@ const Events = ({ items, webSlug }: Props) => {
     if (upcoming.length === 0)
       return [] as { key: string; date: Date; events: PlaceCalEvent[] }[]
 
-    const sorted = [...upcoming].sort(
+    const sorted = upcoming.toSorted(
       (a, b) =>
         new Date(a.startDate).getTime() - new Date(b.startDate).getTime(),
     )
@@ -97,7 +97,7 @@ const Events = ({ items, webSlug }: Props) => {
     }
 
     return Array.from(map.entries())
-      .sort((a, b) => a[1].date.getTime() - b[1].date.getTime())
+      .toSorted((a, b) => a[1].date.getTime() - b[1].date.getTime())
       .map(([key, value]) => ({ key, date: value.date, events: value.events }))
   }, [items])
 

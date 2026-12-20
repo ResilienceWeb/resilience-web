@@ -1,10 +1,21 @@
+'use client'
+
 import type { ReactNode } from 'react'
+import dynamic from 'next/dynamic'
 import Image from 'next/image'
 import Link from 'next/link'
 import { REMOTE_URL } from '@helpers/config'
 import GreenMapCredit from '@components/green-map-credit'
-import SignupForm from '@components/signup-form'
 import LogoImage from '../../public/logo.png'
+
+// The form brings react-hook-form with it and sits at the bottom of the page.
+// Server-rendering it would put its code back in the page's initial scripts,
+// and it can't submit without JavaScript (reCAPTCHA) anyway. The placeholder
+// is the form's height, so nothing moves when it arrives.
+const SignupForm = dynamic(() => import('@components/signup-form'), {
+  ssr: false,
+  loading: () => <div className="h-[74px]" />,
+})
 
 // Inlined rather than imported from react-icons/fa: that module carries every
 // Font Awesome icon the app uses, and the footer is on every page.

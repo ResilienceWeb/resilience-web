@@ -23,7 +23,9 @@ import { License, LicenseTransition } from '@components/license'
 import MainList from '@components/main-list'
 import { Button } from '@components/ui/button'
 import { Spinner } from '@components/ui/spinner'
+import useIsHydrated from '@hooks/application/useIsHydrated'
 import useIsMobile from '@hooks/application/useIsMobile'
+import useWebDescriptions from '@hooks/webs/useWebDescriptions'
 
 const NetworkComponent = dynamic(() => import('@components/network'), {
   ssr: false,
@@ -38,9 +40,15 @@ const ListingsMap = dynamic(() => import('@components/listings-map'), {
 
 export const CENTRAL_NODE_ID = 999
 
+export type NetworkEdge = {
+  from: string | number
+  to: string | number
+  dashes?: boolean
+}
+
 export type NetworkData = {
   nodes: ListingNodeType[]
-  edges: any[]
+  edges: NetworkEdge[]
 }
 
 export type RelatedWeb = {
@@ -99,6 +107,9 @@ const Web = ({
   relatedWebs = [],
 }: Props) => {
   const isMobile = useIsMobile()
+  // The server can't know the device or a remembered tab, so until hydration
+  // CSS picks the device default: the list on narrow screens, the web on wide.
+  const isTabPending = !useIsHydrated()
   const [isVolunteer, setIsVolunteer] = useState(false)
   const defaultTab = isMobile ? 'list' : 'web'
 
@@ -138,6 +149,8 @@ const Web = ({
 
   const [searchTerm, setSearchTerm] = useState('')
   const [searchTermValue] = useDebounceValue(searchTerm, 500)
+  // Until they arrive, a search matches on titles alone.
+  const { descriptions } = useWebDescriptions(webSlug, Boolean(searchTermValue))
   const handleSearchTermChange = (event) => setSearchTerm(event.target.value)
   const handleClearSearchTermValue = () => setSearchTerm('')
 
@@ -220,7 +233,7 @@ const Web = ({
           (item) =>
             item.id === CENTRAL_NODE_ID ||
             categoriesParam.length === 0 ||
-            categoriesParam.some((l) => l === item.label),
+            categoriesParam.includes(item.label),
         )
     : []
 
@@ -235,8 +248,8 @@ const Web = ({
           item.group !== 'central-node' &&
           item.group !== 'related-web',
       )
-      .sort(sortStringsFunc)
-      .sort((a, b) => {
+      .toSorted(sortStringsFunc)
+      .toSorted((a, b) => {
         // Sort by featured first (if date is in the future), then new, then regular
         const aFeatured = isFeatured(a)
         const bFeatured = isFeatured(b)
@@ -270,10 +283,11 @@ const Web = ({
           removeNonAlphaNumeric(item.label)
             .toLowerCase()
             .includes(searchTermValue.toLowerCase()) ||
-          (item.description &&
-            removeNonAlphaNumeric(item.description)
-              .toLowerCase()
-              .includes(searchTermValue.toLowerCase())),
+          removeNonAlphaNumeric(
+            item.description ?? descriptions?.[item.slug] ?? '',
+          )
+            .toLowerCase()
+            .includes(searchTermValue.toLowerCase()),
       )
     }
 
@@ -308,6 +322,25 @@ const Web = ({
 
   const isWebEmpty = filteredItems.length === 0
 
+  const headerProps = {
+    categories,
+    selectedCategories,
+    tags,
+    selectedTags,
+    handleCategorySelection,
+    handleClearSearchTermValue,
+    handleSearchTermChange,
+    handleTagSelection,
+    hasEvents: Boolean(events),
+    isGeoMappingEnabled,
+    isWebMode: false,
+    isTransitionMode,
+    searchTerm,
+    selectedWebName: webName,
+    selectedWebSlug: webSlug,
+    onTabChange: handleTabChange,
+  }
+
   return (
     <>
       <div className="hidden md:block">
@@ -331,9 +364,11 @@ const Web = ({
       </div>
       <div
         className={`relative flex flex-col md:ml-75 ${
-          activeTab === 'web' || activeTab === 'map'
-            ? 'h-screen'
-            : 'min-h-screen'
+          isTabPending
+            ? 'min-h-screen md:h-screen'
+            : activeTab === 'web' || activeTab === 'map'
+              ? 'h-screen'
+              : 'min-h-screen'
         }`}
       >
         {webIsPublished === false && (
@@ -343,80 +378,84 @@ const Web = ({
             colorScheme="rw"
           />
         )}
-        <Header
-          categories={categories}
-          selectedCategories={selectedCategories}
-          tags={tags}
-          selectedTags={selectedTags}
-          handleCategorySelection={handleCategorySelection}
-          handleClearSearchTermValue={handleClearSearchTermValue}
-          handleSearchTermChange={handleSearchTermChange}
-          handleTagSelection={handleTagSelection}
-          hasEvents={Boolean(events)}
-          isGeoMappingEnabled={isGeoMappingEnabled}
-          isMobile={isMobile}
-          isWebMode={false}
-          isTransitionMode={isTransitionMode}
-          searchTerm={searchTerm}
-          selectedWebName={webName}
-          selectedWebSlug={webSlug}
-          activeTab={activeTab}
-          onTabChange={handleTabChange}
-        />
-
-        {activeTab === 'web' &&
-          (isWebEmpty ? (
-            <div className="flex flex-1 flex-col items-center justify-center gap-4 px-4 py-12 text-center">
-              <div className="bg-primary/10 text-primary flex h-16 w-16 items-center justify-center rounded-full">
-                <HiOutlineShare className="h-8 w-8" />
-              </div>
-              {totalListingsCount === 0 ? (
-                <>
-                  <h2 className="text-xl font-semibold">
-                    This web doesn't have any listings yet
-                  </h2>
-                  <p className="text-muted-foreground max-w-105 text-balance">
-                    Once listings are added they'll appear here as an
-                    interconnected web. Know a group that belongs here? Propose
-                    it and help {webName} Resilience Web grow.
-                  </p>
-                </>
-              ) : (
-                <>
-                  <h2 className="text-xl font-semibold">No listings to show</h2>
-                  <p className="text-muted-foreground max-w-105">
-                    No listings match your current filters or search. Try
-                    clearing them, or propose a listing to the maintainers.
-                  </p>
-                </>
-              )}
-              <NextLink href={`${REMOTE_URL}/new-listing/${webSlug}`}>
-                <Button
-                  variant="default"
-                  className="bg-primary hover:bg-primary/90"
-                >
-                  Propose new listing
-                </Button>
-              </NextLink>
+        {isTabPending ? (
+          <>
+            <div className="md:hidden">
+              <Header {...headerProps} isMobile activeTab="list" />
             </div>
-          ) : (
-            <NetworkComponent
-              data={filteredNetworkData}
-              selectedId={selectedId}
-              setSelectedId={setSelectedId}
-              webId={webId}
-            />
-          ))}
+            <div className="hidden md:block">
+              <Header {...headerProps} isMobile={false} activeTab="web" />
+            </div>
+          </>
+        ) : (
+          <Header {...headerProps} isMobile={isMobile} activeTab={activeTab} />
+        )}
 
-        {activeTab === 'list' && (
-          <MainList
-            filteredItems={filteredItems}
-            webSlug={webSlug}
-            categories={webCategories}
-          />
+        {(isTabPending || activeTab === 'web') && (
+          <div className={isTabPending ? 'hidden md:contents' : 'contents'}>
+            {isWebEmpty ? (
+              <div className="flex flex-1 flex-col items-center justify-center gap-4 px-4 py-12 text-center">
+                <div className="bg-primary/10 text-primary flex h-16 w-16 items-center justify-center rounded-full">
+                  <HiOutlineShare className="h-8 w-8" />
+                </div>
+                {totalListingsCount === 0 ? (
+                  <>
+                    <h2 className="text-xl font-semibold">
+                      This web doesn't have any listings yet
+                    </h2>
+                    <p className="text-muted-foreground max-w-105 text-balance">
+                      Once listings are added they'll appear here as an
+                      interconnected web. Know a group that belongs here?
+                      Propose it and help {webName} Resilience Web grow.
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <h2 className="text-xl font-semibold">
+                      No listings to show
+                    </h2>
+                    <p className="text-muted-foreground max-w-105">
+                      No listings match your current filters or search. Try
+                      clearing them, or propose a listing to the maintainers.
+                    </p>
+                  </>
+                )}
+                <NextLink href={`${REMOTE_URL}/new-listing/${webSlug}`}>
+                  <Button
+                    variant="default"
+                    className="bg-primary hover:bg-primary/90"
+                  >
+                    Propose new listing
+                  </Button>
+                </NextLink>
+              </div>
+            ) : (
+              <NetworkComponent
+                data={filteredNetworkData}
+                selectedId={selectedId}
+                setSelectedId={setSelectedId}
+                webId={webId}
+                webSlug={webSlug}
+              />
+            )}
+          </div>
+        )}
+
+        {(isTabPending || activeTab === 'list') && (
+          <div className={isTabPending ? 'contents md:hidden' : 'contents'}>
+            <MainList
+              filteredItems={filteredItems}
+              webSlug={webSlug}
+              categories={webCategories}
+              // Hidden on wide screens until hydration, where eager images
+              // would be fetched for nothing.
+              eagerImages={!isTabPending}
+            />
+          </div>
         )}
         {activeTab === 'map' && (
           <ListingsMap
+            webSlug={webSlug}
             items={filteredItems}
             relatedWebs={relatedWebs}
             categories={webCategories}

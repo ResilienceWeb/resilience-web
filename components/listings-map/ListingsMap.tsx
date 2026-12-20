@@ -1,6 +1,13 @@
 'use client'
 
-import { useEffect, useMemo, useState, useRef, useCallback } from 'react'
+import {
+  type RefObject,
+  useEffect,
+  useMemo,
+  useState,
+  useRef,
+  useCallback,
+} from 'react'
 import { BsArrowsFullscreen } from 'react-icons/bs'
 import { HiChevronDown, HiChevronUp } from 'react-icons/hi'
 import {
@@ -12,18 +19,21 @@ import {
 } from 'react-leaflet'
 import { useRouter } from 'next/navigation'
 import L from 'leaflet'
+import type { MarkerClusterGroup as ClusterGroup } from 'leaflet.markercluster'
 import 'leaflet.markercluster/dist/MarkerCluster.Default.css'
-import 'leaflet.markercluster/dist/MarkerCluster.css'
 import 'leaflet/dist/leaflet.css'
 import { getWebUrl } from '@helpers/config'
 import {
   createCustomIcon,
   createClusterIcon,
   createRelatedWebIcon,
+  escapeHtml,
 } from '@helpers/map'
 import Item from '@components/main-list/item'
 import { Button } from '@components/ui/button'
 import { Spinner } from '@components/ui/spinner'
+import useCanFullScreen from '@hooks/application/useCanFullScreen'
+import useWebDescriptions from '@hooks/webs/useWebDescriptions'
 
 interface RelatedWeb {
   slug: string
@@ -35,24 +45,72 @@ interface RelatedWeb {
 }
 
 interface MapProps {
+  webSlug: string
   items?: any[]
   relatedWebs?: RelatedWeb[]
   /** Every category in this web, label-sorted. */
   categories?: { label: string }[]
 }
 
-function MarkerClusterGroup({ items }: { items: any[] }) {
+// leaflet.markercluster 2 ships types written for Leaflet 2, which don't line
+// up with @types/leaflet for 1.9; the runtime class works with both.
+const asLeafletLayer = (group: ClusterGroup) => group as unknown as L.Layer
+
+const POPUP_EXCERPT_LENGTH = 100
+
+function descriptionExcerpt(html: string): string {
+  // An inert document: nothing in it runs or loads.
+  const text =
+    new DOMParser().parseFromString(html, 'text/html').body.textContent ?? ''
+  const trimmed = text.replace(/\s+/g, ' ').trim()
+  return trimmed.length > POPUP_EXCERPT_LENGTH
+    ? trimmed.slice(0, POPUP_EXCERPT_LENGTH) + '...'
+    : trimmed
+}
+
+function popupContent(
+  item,
+  description: string | undefined,
+  webSlug: string,
+): string {
+  const excerpt = description ? descriptionExcerpt(description) : ''
+
+  return `
+    <div class="flex flex-col gap-2 p-2">
+      <h3 class="text-lg font-bold">${escapeHtml(item.label)}</h3>
+      ${excerpt ? `<p class="m-0 text-sm text-gray-600">${escapeHtml(excerpt)}</p>` : ''}
+      ${
+        item.category
+          ? `<div class="size-fit inline-flex items-center rounded-full px-2 py-1 text-xs font-medium" style="background-color: ${item.category.color}20; color: ${item.category.color}">
+          ${escapeHtml(item.category.label)}
+        </div>`
+          : ''
+      }
+      <a href="${getWebUrl(webSlug)}/${item.slug}" class="text-sm text-blue-600 hover:underline">View details</a>
+    </div>
+  `
+}
+
+function MarkerClusterGroup({
+  items,
+  descriptionsRef,
+  webSlug,
+}: {
+  items: any[]
+  descriptionsRef: RefObject<Record<string, string> | undefined>
+  webSlug: string
+}) {
   const map = useMap()
 
   useEffect(() => {
-    let clusterGroup: any = null
+    let clusterGroup: ClusterGroup | null = null
     let cancelled = false
 
     const setupClusterGroup = async () => {
-      await import('leaflet.markercluster')
+      const { MarkerClusterGroup } = await import('leaflet.markercluster')
       if (cancelled) return
 
-      clusterGroup = new (L as any).MarkerClusterGroup({
+      clusterGroup = new MarkerClusterGroup({
         chunkedLoading: true,
         spiderfyOnMaxZoom: true,
         showCoverageOnHover: false,
@@ -64,8 +122,13 @@ function MarkerClusterGroup({ items }: { items: any[] }) {
       })
 
       items.forEach((item) => {
-        const markerIcon = item.category?.icon
-          ? createCustomIcon(item.category.icon, item.category.color)
+        // A category without an icon (e.g. on the Transition web) still gets
+        // its colour, so lone markers match the cluster icons around them.
+        const markerIcon = item.category
+          ? createCustomIcon(
+              item.category.icon ?? 'default',
+              item.category.color,
+            )
           : new L.Icon.Default()
 
         const marker = L.marker(
@@ -79,34 +142,19 @@ function MarkerClusterGroup({ items }: { items: any[] }) {
         // Expose the category so cluster icons can render its members.
         ;(marker as any).itemCategory = item.category
 
-        const popupContent = `
-          <div class="flex flex-col gap-2 p-2">
-            <h3 class="text-lg font-bold">${item.label}</h3>
-            ${
-              item.description
-                ? `<p class="m-0 text-sm text-gray-600">${
-                    item.description.length > 100
-                      ? item.description.substring(0, 100) + '...'
-                      : item.description
-                  }</p>`
-                : ''
-            }
-            ${
-              item.category
-                ? `<div class="size-fit inline-flex items-center rounded-full px-2 py-1 text-xs font-medium" style="background-color: ${item.category.color}20; color: ${item.category.color}">
-                ${item.category.label}
-              </div>`
-                : ''
-            }
-            <a href="/${item.slug}" class="text-sm text-blue-600 hover:underline">View details</a>
-          </div>
-        `
-
-        marker.bindPopup(popupContent)
+        // Built when opened, so it can use descriptions that arrived after
+        // the markers were placed.
+        marker.bindPopup(() =>
+          popupContent(
+            item,
+            item.description ?? descriptionsRef.current?.[item.slug],
+            webSlug,
+          ),
+        )
         clusterGroup.addLayer(marker)
       })
 
-      map.addLayer(clusterGroup)
+      map.addLayer(asLeafletLayer(clusterGroup))
     }
 
     setupClusterGroup()
@@ -114,10 +162,10 @@ function MarkerClusterGroup({ items }: { items: any[] }) {
     return () => {
       cancelled = true
       if (clusterGroup) {
-        map.removeLayer(clusterGroup)
+        map.removeLayer(asLeafletLayer(clusterGroup))
       }
     }
-  }, [map, items])
+  }, [map, items, descriptionsRef, webSlug])
 
   return null
 }
@@ -137,12 +185,27 @@ function FitBoundsToMarkers({ markers }: { markers: [number, number][] }) {
   return null
 }
 
-function ListingsMap({ items = [], relatedWebs = [], categories }: MapProps) {
+function ListingsMap({
+  webSlug,
+  items = [],
+  relatedWebs = [],
+  categories,
+}: MapProps) {
   const router = useRouter()
   const [isLoading, setIsLoading] = useState(true)
   const [isFullScreen, setIsFullScreen] = useState(false)
+  const canFullScreen = useCanFullScreen()
   const [isUnmappedPanelOpen, setIsUnmappedPanelOpen] = useState(false)
   const mapContainerRef = useRef<HTMLDivElement>(null)
+
+  const { descriptions } = useWebDescriptions(
+    webSlug,
+    items.some((item) => item.description === undefined),
+  )
+  const descriptionsRef = useRef(descriptions)
+  useEffect(() => {
+    descriptionsRef.current = descriptions
+  }, [descriptions])
 
   const categoriesIndexes = useMemo(() => {
     const obj: Record<string, number> = {}
@@ -285,14 +348,16 @@ function ListingsMap({ items = [], relatedWebs = [], categories }: MapProps) {
       ) : (
         <>
           <div ref={mapContainerRef} className="relative min-h-0 flex-1">
-            <Button
-              variant="outline"
-              onClick={toggleFullScreen}
-              className="absolute top-3 right-3 z-1000 bg-white flex items-center gap-1 text-xs py-1 h-auto shadow-md"
-            >
-              <BsArrowsFullscreen className="h-3 w-3" />
-              {isFullScreen ? 'Exit fullscreen' : 'Fullscreen'}
-            </Button>
+            {canFullScreen && (
+              <Button
+                variant="outline"
+                onClick={toggleFullScreen}
+                className="absolute top-3 right-3 z-1000 bg-white flex items-center gap-1 text-xs py-1 h-auto shadow-md"
+              >
+                <BsArrowsFullscreen className="h-3 w-3" />
+                {isFullScreen ? 'Exit fullscreen' : 'Fullscreen'}
+              </Button>
+            )}
             <MapContainer
               center={defaultCenter as [number, number]}
               zoom={defaultZoom}
@@ -310,7 +375,11 @@ function ListingsMap({ items = [], relatedWebs = [], categories }: MapProps) {
                 <FitBoundsToMarkers markers={markerPositions} />
               )}
 
-              <MarkerClusterGroup items={listingsWithCoordinates} />
+              <MarkerClusterGroup
+                items={listingsWithCoordinates}
+                descriptionsRef={descriptionsRef}
+                webSlug={webSlug}
+              />
 
               {relatedWebs.map((web) => (
                 <Marker

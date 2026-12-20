@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
+import { apiFetch } from '@helpers/api'
 
 async function fetchPlatformAnalytics(period: number) {
-  const response = await fetch(`/api/admin/stats/analytics?period=${period}`)
-  const responseJson = await response.json()
-  return responseJson.data
+  const { data } = await apiFetch(`/api/admin/stats/analytics?period=${period}`)
+  return data
 }
 
 export default function usePlatformAnalytics({

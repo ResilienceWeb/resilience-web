@@ -11,6 +11,7 @@
  * A global admin (Better Auth's `role === 'admin'`) passes every check.
  */
 import type { NextRequest } from 'next/server'
+import { timingSafeEqual } from 'node:crypto'
 import { getSessionSafe } from '@auth'
 import { canUserEditWeb, isUserOwnerOfWeb } from '@db/webAccessRepository'
 
@@ -72,4 +73,22 @@ export async function requireWebOwner(
 ): Promise<Response | null> {
   const caller = await getCaller(request)
   return (await callerOwnsWeb(caller, webId)) ? null : forbidden()
+}
+
+/**
+ * For routes only a scheduled job calls. With no secret configured every call
+ * is refused, so a missing variable can't leave the route open.
+ */
+export function requireCronSecret(request: NextRequest): Response | null {
+  const secret = process.env.CRON_SECRET
+  const given = request.headers.get('authorization') ?? ''
+  const expected = `Bearer ${secret}`
+  if (
+    !secret ||
+    given.length !== expected.length ||
+    !timingSafeEqual(Buffer.from(given), Buffer.from(expected))
+  ) {
+    return Response.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+  return null
 }

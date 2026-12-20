@@ -1,5 +1,5 @@
-import { revalidatePath } from 'next/cache'
 import type { NextRequest } from 'next/server'
+import { findWebPaths, revalidatePaths } from '@/lib/revalidate-pages'
 import * as Sentry from '@sentry/nextjs'
 import prisma from '@prisma-rw'
 import { getSessionSafe } from '@auth'
@@ -36,8 +36,7 @@ export async function POST(
         publishedAt: new Date(),
       },
     })
-    revalidatePath('/')
-    revalidatePath(`/${params.slug}`)
+    revalidatePaths(await findWebPaths(params.slug))
 
     return new Response('Web published', {
       status: 200,

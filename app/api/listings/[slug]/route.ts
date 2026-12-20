@@ -1,7 +1,7 @@
-import { revalidatePath } from 'next/cache'
 import type { NextRequest } from 'next/server'
 import { requireWebEditor } from '@/lib/api-authorization'
-import { sanitizeRichText } from '@/lib/sanitize-rich-text'
+import { parseListingForm } from '@/lib/listing-form/parse'
+import { findListingPaths, revalidatePaths } from '@/lib/revalidate-pages'
 import { Prisma } from '@prisma-client'
 import * as Sentry from '@sentry/nextjs'
 import prisma from '@prisma-rw'
@@ -9,7 +9,6 @@ import deleteImage from '@helpers/deleteImage'
 import { sendEmail } from '@helpers/email'
 import { flattenListingPlacement } from '@helpers/flattenPlacement'
 import uploadImage from '@helpers/uploadImage'
-import { stringToBoolean } from '@helpers/utils'
 import ListingCreatedEmail from '@components/emails/ListingCreatedEmail'
 import ListingProposedAcceptedEmail from '@components/emails/ListingProposedAcceptedEmail'
 import { findTagsUsableInWeb } from '@db/tagRepository'
@@ -141,7 +140,7 @@ async function resolvePlacementWebId(
     return { webId: existing.placements[0].webId }
   }
 
-  if (!existing.placements.some((p) => p.webId === requestedWebId)) {
+  if (existing.placements.every((p) => p.webId !== requestedWebId)) {
     return {
       error: new Response('Listing not found in this web', { status: 404 }),
     }
@@ -153,80 +152,45 @@ async function resolvePlacementWebId(
 export async function PUT(request) {
   try {
     const formData = await request.formData()
-    const listingId = formData.get('id')
+    const { data: form, error: invalid } = parseListingForm(formData)
+    if (invalid) return invalid
+    const { latitude, longitude, locationDescription, noPhysicalLocation } =
+      form
+    const listingId = form.id
+    if (listingId === undefined) {
+      return Response.json({ error: 'id is required' }, { status: 400 })
+    }
 
-    const formWebId = formData.get('webId')
     const { webId: placementWebId, error } = await resolvePlacementWebId(
-      Number(listingId),
-      formWebId ? Number(formWebId) : undefined,
+      listingId,
+      form.webId,
     )
     if (error) return error
 
     const denied = await requireWebEditor(request, placementWebId)
     if (denied) return denied
 
-    const tags = formData.get('tags')
-    const removedTags = formData.get('removedTags')
-    const relations = formData.get('relations')
-    const removedRelations = formData.get('removedRelations')
-    const category = parseInt(formData.get('category'))
-    const title = formData.get('title')
-    const website = formData.get('website')
-    const description = sanitizeRichText(formData.get('description'))
-    const email = formData.get('email')
-    const seekingVolunteers = formData.get('seekingVolunteers')
-    const inactive = formData.get('inactive')
-    const featured = formData.get('featured')
-    const featuredDate = featured ? new Date(featured as string) : null
-    const latitude = formData.get('latitude')
-    const longitude = formData.get('longitude')
-    const locationDescription = formData.get('locationDescription')
-    const noPhysicalLocation = stringToBoolean(
-      formData.get('noPhysicalLocation'),
-    )
-    const removeLocation = stringToBoolean(formData.get('removeLocation'))
-    const slug = formData.get('slug')
-    const socials = formData.get('socials')
-    const actions = formData.get('actions')
+    const tagsToConnect = await findTagsUsableInWeb(form.tags, placementWebId)
+    const tagsToDisconnect = form.removedTags.map((id) => ({ id }))
+    const relationsToConnect = form.relations.map((id) => ({ id }))
+    const relationsToDisconnect = form.removedRelations.map((id) => ({ id }))
 
-    const socialsData = socials ? JSON.parse(socials) : []
-    const actionsData = actions ? JSON.parse(actions) : []
-
-    const tagsToConnect = await findTagsUsableInWeb(
-      tags ? tags.split(',') : [],
-      placementWebId,
-    )
-    const removedTagsArray = removedTags !== '' ? removedTags.split(',') : []
-    const tagsToDisconnect = removedTagsArray.map((tagId) => ({
-      id: Number(tagId),
-    }))
-
-    // Prepare relations
-    const relationsArray = relations !== '' ? relations.split(',') : []
-    const relationsToConnect = relationsArray.map((relationId) => ({
-      id: Number(relationId),
-    }))
-    const removedRelationsArray =
-      removedRelations !== '' ? removedRelations.split(',') : []
-    const relationsToDisconnect = removedRelationsArray?.map((relationId) => ({
-      id: Number(relationId),
-    }))
-
-    const hasLocationData = latitude && longitude && locationDescription
+    const hasLocationData =
+      latitude !== undefined && longitude !== undefined && locationDescription
     let locationData: Prisma.ListingLocationUpdateOneWithoutListingNestedInput =
       {}
     if (hasLocationData) {
       locationData = {
         upsert: {
           create: {
-            latitude: parseFloat(latitude),
-            longitude: parseFloat(longitude),
+            latitude,
+            longitude,
             description: locationDescription,
             noPhysicalLocation,
           },
           update: {
-            latitude: parseFloat(latitude),
-            longitude: parseFloat(longitude),
+            latitude,
+            longitude,
             description: locationDescription,
             noPhysicalLocation,
           },
@@ -249,29 +213,29 @@ export async function PUT(request) {
           },
         },
       }
-    } else if (removeLocation) {
+    } else if (form.removeLocation) {
       locationData = { disconnect: true }
     }
 
     const newData: Prisma.ListingUpdateInput = {
-      title: title,
-      website: website,
-      description: description,
-      email: email,
+      title: form.title,
+      website: form.website,
+      description: form.description,
+      email: form.email,
       pending: false,
-      seekingVolunteers: stringToBoolean(seekingVolunteers),
-      inactive: stringToBoolean(inactive),
+      seekingVolunteers: form.seekingVolunteers,
+      inactive: form.inactive,
       location: locationData,
       socials: {
         deleteMany: {}, // Remove all existing social media entries
-        create: socialsData.map((social) => ({
+        create: form.socials.map((social) => ({
           platform: social.platform,
           url: social.url,
         })),
       },
       actions: {
         deleteMany: {}, // Remove all existing action buttons
-        create: actionsData.map((action) => ({
+        create: form.actions.map((action) => ({
           type: action.type,
           url: action.url,
         })),
@@ -286,12 +250,12 @@ export async function PUT(request) {
       },
     }
 
-    const image = formData.get('image')
+    const { image } = form
     let imageUrl: string | null = null
-    if (image && image !== 'undefined' && image !== 'null') {
+    if (image instanceof File) {
       // User is uploading a new image
       const { image: oldImageKey } = await prisma.listing.findUnique({
-        where: { id: Number(listingId) },
+        where: { id: listingId },
         select: {
           image: true,
         },
@@ -301,10 +265,10 @@ export async function PUT(request) {
       if (imageUrl) {
         newData.image = imageUrl
       }
-    } else if (image === 'null') {
+    } else if (image === null) {
       // User explicitly removed the image
       const { image: oldImageKey } = await prisma.listing.findUnique({
-        where: { id: Number(listingId) },
+        where: { id: listingId },
         select: {
           image: true,
         },
@@ -317,18 +281,22 @@ export async function PUT(request) {
     }
 
     const placementUpdate: Prisma.ListingPlacementUpdateInput = {
-      slug: slug as string,
-      featured: featuredDate,
-      category: category ? { connect: { id: category } } : { disconnect: true },
+      slug: form.slug,
+      featured: form.featured ?? null,
+      category: form.category
+        ? { connect: { id: form.category } }
+        : { disconnect: true },
       tags: {
         connect: tagsToConnect,
         disconnect: tagsToDisconnect,
       },
     }
 
+    const pathsBefore = await findListingPaths({ id: listingId })
+
     const [listing] = await prisma.$transaction([
       prisma.listing.update({
-        where: { id: Number(listingId) },
+        where: { id: listingId },
         data: newData,
         include: {
           socials: true,
@@ -365,7 +333,7 @@ export async function PUT(request) {
       prisma.listingPlacement.update({
         where: {
           listingPlacementPair: {
-            listingId: Number(listingId),
+            listingId,
             webId: placementWebId,
           },
         },
@@ -374,7 +342,7 @@ export async function PUT(request) {
     ])
 
     const refreshed = await prisma.listing.findUnique({
-      where: { id: Number(listingId) },
+      where: { id: listingId },
       include: {
         socials: true,
         actions: true,
@@ -407,10 +375,7 @@ export async function PUT(request) {
     const flattened = flattenListingPlacement(refreshed)
     const placement = refreshed.placements[0]
 
-    const isApprovingProposedListing = formData.get(
-      'isApprovingProposedListing',
-    )
-    if (isApprovingProposedListing && placement?.web) {
+    if (form.isApprovingProposedListing && placement?.web) {
       await sendEmail({
         to: listing.proposer.email,
         subject: `Your proposed listing ${listing.title} has been accepted`,
@@ -437,10 +402,10 @@ export async function PUT(request) {
       }
     }
 
-    if (placement?.web) {
-      revalidatePath(`/${placement.web.slug}/${placement.slug}`)
-      revalidatePath(`/${placement.web.slug}`)
-    }
+    revalidatePaths([
+      ...pathsBefore,
+      ...(await findListingPaths({ id: listingId })),
+    ])
 
     return Response.json({ listing: flattened })
   } catch (e) {
@@ -471,7 +436,6 @@ export async function DELETE(
     const placement = await prisma.listingPlacement.findUnique({
       where: { webSlug: { webId, slug } },
       include: {
-        web: { select: { slug: true } },
         listing: { include: { placements: { select: { id: true } } } },
       },
     })
@@ -480,14 +444,28 @@ export async function DELETE(
       return new Response('Listing not found in this web', { status: 404 })
     }
 
+    const paths = await findListingPaths({ id: placement.listingId })
+
     const isOnlyPlacement = placement.listing.placements.length === 1
     const { placements: _omit, ...listingFields } = placement.listing
 
     if (isOnlyPlacement) {
       // Last web: remove the listing entirely (cascade clears the placement).
-      const deleted = await prisma.listing.delete({
-        where: { id: placement.listingId },
+      // Edits don't cascade at the database level, so they go first.
+      const edits = await prisma.listingEdit.findMany({
+        where: { listingId: placement.listingId },
+        select: { image: true },
       })
+      const [, deleted] = await prisma.$transaction([
+        prisma.listingEdit.deleteMany({
+          where: { listingId: placement.listingId },
+        }),
+        prisma.listing.delete({ where: { id: placement.listingId } }),
+      ])
+
+      for (const { image } of edits) {
+        if (image) await deleteImage(image)
+      }
 
       if (deleted.locationId) {
         await prisma.listingLocation.delete({
@@ -503,10 +481,7 @@ export async function DELETE(
       await prisma.listingPlacement.delete({ where: { id: placement.id } })
     }
 
-    if (placement.web) {
-      revalidatePath(`/${placement.web.slug}/${slug}`)
-      revalidatePath(`/${placement.web.slug}`)
-    }
+    revalidatePaths(paths)
 
     return Response.json({ listing: listingFields })
   } catch (e) {

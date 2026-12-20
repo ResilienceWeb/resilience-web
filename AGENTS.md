@@ -78,7 +78,6 @@ Uses **Better Auth** with email OTP (one-time passcode) authentication:
   - [db/webRepository.ts](db/webRepository.ts) - Web/organization queries
   - [db/webAccessRepository.ts](db/webAccessRepository.ts) - Team member access control
   - [db/listingEditRepository.ts](db/listingEditRepository.ts) - Listing edit workflow
-  - [db/permissionRepository.ts](db/permissionRepository.ts) - Legacy permissions
 
 **Important models:**
 - `Web` - Organizations/communities (soft deletes via `deletedAt`)
@@ -133,14 +132,20 @@ Images stored on **Supabase Storage**:
 ### Background Jobs
 
 **Trigger.dev** for scheduled tasks:
-- [trigger/check-web-inactive.ts](trigger/check-web-inactive.ts) - Monitor inactive webs
+- [trigger/nudge-new-web.ts](trigger/nudge-new-web.ts) - Asks a new web's team if they need help, 4 days in
+- [trigger/inactive-webs.ts](trigger/inactive-webs.ts) - Daily: deletes inactive webs after a 30-day notice
+- [trigger/weekly-digest.ts](trigger/weekly-digest.ts) - Mondays: emails info@ a summary of the week's activity
+- [trigger/clear-reporter-emails.ts](trigger/clear-reporter-emails.ts) - Daily: clears listing reporters' emails 90 days after their report closed
+- These only call routes under [app/api/cron/](app/api/cron/), where the work runs so it can revalidate pages. They need `CRON_SECRET` (also set in the app) and `NEXT_PUBLIC_BASE_URL` in Trigger.dev
 - Config: [trigger.config.ts](trigger.config.ts)
 - Run locally: `npm run trigger`
 
 ### Email System
 
 - **Production**: Resend (via [helpers/email.ts](helpers/email.ts))
-- **Mailing list**: Resend contacts (via [helpers/mailingList.ts](helpers/mailingList.ts))
+- **Mailing list**: Resend contacts (via [helpers/mailingList.ts](helpers/mailingList.ts)),
+  in two segments for broadcasts: everyone, and web owners/editors. Anything that
+  changes someone's web access calls [helpers/webMaintainersSegment.ts](helpers/webMaintainersSegment.ts)
 - **Local**: Mailpit (Docker container on port 8025)
 - **Templates**: React Email components in [components/emails/](components/emails/)
 
@@ -419,7 +424,7 @@ Uses the five default label names: `needs-triage`, `needs-info`, `ready-for-agen
 
 ### Domain docs
 
-Single-context: one `CONTEXT.md` and `docs/adr/` at the repo root, created only when first needed. See `docs/agents/domain.md`.
+Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root, created only when first needed. See `docs/agents/domain.md`.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
@@ -430,3 +435,11 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

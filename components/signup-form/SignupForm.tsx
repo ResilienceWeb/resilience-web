@@ -20,6 +20,9 @@ const EMAIL_RULES = {
   minLength: { value: 2, message: 'Please enter your email address.' },
 }
 
+const GENERIC_ERROR =
+  "Something went wrong and we couldn't add you to the list. Please try again later."
+
 type Props = {
   /** Attached to the form element so its visibility can be observed for lazy reCAPTCHA loading. */
   formRef?: Ref<HTMLFormElement>
@@ -34,10 +37,18 @@ const SignupForm = ({ formRef }: Props) => {
   })
 
   const [isSuccess, setIsSuccess] = useState(false)
-  const [errorMessage, setErrorMessage] = useState()
+  const [errorMessage, setErrorMessage] = useState<string>()
 
   const onSubmit = async (data) => {
-    const recaptchaToken = await executeRecaptcha('form_submit')
+    // Rejects when Google's script is blocked or hasn't finished loading.
+    const recaptchaToken = await executeRecaptcha('form_submit').catch(
+      () => null,
+    )
+    if (!recaptchaToken) {
+      setIsSuccess(false)
+      setErrorMessage(GENERIC_ERROR)
+      return
+    }
 
     const response = await fetch('/api/newsletter-subscribe', {
       method: 'POST',
@@ -51,10 +62,7 @@ const SignupForm = ({ formRef }: Props) => {
       setIsSuccess(false)
 
       const responseJson = await response.json().catch(() => ({}))
-      setErrorMessage(
-        responseJson.error ??
-          "Something went wrong and we couldn't add you to the list. Please try again later.",
-      )
+      setErrorMessage(responseJson.error ?? GENERIC_ERROR)
     }
   }
 

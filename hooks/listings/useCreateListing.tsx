@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { apiFetch } from '@helpers/api'
 import { captureEvent } from '@helpers/posthog'
 import { useAppContext } from '@store/hooks'
 
@@ -12,13 +13,10 @@ async function createListingRequest(listingData) {
     }
   })
 
-  const response = await fetch('/api/listings', {
+  const { listing } = await apiFetch('/api/listings', {
     method: 'POST',
     body: formData,
   })
-
-  const data = await response.json()
-  const { listing } = data
   return listing
 }
 
@@ -28,14 +26,6 @@ export default function useCreateListing() {
 
   return useMutation({
     mutationFn: createListingRequest,
-    onMutate: (newListing) => {
-      const previousListings = queryClient.getQueryData(['listings', 'list'])
-      queryClient.setQueryData(['listings', newListing.id], newListing)
-      return { previousListings, newListing }
-    },
-    onError: (_err, _newListing, context) => {
-      queryClient.setQueryData(['listings'], context?.previousListings)
-    },
     onSuccess: (listing) => {
       captureEvent('listing-created', {
         listingSlug: listing?.slug,

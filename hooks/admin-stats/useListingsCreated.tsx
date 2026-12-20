@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
+import { apiFetch } from '@helpers/api'
 
 async function fetchListingsCreated(period: number) {
-  const response = await fetch(
+  const { data } = await apiFetch(
     `/api/admin/stats/listings-created?period=${period}`,
   )
-  const responseJson = await response.json()
-  return responseJson.data
+  return data
 }
 
 export default function useListingsCreated({

@@ -15,9 +15,15 @@ interface MainListProps {
   webSlug: string
   /** Every category in this web, label-sorted. */
   categories?: { label: string }[]
+  eagerImages?: boolean
 }
 
-const MainList = ({ filteredItems, webSlug, categories }: MainListProps) => {
+const MainList = ({
+  filteredItems,
+  webSlug,
+  categories,
+  eagerImages = true,
+}: MainListProps) => {
   const categoriesIndexesObj = {}
   categories?.map((c, i) => (categoriesIndexesObj[c.label] = i))
   const categoriesIndexes = categoriesIndexesObj
@@ -33,7 +39,7 @@ const MainList = ({ filteredItems, webSlug, categories }: MainListProps) => {
                   categoriesIndexes={categoriesIndexes}
                   dataItem={item}
                   key={item.id}
-                  priority={index < EAGERLY_LOADED_IMAGES}
+                  priority={eagerImages && index < EAGERLY_LOADED_IMAGES}
                 />
               ))}
             </div>

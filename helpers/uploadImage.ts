@@ -1,4 +1,4 @@
-import path from 'path'
+import path from 'node:path'
 import sharp from 'sharp'
 import {
   supabaseAdmin,
@@ -9,7 +9,7 @@ import deleteImage from './deleteImage'
 
 function generateUniqueId() {
   const timestamp = Date.now().toString(36)
-  const random = Math.random().toString(36).substring(2, 10)
+  const random = Math.random().toString(36).slice(2, 10)
   return `${timestamp}-${random}`
 }
 

@@ -1,9 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
+import { apiFetch } from '@helpers/api'
 
 async function fetchUserSignups(period: number) {
-  const response = await fetch(`/api/admin/stats/user-signups?period=${period}`)
-  const responseJson = await response.json()
-  return responseJson.data
+  const { data } = await apiFetch(
+    `/api/admin/stats/user-signups?period=${period}`,
+  )
+  return data
 }
 
 export default function useUserSignups({

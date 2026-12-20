@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import type { Web, WebLocation } from '@prisma-client'
 import prisma from '@prisma-rw'
 import { metaDescription } from '@helpers/metaDescription'
+import { isSlug } from '@helpers/utils'
 import WebHome from './WebHome'
 
 export default async function WebHomePage(props) {
@@ -26,6 +27,10 @@ export default async function WebHomePage(props) {
 export async function generateMetadata(props): Promise<Metadata> {
   const params = await props.params
   const { subdomain: webSlug } = params
+  if (!isSlug(webSlug)) {
+    return null
+  }
+
   const webData = await prisma.web.findFirst({
     where: {
       slug: webSlug,
@@ -64,6 +69,10 @@ type Data = {
 }
 
 async function getData({ webSlug }): Promise<Data> {
+  if (!isSlug(webSlug)) {
+    return null
+  }
+
   const webData = await prisma.web.findFirst({
     where: {
       slug: webSlug,

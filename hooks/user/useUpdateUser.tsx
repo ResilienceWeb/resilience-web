@@ -1,16 +1,11 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { apiFetch } from '@helpers/api'
 
 async function updateUserRequest(userData) {
-  const response = await fetch('/api/users', {
+  const { data: user } = await apiFetch('/api/users', {
     method: 'PATCH',
-    headers: {
-      'Content-Type': 'application/json;charset=utf-8',
-    },
-    body: JSON.stringify(userData),
+    json: userData,
   })
-
-  const responseJson = await response.json()
-  const { data: user } = responseJson
   return user
 }
 

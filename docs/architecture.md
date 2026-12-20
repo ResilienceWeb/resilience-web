@@ -140,7 +140,6 @@ Data access logic is centralized in repository modules under `/db`:
 - `webRepository.ts` - Web/organization queries
 - `webAccessRepository.ts` - Team member access control
 - `listingEditRepository.ts` - Listing edit workflow
-- `permissionRepository.ts` - Legacy permissions
 
 This separates database concerns from business logic and provides reusable data access functions.
 

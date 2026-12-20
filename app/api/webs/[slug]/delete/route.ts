@@ -1,7 +1,9 @@
-import { revalidatePath } from 'next/cache'
 import type { NextRequest } from 'next/server'
+import { findWebPaths, revalidatePaths } from '@/lib/revalidate-pages'
 import * as Sentry from '@sentry/nextjs'
 import { getSessionSafe } from '@auth'
+import { syncWebMaintainersSegment } from '@helpers/webMaintainersSegment'
+import { getWebAllUserAccess } from '@db/webAccessRepository'
 import { softDeleteWebBySlug, getWebBySlug } from '@db/webRepository'
 
 export async function DELETE(
@@ -26,10 +28,11 @@ export async function DELETE(
       return Response.json({ message: 'Web not found' }, { status: 404 })
     }
 
+    const team = await getWebAllUserAccess(web.id)
     await softDeleteWebBySlug(slug)
+    await syncWebMaintainersSegment(team.map((access) => access.email))
 
-    revalidatePath('/')
-    revalidatePath(`/${slug}`)
+    revalidatePaths(await findWebPaths(slug))
 
     return Response.json({
       message: 'Web deleted successfully',

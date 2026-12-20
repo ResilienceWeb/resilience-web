@@ -1,16 +1,13 @@
 import type { Metadata } from 'next'
-import {
-  QueryClient,
-  dehydrate,
-  HydrationBoundary,
-} from '@tanstack/react-query'
 import { FEATURES } from '@helpers/features'
 import { generateSlug } from '@helpers/utils'
-import Web, { CENTRAL_NODE_ID } from '../[subdomain]/Web'
+import Web, { CENTRAL_NODE_ID, type NetworkEdge } from '../[subdomain]/Web'
 import {
   CATEGORY_COLOR_MAPPING,
   TAG_COLOR_MAPPING,
   getRegionFromCountries,
+  getTransitionInitiatives,
+  type TransitionInitiative,
 } from './utils'
 
 export const metadata: Metadata = {
@@ -23,67 +20,30 @@ export const metadata: Metadata = {
 }
 
 export default async function TransitionPage() {
-  const queryClient = new QueryClient()
   const data = await getData()
 
-  queryClient.setQueryData(
-    ['categories', { webSlug: 'transition' }],
-    data.categories,
-  )
-
-  queryClient.setQueryData(
-    ['tags', { webSlug: 'transition', public: true }],
-    data.tags,
-  )
-
   return (
-    <HydrationBoundary state={dehydrate(queryClient)}>
-      <Web
-        // Web reads only nodes/edges (categories/tags/features are passed
-        // separately via React Query prefetch and the features prop).
-        data={{ nodes: data.nodes, edges: data.edges }}
-        webId={0}
-        webName="Transition UK"
-        webIsPublished
-        isTransitionMode
-        features={data.features}
-        webSlug="transition"
-      />
-    </HydrationBoundary>
+    <Web
+      data={{ nodes: data.nodes, edges: data.edges }}
+      categories={data.categories}
+      tags={data.tags}
+      webId={0}
+      webName="Transition UK"
+      webIsPublished
+      isTransitionMode
+      features={data.features}
+      webSlug="transition"
+    />
   )
 }
 
 async function getData() {
-  const url =
-    'https://maps.transitionnetwork.org/wp-json/cds/v1/initiatives?country=GB&per_page=10000'
-
   try {
-    // Primary: serve from cache and revalidate in background
-    // If upstream fails during revalidation, previous cached data is kept
-    const response = await fetch(url, {
-      next: { revalidate: 86400, tags: ['transition-data'] },
-    })
-    if (!response.ok) throw new Error(`Upstream responded ${response.status}`)
-    const { body: data } = await response.json()
-    return transformData(data)
+    return transformData(await getTransitionInitiatives())
   } catch (err) {
-    console.error(
-      '[RW] Transition fetch failed, attempting cached fallback',
-      err,
-    )
+    console.error('[RW] Transition fetch failed', err)
 
-    // Fallback 1: try to serve any existing cached payload
-    try {
-      const cachedResponse = await fetch(url, { cache: 'force-cache' })
-      if (cachedResponse.ok) {
-        const { body: cached } = await cachedResponse.json()
-        return transformData(cached)
-      }
-    } catch (_) {
-      // Ignore cache errors and proceed to minimal fallback
-    }
-
-    // Fallback 2: minimal safe structure so builds never fail
+    // Minimal safe structure so builds never fail
     return {
       nodes: [
         {
@@ -91,13 +51,6 @@ async function getData() {
           label: 'Transition UK',
           color: '#fcba03',
           group: 'central-node',
-          font: { size: 56 },
-          fixed: { x: true, y: true },
-          shape: 'box',
-          shapeProperties: { borderRadius: 3 },
-          margin: 10,
-          borderWidthSelected: 2,
-          widthConstraint: false,
         },
       ],
       edges: [],
@@ -108,25 +61,25 @@ async function getData() {
   }
 }
 
-function transformData(data) {
+function transformData(data: TransitionInitiative[]) {
   const nodes = []
-  const edges = []
+  const edges: NetworkEdge[] = []
   const categories = []
   const tags = []
 
   data.forEach((item) => {
     const categoryLabel = getRegionFromCountries(item.countries)
-    if (!categories.some((c) => c.label === categoryLabel)) {
+    if (categories.every((c) => c.label !== categoryLabel)) {
       categories.push({
         label: categoryLabel,
-        color: CATEGORY_COLOR_MAPPING[categoryLabel]?.substring(1) ?? '000000',
+        color: CATEGORY_COLOR_MAPPING[categoryLabel]?.slice(1) ?? '000000',
       })
     }
 
     const itemTags = []
     item.tags?.forEach((tagLabel) => {
       const tagId = tags.length + 1
-      if (!tags.some((t) => t.label === tagLabel)) {
+      if (tags.every((t) => t.label !== tagLabel)) {
         tags.push({
           id: tagId,
           label: tagLabel,
@@ -144,7 +97,6 @@ function transformData(data) {
     nodes.push({
       id: item.id,
       slug: generateSlug(item.title),
-      description: item.description,
       website: item.url, // or item.contact.website?
       image: item.logo,
       facebook: item.contact.facebook,
@@ -176,51 +128,7 @@ function transformData(data) {
     label: 'Transition UK',
     color: '#fcba03',
     group: 'central-node',
-    font: {
-      size: 56,
-    },
-    fixed: {
-      x: true,
-      y: true,
-    },
-    shape: 'box',
-    shapeProperties: {
-      borderRadius: 3,
-    },
-    margin: 10,
-    borderWidthSelected: 2,
-    widthConstraint: false,
   })
-
-  // Mapping based on tags
-  // tags.forEach((tag) => {
-  //   nodes.push({
-  //     id: tag.id,
-  //     label: tag.label,
-  //     color: '#c3c4c7',
-  //     group: 'category',
-  //   })
-
-  //   edges.push({
-  //     from: CENTRAL_NODE_ID,
-  //     to: tag.id,
-  //     width: 2,
-  //     selectedWidth: 3,
-  //     length: 600,
-  //     smooth: {
-  //       enabled: true,
-  //       type: 'continuous',
-  //       roundness: 0,
-  //     },
-  //   })
-
-  //   tag.itemIds.forEach((itemId) => {
-  //     edges.push({
-  //       from: tag.id,
-  //       to: itemId,
-  //     })
-  //   })
-  // })
 
   // Mapping based on categories
   let categoryIndex = 1
@@ -235,18 +143,7 @@ function transformData(data) {
     categoryIndex++
 
     // From central node to category node
-    edges.push({
-      from: CENTRAL_NODE_ID,
-      to: categoryId,
-      width: 2,
-      selectedWidth: 3,
-      length: 600,
-      smooth: {
-        enabled: true,
-        type: 'continuous',
-        roundness: 0,
-      },
-    })
+    edges.push({ from: CENTRAL_NODE_ID, to: categoryId })
 
     // From category node to all subitems
     nodesGroupedByCategory[category].forEach((item) => {
@@ -260,7 +157,7 @@ function transformData(data) {
   const structuredData = {
     nodes,
     edges,
-    categories,
+    categories: categories.toSorted((a, b) => a.label.localeCompare(b.label)),
     tags,
     features: [
       {

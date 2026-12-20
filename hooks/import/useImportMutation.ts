@@ -1,5 +1,6 @@
 import type { ImportSummary, ColumnMapping } from '@/lib/import/types'
 import { useMutation } from '@tanstack/react-query'
+import { apiFetch } from '@helpers/api'
 
 interface ImportData {
   webSlug: string
@@ -13,28 +14,18 @@ interface ImportResponse {
   summary: ImportSummary
 }
 
-async function importListings(data: ImportData): Promise<ImportResponse> {
-  const response = await fetch(
+function importListings(data: ImportData) {
+  return apiFetch<ImportResponse>(
     `/api/listings/import?web=${encodeURIComponent(data.webSlug)}`,
     {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
+      json: {
         webId: data.webId,
         columnMapping: data.columnMapping,
         rows: data.rows,
-      }),
+      },
     },
   )
-
-  if (!response.ok) {
-    const error = await response.json()
-    throw new Error(error.error || 'Import failed')
-  }
-
-  return response.json()
 }
 
 export function useImportMutation() {

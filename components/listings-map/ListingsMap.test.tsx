@@ -1,6 +1,6 @@
 import { renderPage } from '@/test/render'
 import { screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import ListingsMap from './ListingsMap'
 
 const ITEMS = [
@@ -15,17 +15,76 @@ const ITEMS = [
 ]
 
 describe('ListingsMap', () => {
+  afterEach(() => {
+    // @ts-expect-error -- removes the own property a test defined, restoring jsdom's
+    delete document.fullscreenEnabled
+    vi.restoreAllMocks()
+  })
+
   // iPhone Safari has no element fullscreen API, and neither does jsdom.
-  it('keeps the map working when the browser cannot go fullscreen', async () => {
-    const { user } = renderPage(
-      <ListingsMap items={ITEMS} categories={[{ label: 'Food' }]} />,
+  it('offers no fullscreen button when the browser cannot go fullscreen', async () => {
+    renderPage(
+      <ListingsMap
+        webSlug="bristol"
+        items={ITEMS}
+        categories={[{ label: 'Food' }]}
+      />,
     )
 
-    const button = await screen.findByRole('button', { name: 'Fullscreen' })
-    await user.click(button)
+    expect(
+      await screen.findByRole('button', { name: 'Zoom in' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Fullscreen' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('offers a fullscreen button when the browser can go fullscreen', async () => {
+    Object.defineProperty(document, 'fullscreenEnabled', {
+      value: true,
+      configurable: true,
+    })
+
+    renderPage(
+      <ListingsMap
+        webSlug="bristol"
+        items={ITEMS}
+        categories={[{ label: 'Food' }]}
+      />,
+    )
 
     expect(
-      screen.getByRole('button', { name: 'Fullscreen' }),
+      await screen.findByRole('button', { name: 'Fullscreen' }),
     ).toBeInTheDocument()
+  })
+
+  // The Transition web's categories have a colour but no icon.
+  it('draws a listing whose category has no icon in its category colour', async () => {
+    // jsdom lays nothing out, and the cluster layer only draws markers that
+    // fall inside the map's visible size.
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(800)
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(600)
+
+    const { container } = renderPage(
+      <ListingsMap
+        webSlug="transition"
+        items={[
+          {
+            ...ITEMS[0],
+            category: { label: 'Europe', color: '#f28c28' },
+          },
+        ]}
+        categories={[{ label: 'Europe' }]}
+      />,
+    )
+
+    await screen.findByRole('button', { name: 'Zoom in' })
+    await expect
+      .poll(() => container.querySelector('.custom-icon div'))
+      .not.toBeNull()
+    expect(
+      container.querySelector<HTMLElement>('.custom-icon div')?.style
+        .borderColor,
+    ).toBe('rgb(242, 140, 40)')
   })
 })

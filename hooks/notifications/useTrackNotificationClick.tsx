@@ -1,11 +1,8 @@
 import { useMutation } from '@tanstack/react-query'
+import { apiFetch } from '@helpers/api'
 
-async function trackClickRequest(id: number) {
-  const res = await fetch(`/api/notifications/${id}/click`, {
-    method: 'POST',
-  })
-  if (!res.ok) throw new Error('Failed to record notification click')
-  return res.json()
+function trackClickRequest(id: number) {
+  return apiFetch(`/api/notifications/${id}/click`, { method: 'POST' })
 }
 
 export default function useTrackNotificationClick() {

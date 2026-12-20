@@ -1,19 +1,12 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { apiFetch } from '@helpers/api'
 import { useAppContext } from '@store/hooks'
 
 async function removeTagFromWebRequest({ tagId, webId }) {
-  const response = await fetch(`/api/tags/${tagId}/web`, {
+  const { data } = await apiFetch(`/api/tags/${tagId}/web`, {
     method: 'DELETE',
-    headers: {
-      'Content-Type': 'application/json;charset=utf-8',
-    },
-    body: JSON.stringify({ webId }),
+    json: { webId },
   })
-  if (!response.ok) {
-    throw new Error(`Unable to remove tag ${tagId} (${response.status})`)
-  }
-
-  const { data } = await response.json()
   return data
 }
 

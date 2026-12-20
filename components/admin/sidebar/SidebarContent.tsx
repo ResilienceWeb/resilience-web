@@ -14,6 +14,7 @@ import {
   HiChartBar,
   HiChartPie,
   HiBell,
+  HiOutlineFlag,
 } from 'react-icons/hi'
 import { LuBook, LuUserRoundSearch } from 'react-icons/lu'
 import Image from 'next/image'
@@ -173,6 +174,14 @@ export default function SidebarContent({ closeMenu, ...rest }) {
       icon: <BiCategory />,
       iconColor: 'text-violet-500',
       tourId: 'nav-categories',
+    })
+  }
+  if (selectedWebId && canEditWeb) {
+    contentItems.push({
+      label: 'Reports',
+      href: '/admin/reports',
+      icon: <HiOutlineFlag />,
+      iconColor: 'text-red-500',
     })
   }
   if (contentItems.length > 0) {

@@ -40,7 +40,7 @@ async function fillInTheRequiredFields(
 ) {
   await user.type(await screen.findByLabelText(/^Title/), title)
 
-  await user.click(screen.getByRole('combobox'))
+  await user.click(screen.getByRole('combobox', { name: /Category/ }))
   await user.click(await screen.findByRole('option', { name: 'Community' }))
 
   await user.type(screen.getByLabelText(/^Description/), description)
@@ -69,7 +69,7 @@ describe('proposing a listing', () => {
   it('offers the categories of the web being proposed to', async () => {
     const { user } = renderPage(<NewListing webSlug="bristol" />)
 
-    await user.click(await screen.findByRole('combobox'))
+    await user.click(await screen.findByRole('combobox', { name: /Category/ }))
 
     expect(
       await screen.findByRole('option', { name: 'Community' }),

@@ -121,12 +121,23 @@ function WebsSelect({ selectedWebSlug }: { selectedWebSlug: string }) {
       name="relatedWebs"
       render={() => (
         <FormItem>
-          <MultiSelect
-            options={options}
-            value={currentWebs as MultiSelectOption[]}
-            placeholder="Select related webs..."
-            onChange={handleChange}
-          />
+          <FormLabel className="font-semibold">
+            Related/neighbouring webs
+          </FormLabel>
+          <FormDescription className="mb-2">
+            You can link to other webs that are related to this one. These will
+            appear on the Web view as clickable items.
+          </FormDescription>
+          <div className="mb-6 max-w-md">
+            <FormControl>
+              <MultiSelect
+                options={options}
+                value={currentWebs as MultiSelectOption[]}
+                placeholder="Select related webs..."
+                onChange={handleChange}
+              />
+            </FormControl>
+          </div>
         </FormItem>
       )}
     />
@@ -138,7 +149,7 @@ export default function WebSettingsPage() {
   const { web: webData, isPending: isLoadingWeb } = useWeb({
     webSlug: selectedWebSlug,
   })
-  const { updateWeb, isPending, isSuccess } = useUpdateWeb()
+  const { updateWeb, isPending, isSuccess, error } = useUpdateWeb()
 
   const methods = useForm<WebSettingsForm>({
     resolver: zodResolver(webSettingsSchema),
@@ -185,6 +196,12 @@ export default function WebSettingsPage() {
       toast.success('Web updated successfully')
     }
   }, [isSuccess])
+
+  useEffect(() => {
+    if (error) {
+      toast.error(`Unable to update web: ${error.message}`)
+    }
+  }, [error])
 
   const onSubmit = (data: WebSettingsForm) => {
     const dataToSubmit: any = {
@@ -353,17 +370,7 @@ export default function WebSettingsPage() {
               </div>
 
               <div className="mt-8">
-                <FormLabel className="font-semibold">
-                  Related/neighbouring webs
-                </FormLabel>
-                <FormDescription className="mb-2">
-                  You can link to other webs that are related to this one. These
-                  will appear on the Web view as clickable items.
-                </FormDescription>
-
-                <div className="mb-6 max-w-md">
-                  <WebsSelect selectedWebSlug={selectedWebSlug} />
-                </div>
+                <WebsSelect selectedWebSlug={selectedWebSlug} />
               </div>
 
               <div className="mt-6 flex justify-end">

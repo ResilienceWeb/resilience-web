@@ -3,16 +3,13 @@ import { sendMultipleEmails } from '@helpers/email'
 import WebInactiveEmail from '@components/emails/WebInactiveEmail'
 import { getWebById } from '@db/webRepository'
 
-const checkWebInactiveTask = task({
-  id: 'check-web-inactive',
+const nudgeNewWebTask = task({
+  id: 'nudge-new-web',
   run: async (payload: any, { ctx }) => {
-    logger.log(
-      'Scheduling job to check if web is inactive and send email if so',
-      {
-        payload,
-        ctx,
-      },
-    )
+    logger.log("Waiting to check whether a new web's team needs help", {
+      payload,
+      ctx,
+    })
     const { webId } = payload
 
     await wait.for({ days: 4 })
@@ -35,4 +32,4 @@ const checkWebInactiveTask = task({
   },
 })
 
-export default checkWebInactiveTask
+export default nudgeNewWebTask

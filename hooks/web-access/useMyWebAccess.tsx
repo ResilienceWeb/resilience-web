@@ -1,14 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
 import { useSession } from '@auth-client'
+import { apiFetch } from '@helpers/api'
 
 async function fetchMyWebAccessRequest() {
-  const response = await fetch('/api/web-access')
-  if (!response.ok) {
-    throw new Error('Failed to fetch my web access')
-  }
-
-  const data = await response.json()
-  return data.webAccess
+  const { webAccess } = await apiFetch('/api/web-access')
+  return webAccess
 }
 
 export default function useMyWebAccess() {

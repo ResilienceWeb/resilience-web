@@ -6,10 +6,10 @@ import { Badge } from '@components/ui/badge'
 import { Button } from '@components/ui/button'
 
 // Hardcoded array to determine which webs are displayed last
-const lastOnesOnHomepage = [
+const lastOnesOnHomepage = new Set([
   'Anglia Ruskin University',
   'University of Cambridge',
-]
+])
 
 // Determines which webs are shown on the homepage. Kept as a shared helper so
 // the hero count reflects exactly what's displayed below.
@@ -35,12 +35,12 @@ const WebCards = ({ webs }) => {
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {webs
           ?.filter(isWebDisplayedOnHomepage)
-          .sort((a, b) => {
-            const aIsLast = lastOnesOnHomepage.includes(a.title)
-            const bIsLast = lastOnesOnHomepage.includes(b.title)
+          .toSorted((a, b) => {
+            const aIsLast = lastOnesOnHomepage.has(a.title)
+            const bIsLast = lastOnesOnHomepage.has(b.title)
             return Number(aIsLast) - Number(bIsLast)
           })
-          .sort((a, b) => {
+          .toSorted((a, b) => {
             const aIsNew = isNewWeb(a.publishedAt)
             const bIsNew = isNewWeb(b.publishedAt)
             return Number(bIsNew) - Number(aIsNew)

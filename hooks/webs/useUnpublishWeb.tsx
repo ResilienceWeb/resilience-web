@@ -1,18 +1,12 @@
 import type { Web } from '@prisma-client'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { apiFetch } from '@helpers/api'
 
 async function unpublishWebRequest(webSlug: string) {
-  const response = await fetch(`/api/webs/${webSlug}/unpublish`, {
-    method: 'POST',
-  })
-
-  if (!response.ok) {
-    const errorData = await response.json()
-    throw new Error(errorData.message || 'Failed to unpublish web')
-  }
-
-  const data: { web: Web } = await response.json()
-  const { web } = data
+  const { web } = await apiFetch<{ web: Web }>(
+    `/api/webs/${webSlug}/unpublish`,
+    { method: 'POST' },
+  )
   return web
 }
 

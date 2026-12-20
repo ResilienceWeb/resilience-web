@@ -1,19 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { apiFetch } from '@helpers/api'
 
-async function deleteListingEditRequest({ listingSlug, webSlug }) {
-  const response = await fetch(
-    `/api/listings/${listingSlug}/edit?web=${webSlug}`,
-    {
-      method: 'DELETE',
-    },
-  )
-
-  if (!response.ok) {
-    throw new Error('Failed to delete listing edit')
-  }
-
-  const data = await response.json()
-  return data
+function deleteListingEditRequest({ listingSlug, webSlug }) {
+  return apiFetch(`/api/listings/${listingSlug}/edit?web=${webSlug}`, {
+    method: 'DELETE',
+  })
 }
 
 export default function useDeleteListingEdit() {

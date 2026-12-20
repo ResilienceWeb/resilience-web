@@ -88,6 +88,13 @@ export type ListingAction = Prisma.ListingActionModel
  */
 export type ListingEdit = Prisma.ListingEditModel
 /**
+ * Model ListingReport
+ * A visitor telling a web's team that something is wrong with one of its
+ * listings. Belongs to the web it was made from, not to every web the listing
+ * is in.
+ */
+export type ListingReport = Prisma.ListingReportModel
+/**
  * Model ListingLocation
  * 
  */
@@ -98,16 +105,6 @@ export type ListingLocation = Prisma.ListingLocationModel
  */
 export type WebLocation = Prisma.WebLocationModel
 /**
- * Model Permission
- * 
- */
-export type Permission = Prisma.PermissionModel
-/**
- * Model Ownership
- * 
- */
-export type Ownership = Prisma.OwnershipModel
-/**
  * Model WebAccess
  * 
  */
@@ -117,6 +114,11 @@ export type WebAccess = Prisma.WebAccessModel
  * 
  */
 export type WebFeature = Prisma.WebFeatureModel
+/**
+ * Model UserCapability
+ * 
+ */
+export type UserCapability = Prisma.UserCapabilityModel
 /**
  * Model ListingAnalyticsDaily
  * 

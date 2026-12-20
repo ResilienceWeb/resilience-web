@@ -1,11 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
+import { apiFetch } from '@helpers/api'
 import { useAppContext } from '@store/hooks'
 
 async function fetchListingsRequest({ queryKey }) {
   const [_key1, _key2, { webSlug }] = queryKey
-  const response = await fetch(`/api/listings?web=${webSlug}`)
-  const data = await response.json()
-  const { listings } = data
+  const { listings } = await apiFetch(`/api/listings?web=${webSlug}`)
   return listings
 }
 

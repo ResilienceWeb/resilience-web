@@ -60,3 +60,6 @@ data
 /.cursor
 /mise.local.toml
 .serena
+
+# Agent hook logs
+.agents/logs/

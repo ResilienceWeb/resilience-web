@@ -8,7 +8,7 @@ import {
   HiOutlineMail,
 } from 'react-icons/hi'
 import Link from 'next/link'
-import { useParams, useSearchParams } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
 import { toast } from 'sonner'
 import { actionTypes, actionIconStyles } from '@helpers/actions'
 import { getWebUrl } from '@helpers/config'
@@ -28,8 +28,10 @@ import {
   DialogTitle,
 } from '@components/ui/dialog'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@components/ui/tooltip'
+import useWebDescriptions from '@hooks/webs/useWebDescriptions'
 
 interface DialogProps {
+  webSlug: string
   isOpen: boolean
   isMobile?: boolean
   item: any
@@ -38,13 +40,22 @@ interface DialogProps {
 }
 
 const ListingDialog = ({
+  webSlug,
   isOpen,
   isMobile,
   item,
   onClose,
   isFullScreen = false,
 }: DialogProps) => {
-  const { subdomain } = useParams<{ subdomain: string }>()
+  // A listing on a web page comes without its description.
+  const needsDescription = isOpen && item.description === undefined
+  const { descriptions, isLoading: isDescriptionLoading } = useWebDescriptions(
+    webSlug,
+    needsDescription,
+  )
+  const description = needsDescription
+    ? descriptions?.[item.slug]
+    : item.description
 
   const websiteSanitized = sanitizeLink(item.website)
 
@@ -56,7 +67,7 @@ const ListingDialog = ({
     })
   }
 
-  const individualListingLink = `${getWebUrl(subdomain)}/${item.slug}`
+  const individualListingLink = `${getWebUrl(webSlug)}/${item.slug}`
   const handleShareButtonClick = () => {
     void navigator.clipboard.writeText(individualListingLink)
     showCopiedToClipboardToast()
@@ -191,7 +202,19 @@ const ListingDialog = ({
           )}
 
           <div className="my-4 prose prose-base prose-headings:font-semibold prose-a:text-blue-600 mb-12 max-w-none">
-            <RichText html={item.description} />
+            {isDescriptionLoading ? (
+              <div
+                role="status"
+                aria-label="Loading description"
+                className="not-prose space-y-2"
+              >
+                <div className="h-4 w-full animate-pulse rounded bg-gray-200" />
+                <div className="h-4 w-full animate-pulse rounded bg-gray-200" />
+                <div className="h-4 w-2/3 animate-pulse rounded bg-gray-200" />
+              </div>
+            ) : (
+              <RichText html={description} />
+            )}
           </div>
 
           {item.actions && item.actions.length > 0 && (
@@ -233,7 +256,7 @@ const ListingDialog = ({
               return (
                 <Link
                   key={tag.id}
-                  href={`${getWebUrl(subdomain)}?web=${webSearchParam}&tags=${urlEncodedTag}`}
+                  href={`${getWebUrl(webSlug)}?web=${webSearchParam}&tags=${urlEncodedTag}`}
                   onClick={onClose}
                   className="flex"
                 >

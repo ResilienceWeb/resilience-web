@@ -19,9 +19,13 @@ import { signOut } from '../session.ts'
  * by importing the same module (e.g. `expect(sendEmail).toHaveBeenCalled()`).
  * ---------------------------------------------------------------------- */
 
-// `revalidatePath` needs Next's request store, which does not exist when a
-// route handler is called directly rather than served.
-vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
+// `revalidatePath` and `unstable_cache` need Next's request store and
+// incremental cache, which do not exist when a route handler is called
+// directly rather than served. Uncached, each test sees fresh data.
+vi.mock('next/cache', () => ({
+  revalidatePath: vi.fn(),
+  unstable_cache: (fn) => fn,
+}))
 
 // `after` needs that same request store. Only the scheduling is replaced —
 // everything else in next/server, NextRequest included, stays real.
@@ -56,6 +60,7 @@ vi.mock('@helpers/mailingList', () => ({
   subscribe: vi.fn().mockResolvedValue(undefined),
   isSubscribed: vi.fn().mockResolvedValue(false),
   unsubscribe: vi.fn().mockResolvedValue(undefined),
+  setWebMaintainerMembership: vi.fn().mockResolvedValue(undefined),
 }))
 
 // Route handlers resolve the caller through `getSessionSafe`. Tests drive it

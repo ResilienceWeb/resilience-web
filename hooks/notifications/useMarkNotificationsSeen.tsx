@@ -1,14 +1,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { apiFetch } from '@helpers/api'
 import type { NotificationItem } from './useNotifications'
 
-async function markSeenRequest(ids: number[]) {
-  const res = await fetch('/api/notifications/seen', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ ids }),
-  })
-  if (!res.ok) throw new Error('Failed to mark notifications as seen')
-  return res.json()
+function markSeenRequest(ids: number[]) {
+  return apiFetch('/api/notifications/seen', { method: 'POST', json: { ids } })
 }
 
 export default function useMarkNotificationsSeen() {

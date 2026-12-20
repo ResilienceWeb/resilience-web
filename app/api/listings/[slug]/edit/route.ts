@@ -1,6 +1,6 @@
 import type { NextRequest } from 'next/server'
 import { requireWebEditor } from '@/lib/api-authorization'
-import { sanitizeRichText } from '@/lib/sanitize-rich-text'
+import { parseListingForm } from '@/lib/listing-form/parse'
 import { Prisma } from '@prisma-client'
 import * as Sentry from '@sentry/nextjs'
 import prisma from '@prisma-rw'
@@ -8,7 +8,6 @@ import { getSessionSafe } from '@auth'
 import deleteImage from '@helpers/deleteImage'
 import { sendMultipleEmails } from '@helpers/email'
 import uploadImage from '@helpers/uploadImage'
-import { stringToBoolean } from '@helpers/utils'
 import ListingEditProposedAdminEmail from '@components/emails/ListingEditProposedAdminEmail'
 import { getListingEdits } from '@db/listingEditRepository'
 import { findTagsUsableInWeb } from '@db/tagRepository'
@@ -69,24 +68,19 @@ export async function POST(request, props) {
     }
 
     const formData = await request.formData()
-    const listingId = Number(formData.get('listingId'))
-    const title = formData.get('title')
-    const category = Number(formData.get('category'))
-    const website = formData.get('website')
-    const description = sanitizeRichText(formData.get('description'))
-    const email = formData.get('email')
-    const socials = formData.get('socials')
-    const socialsData = socials ? JSON.parse(socials) : []
-    const actions = formData.get('actions')
-    const actionsData = actions ? JSON.parse(actions) : []
-    const tags = formData.get('tags')
-    const tagsData: unknown[] = tags ? JSON.parse(tags) : []
-    const latitude = formData.get('latitude')
-    const longitude = formData.get('longitude')
-    const locationDescription = formData.get('locationDescription')
-    const noPhysicalLocation = stringToBoolean(
-      formData.get('noPhysicalLocation'),
-    )
+    const { data: form, error } = parseListingForm(formData)
+    if (error) return error
+    const {
+      listingId,
+      category,
+      latitude,
+      longitude,
+      locationDescription,
+      noPhysicalLocation,
+    } = form
+    if (listingId === undefined) {
+      return Response.json({ error: 'listingId is required' }, { status: 400 })
+    }
 
     const placement = await prisma.listingPlacement.findFirst({
       where: {
@@ -101,12 +95,6 @@ export async function POST(request, props) {
       return new Response('Listing not found in this web', { status: 404 })
     }
 
-    const currentListing = await prisma.listing.findUnique({
-      where: {
-        id: listingId,
-      },
-    })
-
     let locationData
     if (noPhysicalLocation) {
       locationData = {
@@ -116,11 +104,13 @@ export async function POST(request, props) {
       }
     } else {
       locationData = {
-        ...(latitude && longitude && locationDescription
+        ...(latitude !== undefined &&
+        longitude !== undefined &&
+        locationDescription
           ? {
               create: {
-                latitude: parseFloat(latitude),
-                longitude: parseFloat(longitude),
+                latitude,
+                longitude,
                 description: locationDescription,
                 noPhysicalLocation: false,
               },
@@ -130,7 +120,7 @@ export async function POST(request, props) {
     }
 
     const listingEditData: Prisma.ListingEditCreateInput = {
-      title,
+      title: form.title,
       slug: placement.slug,
       listing: {
         connect: {
@@ -145,41 +135,31 @@ export async function POST(request, props) {
           id: session.user.id,
         },
       },
-      category: {
-        connect: {
-          id: category,
-        },
-      },
-      description,
-      email,
-      website,
+      ...(category && { category: { connect: { id: category } } }),
+      description: form.description,
+      email: form.email,
+      website: form.website,
       socials: {
-        create: socialsData.map((social) => ({
+        create: form.socials.map((social) => ({
           platform: social.platform,
           url: social.url,
         })),
       },
       actions: {
-        create: actionsData.map((action) => ({
+        create: form.actions.map((action) => ({
           type: action.type,
           url: action.url,
         })),
       },
       tags: {
-        connect: await findTagsUsableInWeb(tagsData, placement.webId),
+        connect: await findTagsUsableInWeb(form.tags, placement.webId),
       },
       location: locationData,
     }
 
-    const image = formData.get('image')
     let imageUrl: string | null = null
-    if (
-      image &&
-      image !== 'undefined' &&
-      image !== 'null' &&
-      image !== currentListing.image
-    ) {
-      imageUrl = await uploadImage(image)
+    if (form.image instanceof File) {
+      imageUrl = await uploadImage(form.image)
       if (imageUrl) {
         listingEditData.image = imageUrl
       }

@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { apiFetch } from '@helpers/api'
 import useWeb from '@hooks/webs/useWeb'
 import { useAppContext } from '@store/hooks'
 
@@ -9,14 +10,10 @@ const featureListingRequest = async ({
   id: number
   webId: number
 }) => {
-  const response = await fetch(`api/listing/${id}/feature`, {
+  const { listing } = await apiFetch(`api/listing/${id}/feature`, {
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ webId }),
+    json: { webId },
   })
-
-  const data = await response.json()
-  const { listing } = data
   return listing
 }
 
@@ -27,14 +24,10 @@ export const unfeatureListingRequest = async ({
   id: number
   webId: number
 }) => {
-  const response = await fetch(`api/listing/${id}/unfeature`, {
+  const { listing } = await apiFetch(`api/listing/${id}/unfeature`, {
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ webId }),
+    json: { webId },
   })
-
-  const data = await response.json()
-  const { listing } = data
   return listing
 }
 

@@ -1,16 +1,13 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { apiFetch } from '@helpers/api'
 import { captureEvent } from '@helpers/posthog'
 import { useAppContext } from '@store/hooks'
 
 async function deleteListingRequest({ slug, webId }) {
-  const response = await fetch(`/api/listings/${slug}`, {
+  const { listing } = await apiFetch(`/api/listings/${slug}`, {
     method: 'DELETE',
-    body: JSON.stringify({
-      webId,
-    }),
+    json: { webId },
   })
-  const data = await response.json()
-  const { listing } = data
   return listing
 }
 

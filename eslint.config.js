@@ -7,6 +7,7 @@ import jsxA11yPlugin from 'eslint-plugin-jsx-a11y'
 import globals from 'globals'
 import tseslint from 'typescript-eslint'
 import nextPlugin from '@next/eslint-plugin-next'
+import unicornPlugin from 'eslint-plugin-unicorn'
 
 export default tseslint.config([
   eslint.configs.recommended,
@@ -17,6 +18,7 @@ export default tseslint.config([
       '@next/next': nextPlugin,
       'jsx-a11y': jsxA11yPlugin,
       'react-hooks': reactHooksPlugin,
+      unicorn: unicornPlugin,
     },
     settings: {
       react: {
@@ -66,6 +68,33 @@ export default tseslint.config([
       ...nextPlugin.configs['core-web-vitals'].rules,
       // Canonical hooks + React Compiler rules from the React team
       ...reactHooksPlugin.configs.recommended.rules,
+      // Picked by hand: unicorn's recommended set is ~345 rules, mostly style
+      // that fights Prisma's nulls and Next's file naming.
+      "unicorn/no-array-sort": 1,
+      "unicorn/no-array-reverse": 1,
+      "unicorn/require-array-sort-compare": 1,
+      "unicorn/no-thenable": 2,
+      "unicorn/no-invalid-fetch-options": 2,
+      "unicorn/no-invalid-remove-event-listener": 2,
+      "unicorn/no-instanceof-builtins": 1,
+      "unicorn/no-unsafe-string-replacement": 1,
+      "unicorn/throw-new-error": 1,
+      "unicorn/error-message": 1,
+      "unicorn/prefer-type-error": 1,
+      "unicorn/no-abusive-eslint-disable": 1,
+      "unicorn/prefer-node-protocol": 1,
+      "unicorn/prefer-set-has": 1,
+      "unicorn/prefer-array-find": 1,
+      "unicorn/prefer-array-some": 1,
+      "unicorn/prefer-includes": 1,
+      "unicorn/no-negated-array-predicate": 1,
+      "unicorn/no-useless-length-check": 1,
+      "unicorn/no-useless-spread": 1,
+      "unicorn/no-useless-fallback-in-spread": 1,
+      "unicorn/no-useless-undefined": 1,
+      "unicorn/prefer-optional-catch-binding": 1,
+      "unicorn/prefer-string-slice": 1,
+      "unicorn/prefer-https": 1,
     }
   },
   {

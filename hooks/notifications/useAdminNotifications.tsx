@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { apiFetch } from '@helpers/api'
 
 export type AdminNotification = {
   id: number
@@ -33,10 +34,8 @@ export type NotificationPayload = {
 const QUERY_KEY = ['admin', 'notifications']
 
 async function fetchAdminNotifications(): Promise<AdminNotification[]> {
-  const res = await fetch('/api/admin/notifications')
-  if (!res.ok) throw new Error('Failed to load notifications')
-  const json = await res.json()
-  return json.notifications ?? []
+  const { notifications } = await apiFetch('/api/admin/notifications')
+  return notifications ?? []
 }
 
 export function useAdminNotifications() {
@@ -48,23 +47,11 @@ export function useAdminNotifications() {
   return { notifications: data ?? [], isPending, isError }
 }
 
-async function parseError(res: Response, fallback: string) {
-  const json = await res.json().catch(() => ({}))
-  return new Error(json?.error ?? fallback)
-}
-
 export function useCreateNotification() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async (payload: NotificationPayload) => {
-      const res = await fetch('/api/admin/notifications', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      })
-      if (!res.ok) throw await parseError(res, 'Failed to create notification')
-      return res.json()
-    },
+    mutationFn: (payload: NotificationPayload) =>
+      apiFetch('/api/admin/notifications', { method: 'POST', json: payload }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: QUERY_KEY })
     },
@@ -74,18 +61,11 @@ export function useCreateNotification() {
 export function useUpdateNotification() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async ({
-      id,
-      ...payload
-    }: NotificationPayload & { id: number }) => {
-      const res = await fetch(`/api/admin/notifications/${id}`, {
+    mutationFn: ({ id, ...payload }: NotificationPayload & { id: number }) =>
+      apiFetch(`/api/admin/notifications/${id}`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      })
-      if (!res.ok) throw await parseError(res, 'Failed to update notification')
-      return res.json()
-    },
+        json: payload,
+      }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: QUERY_KEY })
     },
@@ -95,13 +75,8 @@ export function useUpdateNotification() {
 export function useDeleteNotification() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async (id: number) => {
-      const res = await fetch(`/api/admin/notifications/${id}`, {
-        method: 'DELETE',
-      })
-      if (!res.ok) throw await parseError(res, 'Failed to delete notification')
-      return res.json()
-    },
+    mutationFn: (id: number) =>
+      apiFetch(`/api/admin/notifications/${id}`, { method: 'DELETE' }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: QUERY_KEY })
     },

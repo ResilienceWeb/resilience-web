@@ -1,5 +1,6 @@
 import { revalidatePath } from 'next/cache'
 import type { NextRequest } from 'next/server'
+import { findWebPaths, revalidatePaths } from '@/lib/revalidate-pages'
 import { sanitizeRichText } from '@/lib/sanitize-rich-text'
 import { Prisma } from '@prisma-client'
 import type { Web } from '@prisma/browser'
@@ -194,8 +195,7 @@ export async function PUT(request, props) {
       })
     }
 
-    revalidatePath(`/${params.slug}`)
-    revalidatePath('/')
+    revalidatePaths(await findWebPaths(params.slug))
     return Response.json({
       web: updatedWeb,
     })
