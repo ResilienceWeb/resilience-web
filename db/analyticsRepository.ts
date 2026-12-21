@@ -49,10 +49,31 @@ export type AnalyticsEventInput = {
 export async function recordEvents(events: AnalyticsEventInput[]) {
   if (events.length === 0) return
 
+  // A page open since its web or listing was deleted still posts the old ids,
+  // and one foreign-key failure would roll back the whole session's counts.
+  const [webs, listings] = await Promise.all([
+    prisma.web.findMany({
+      where: { id: { in: [...new Set(events.map((e) => e.webId))] } },
+      select: { id: true },
+    }),
+    prisma.listing.findMany({
+      where: {
+        id: { in: [...new Set(events.flatMap((e) => e.listingId ?? []))] },
+      },
+      select: { id: true },
+    }),
+  ])
+  const webIds = new Set(webs.map((w) => w.id))
+  const listingIds = new Set(listings.map((l) => l.id))
+  const known = events.filter(
+    (e) => webIds.has(e.webId) && (!e.listingId || listingIds.has(e.listingId)),
+  )
+  if (known.length === 0) return
+
   const today = new Date()
   today.setUTCHours(0, 0, 0, 0)
 
-  const writes = events.map((event) =>
+  const writes = known.map((event) =>
     event.listingId
       ? prisma.listingAnalyticsDaily.upsert({
           where: {

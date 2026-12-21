@@ -100,6 +100,28 @@ describe('POST /api/analytics/track', () => {
     expect(await webCounts()).toEqual([{ eventType: 'view', count: 1 }])
   })
 
+  it('still counts the rest of a session when one event names a web or listing that no longer exists', async () => {
+    const web = await createWeb({ slug: 'bristol' })
+    const listing = await createListing(web.id)
+
+    const response = await post({
+      events: [
+        { webId: web.id + 1000, eventType: 'view', count: 1 },
+        {
+          listingId: listing.id + 1000,
+          webId: web.id,
+          eventType: 'view',
+          count: 1,
+        },
+        { webId: web.id, eventType: 'view', count: 2 },
+      ],
+    })
+
+    expect(response.status).toBe(200)
+    expect(await webCounts()).toEqual([{ eventType: 'view', count: 2 }])
+    expect(await prisma.listingAnalyticsDaily.count()).toBe(0)
+  })
+
   it('rejects a batch with nothing valid in it', async () => {
     const web = await createWeb({ slug: 'bristol' })
 
