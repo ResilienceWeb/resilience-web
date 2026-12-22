@@ -26,10 +26,6 @@ jobs:
     name: Deploy to Trigger.dev production
     timeout-minutes: 15
     runs-on: ubuntu-latest
-    env:
-      # prisma.config.ts needs one to load, but generating the client never
-      # connects. The deployed tasks get the real one from Trigger.dev.
-      DATABASE_URL: postgresql://postgres:password@localhost:5432/postgres
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
