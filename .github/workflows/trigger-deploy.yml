@@ -1,0 +1,41 @@
+name: Deploy Trigger.dev tasks
+permissions:
+  contents: read
+  # Trusted publishing: Trigger.dev checks GitHub's OIDC token, so no deploy secret is stored
+  id-token: write
+on:
+  push:
+    branches: [main]
+    # Tasks bundle code from db/, helpers/ and components/emails/ too, so a
+    # change there can alter what a deployed task does
+    paths:
+      - 'trigger/**'
+      - 'trigger.config.ts'
+      - 'db/**'
+      - 'helpers/**'
+      - 'components/emails/**'
+      - 'prisma/schema.prisma'
+      - 'package-lock.json'
+      - '.github/workflows/trigger-deploy.yml'
+  workflow_dispatch:
+concurrency:
+  group: trigger-deploy
+  cancel-in-progress: false
+jobs:
+  deploy:
+    name: Deploy to Trigger.dev production
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+      - name: Install dependencies
+        run: npm ci
+      - name: Generate Prisma Client
+        run: npx prisma generate
+      - name: Deploy
+        # The CLI has to match the installed @trigger.dev/sdk, or the deploy is refused
+        run: npx trigger.dev@"$(node -p "require('@trigger.dev/sdk/package.json').version")" deploy --auth-method oidc --native-build --env prod
