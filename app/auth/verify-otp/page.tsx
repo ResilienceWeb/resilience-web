@@ -5,9 +5,9 @@ import Image from 'next/image'
 import { useSearchParams, useRouter } from 'next/navigation'
 import * as Sentry from '@sentry/nextjs'
 import { REGEXP_ONLY_DIGITS } from 'input-otp'
-import { captureEvent } from '@helpers/posthog'
 import { authClient, ERROR_MESSAGES } from '@auth-client'
 import type { AUTH_ERROR_CODE } from '@auth-client'
+import { captureEvent } from '@helpers/posthog'
 import { Button } from '@components/ui/button'
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@components/ui/input-otp'
 import LogoImage from '../../../public/logo.png'
@@ -62,9 +62,10 @@ export default function VerifyOTP() {
       })
 
       if (verifyError) {
-        const isExpectedError = ['INVALID_OTP', 'OTP_EXPIRED'].includes(
-          verifyError.code ?? '',
-        )
+        // Better Auth's rate limiter answers 429 with a message but no code.
+        const isExpectedError =
+          ['INVALID_OTP', 'OTP_EXPIRED'].includes(verifyError.code ?? '') ||
+          verifyError.status === 429
         if (!isExpectedError) {
           Sentry.captureException(
             new Error(verifyError.message ?? 'OTP verification failed'),
@@ -88,16 +89,18 @@ export default function VerifyOTP() {
         return
       }
 
-      // If signing up with a name, update the user's name
       const name = sessionStorage.getItem('otp-name')
-      if (name) {
-        const { error: updateError } = await authClient.updateUser({ name })
+      const referralSource = sessionStorage.getItem('otp-referral-source')
+      if (name || referralSource) {
+        const { error: updateError } = await authClient.updateUser({
+          ...(name && { name }),
+          ...(referralSource && { referralSource }),
+        })
         sessionStorage.removeItem('otp-name')
+        sessionStorage.removeItem('otp-referral-source')
         if (updateError) {
           Sentry.captureException(
-            new Error(
-              updateError.message ?? 'Failed to set user name on signup',
-            ),
+            new Error(updateError.message ?? 'Failed to save signup details'),
             {
               extra: {
                 email,

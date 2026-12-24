@@ -9,7 +9,7 @@ import {
 import { canUserEditWeb } from '@db/webAccessRepository'
 import { getWebBySlug } from '@db/webRepository'
 
-const VALID_PERIODS = [7, 30, 90]
+const VALID_PERIODS = new Set([7, 30, 90])
 
 export async function GET(request: NextRequest) {
   try {
@@ -29,7 +29,7 @@ export async function GET(request: NextRequest) {
       return Response.json({ error: 'webSlug is required' }, { status: 400 })
     }
 
-    if (!VALID_PERIODS.includes(period)) {
+    if (!VALID_PERIODS.has(period)) {
       return Response.json(
         { error: 'Invalid period. Must be 7, 30, or 90.' },
         { status: 400 },

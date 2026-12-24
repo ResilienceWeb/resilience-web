@@ -4,7 +4,11 @@ import { useEffect, useRef, useState } from 'react'
 import { MapContainer, TileLayer, ZoomControl, useMap } from 'react-leaflet'
 import { getImageProps } from 'next/image'
 import L from 'leaflet'
-import 'leaflet.markercluster/dist/MarkerCluster.css'
+import type {
+  MarkerCluster,
+  MarkerClusterGroup as ClusterGroup,
+} from 'leaflet.markercluster'
+import 'leaflet.markercluster/dist/MarkerCluster.Default.css'
 import 'leaflet/dist/leaflet.css'
 import { Maximize } from 'lucide-react'
 import { getWebUrl } from '@helpers/config'
@@ -26,6 +30,13 @@ interface WebsMapProps {
 }
 
 type WebMarker = L.Marker & { web: HomepageWeb }
+
+// leaflet.markercluster 2 ships types written for Leaflet 2, which don't line
+// up with @types/leaflet for 1.9; the runtime classes work with both.
+const asLeafletGroup = (group: ClusterGroup) =>
+  group as unknown as L.FeatureGroup & {
+    zoomToShowLayer: (layer: L.Layer, callback?: () => void) => void
+  }
 
 // Web images are wide (around 2:1), so a round marker cropped from one needs
 // a file about twice the marker's width; `getImageProps` hands back the 2x
@@ -53,8 +64,8 @@ function webIcon(web: HomepageWeb, active: boolean) {
 
 // A small fan of the clustered webs' photos with a count, so webs that sit
 // close together (Cambridge has three) read as a group rather than one web
-function clusterIcon(cluster: L.MarkerCluster) {
-  const markers = cluster.getAllChildMarkers() as WebMarker[]
+function clusterIcon(cluster: MarkerCluster) {
+  const markers = cluster.getAllChildMarkers() as unknown as WebMarker[]
   const photos = markers
     .slice(0, 3)
     .map(
@@ -104,7 +115,7 @@ function WebMarkers({
 }: WebsMapProps) {
   const map = useMap()
   const markersRef = useRef(new Map<string, WebMarker>())
-  const groupRef = useRef<L.MarkerClusterGroup | null>(null)
+  const groupRef = useRef<ReturnType<typeof asLeafletGroup> | null>(null)
   const resetRef = useRef<HTMLButtonElement>(null)
   const [ready, setReady] = useState(false)
 
@@ -116,20 +127,22 @@ function WebMarkers({
   }, [onSelect, onDeselect])
 
   useEffect(() => {
-    let group: L.MarkerClusterGroup | null = null
+    let group: ReturnType<typeof asLeafletGroup> | null = null
     let cancelled = false
     const markers = markersRef.current
 
     const setup = async () => {
-      await import('leaflet.markercluster')
+      const { MarkerClusterGroup } = await import('leaflet.markercluster')
       if (cancelled) return
 
-      group = L.markerClusterGroup({
-        showCoverageOnHover: false,
-        spiderfyOnMaxZoom: true,
-        maxClusterRadius: 28,
-        iconCreateFunction: clusterIcon,
-      })
+      group = asLeafletGroup(
+        new MarkerClusterGroup({
+          showCoverageOnHover: false,
+          spiderfyOnMaxZoom: true,
+          maxClusterRadius: 28,
+          iconCreateFunction: clusterIcon,
+        }),
+      )
 
       webs.forEach((web) => {
         const marker = L.marker(

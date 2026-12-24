@@ -75,7 +75,7 @@ export default function WebDashboardPage({ params }) {
       .map((listing) => listing.email)
       .filter(Boolean) // Remove null/undefined values
       .filter((email, index, self) => self.indexOf(email) === index) // Remove duplicates
-      .sort() // Sort alphabetically
+      .toSorted((a, b) => a.localeCompare(b)) // Sort alphabetically
 
     return emails
   })()

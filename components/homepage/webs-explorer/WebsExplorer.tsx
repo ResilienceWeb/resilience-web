@@ -35,7 +35,7 @@ export default function WebsExplorer({ webs }: { webs: HomepageWeb[] }) {
     () =>
       webs
         .filter(isWebDisplayedOnHomepage)
-        .sort(
+        .toSorted(
           (a, b) =>
             Number(isNewWeb(b.publishedAt)) - Number(isNewWeb(a.publishedAt)) ||
             a.title.localeCompare(b.title),

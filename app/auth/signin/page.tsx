@@ -63,6 +63,13 @@ export default function SignIn() {
                   },
                 )
 
+                // The browser's email check lets through addresses Better
+                // Auth rejects, such as `name@domain` without a TLD.
+                if (error?.code === 'INVALID_EMAIL') {
+                  setError(error.message || ERROR_MESSAGES.INVALID_EMAIL)
+                  return
+                }
+
                 if (error) {
                   Sentry.captureException(error)
                   const errorMessage =
@@ -74,6 +81,7 @@ export default function SignIn() {
                 // Signing in never sets a name; clear any stale value from a
                 // previously abandoned signup so it isn't applied here.
                 sessionStorage.removeItem('otp-name')
+                sessionStorage.removeItem('otp-referral-source')
                 setError('')
 
                 const verifyUrl = redirectTo

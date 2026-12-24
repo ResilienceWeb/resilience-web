@@ -85,8 +85,8 @@ function MultiSelect({
   const showCreateOption =
     creatable &&
     searchValue.trim() !== '' &&
-    !options.some(
-      (o) => o.label.toLowerCase() === searchValue.trim().toLowerCase(),
+    options.every(
+      (o) => o.label.toLowerCase() !== searchValue.trim().toLowerCase(),
     )
 
   return (

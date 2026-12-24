@@ -93,7 +93,7 @@ export default function TeamPage() {
         } else {
           throw new Error('Failed to send invite')
         }
-      } catch (error) {
+      } catch {
         toast.error("Couldn't send the invite", {
           description:
             'Please double-check the email address and try again. If it keeps happening, email us at info@resilienceweb.org.uk.',

@@ -39,14 +39,16 @@ model User {
   image            String?
   accounts         Account[]
   sessions         Session[]
-  permission       Permission[]
-  ownerships       Ownership[]
   ListingEdit      ListingEdit[]
   proposedListings Listing[]
   role             String        @default("user")
   banned           Boolean       @default(false)
   banReason        String?
   banExpires       DateTime?
+  // Self-reported at signup, in the person's own words
+  referralSource   String?       @map("referral_source")
+  // Sessions are deleted on sign-out, so they can't say when someone last signed in
+  lastSignedInAt   DateTime?     @map("last_signed_in_at")
 
   createdAt DateTime    @default(now()) @map("created_at")
   updatedAt DateTime    @updatedAt @map("updated_at")
@@ -54,6 +56,8 @@ model User {
 
   notifications        Notification[]        @relation("notificationAuthor")
   notificationReceipts NotificationReceipt[]
+  capabilities         UserCapability[]
+  closedReports        ListingReport[]
 
   @@map("users")
 }
@@ -108,8 +112,6 @@ model Web {
   published             Boolean                 @default(false)
   publishedAt           DateTime?               @map("published_at")
   image                 String?
-  permissions           Permission[]
-  ownerships            Ownership[]
   features              WebFeature[]
   relations             Web[]                   @relation("related_webs")
   relationOf            Web[]                   @relation("related_webs")
@@ -117,11 +119,15 @@ model Web {
   locationId            Int?                    @unique
   webAccess             WebAccess[]
   deletedAt             DateTime?               @map("deleted_at")
+  // Set when an inactive web's team is warned; kept once the web is deleted,
+  // which marks the deletion as automatic rather than an admin's
+  deletionScheduledAt   DateTime?               @map("deletion_scheduled_at")
   analyticsDaily        WebAnalyticsDaily[]
   listingEdits          ListingEdit[]
   listingAnalyticsDaily ListingAnalyticsDaily[]
   notificationTargets   NotificationWeb[]
   sharedTags            WebSharedTag[]
+  listingReports        ListingReport[]
 
   @@map("Location")
 }
@@ -188,7 +194,6 @@ model Listing {
   inactive          Boolean                 @default(false)
   seekingVolunteers Boolean?                @map("seeking_volunteers")
   image             String?
-  permissions       Permission[]
   relations         Listing[]               @relation("related")
   relationOf        Listing[]               @relation("related")
   pending           Boolean                 @default(false)
@@ -200,6 +205,7 @@ model Listing {
   actions           ListingAction[]
   analyticsDaily    ListingAnalyticsDaily[]
   placements        ListingPlacement[]
+  reports           ListingReport[]
 
   @@map("listings")
 }
@@ -220,7 +226,6 @@ model ListingPlacement {
 
   @@unique([listingId, webId], name: "listingPlacementPair")
   @@unique([webId, slug], name: "webSlug")
-  @@index([webId])
   // Serves the per-web category listing counts in /api/categories as an
   // index-only scan
   @@index([webId, categoryId])
@@ -238,6 +243,8 @@ model ListingSocialMedia {
   listingEdit   ListingEdit? @relation(fields: [listingEditId], references: [id])
   listingEditId Int?
 
+  @@index([listingId])
+  @@index([listingEditId])
   @@map("listing_social_media")
 }
 
@@ -252,6 +259,8 @@ model ListingAction {
   ListingEdit   ListingEdit? @relation(fields: [listingEditId], references: [id])
   listingEditId Int?
 
+  @@index([listingId])
+  @@index([listingEditId])
   @@map("listing_action")
 }
 
@@ -284,6 +293,48 @@ model ListingEdit {
   @@map("listing_edits")
 }
 
+/// A visitor telling a web's team that something is wrong with one of its
+/// listings. Belongs to the web it was made from, not to every web the listing
+/// is in.
+model ListingReport {
+  id            Int                 @id @default(autoincrement())
+  createdAt     DateTime            @default(now()) @map("created_at")
+  updatedAt     DateTime            @default(now()) @updatedAt @map("updated_at")
+  listingId     Int                 @map("listing_id")
+  listing       Listing             @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  webId         Int                 @map("web_id")
+  web           Web                 @relation(fields: [webId], references: [id], onDelete: Cascade)
+  reason        ListingReportReason
+  details       String?
+  // Cleared 90 days after the report is closed
+  reporterEmail String?             @map("reporter_email")
+  status        ListingReportStatus @default(OPEN)
+  closedAt      DateTime?           @map("closed_at")
+  closedById    String?             @map("closed_by_id")
+  closedBy      User?               @relation(fields: [closedById], references: [id], onDelete: SetNull)
+  closingNote   String?             @map("closing_note")
+
+  @@index([webId, status])
+  @@index([status, createdAt])
+  @@index([closedAt])
+  @@map("listing_reports")
+}
+
+enum ListingReportReason {
+  WRONG
+  NO_LONGER_RUNNING
+  DOES_NOT_BELONG
+  INAPPROPRIATE
+  REMOVAL_REQUEST
+  OTHER
+}
+
+enum ListingReportStatus {
+  OPEN
+  RESOLVED
+  DISMISSED
+}
+
 model ListingLocation {
   id                 Int           @id @default(autoincrement())
   createdAt          DateTime      @default(now()) @map("created_at")
@@ -308,27 +359,6 @@ model WebLocation {
   web         Web?
 
   @@map("web_locations")
-}
-
-model Permission {
-  id        Int       @id @default(autoincrement())
-  createdAt DateTime  @default(now()) @map("created_at")
-  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at")
-  email     String    @unique
-  user      User?     @relation(fields: [email], references: [email])
-  webs      Web[]
-  listings  Listing[]
-}
-
-model Ownership {
-  id        Int      @id @default(autoincrement())
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
-  email     String   @unique
-  user      User?    @relation(fields: [email], references: [email])
-  webs      Web[]
-
-  @@map("ownership")
 }
 
 model WebAccess {
@@ -364,6 +394,18 @@ model WebFeature {
 
   @@unique([webId, feature])
   @@map("web_features")
+}
+
+// A row means the capability is granted; revoking deletes it.
+model UserCapability {
+  id         Int      @id @default(autoincrement())
+  createdAt  DateTime @default(now()) @map("created_at")
+  userId     String   @map("user_id")
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  capability String
+
+  @@unique([userId, capability])
+  @@map("user_capabilities")
 }
 
 model ListingAnalyticsDaily {

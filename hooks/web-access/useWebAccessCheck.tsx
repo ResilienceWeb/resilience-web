@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useSession } from '@auth-client'
+import { apiFetch } from '@helpers/api'
 import { useAppContext } from '@store/hooks'
 
 async function fetchWebAccessCheckRequest({ queryKey }) {
@@ -10,13 +11,7 @@ async function fetchWebAccessCheckRequest({ queryKey }) {
   if (webId) params.set('webId', webId.toString())
   params.set('check', 'access')
 
-  const response = await fetch(`/api/web-access/check?${params}`)
-  if (!response.ok) {
-    throw new Error('Failed to check web access')
-  }
-
-  const data = await response.json()
-  return data
+  return apiFetch(`/api/web-access/check?${params}`)
 }
 
 export default function useWebAccessCheck(webSlug?: string, webId?: number) {

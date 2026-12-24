@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useSession } from '@auth-client'
+import { apiFetch } from '@helpers/api'
 import { useAppContext } from '@store/hooks'
 
 async function fetchWebAccessCheckRequest({ queryKey }) {
@@ -10,13 +11,8 @@ async function fetchWebAccessCheckRequest({ queryKey }) {
   if (webId) params.set('webId', webId.toString())
   params.set('check', 'edit')
 
-  const response = await fetch(`/api/web-access/check?${params}`)
-  if (!response.ok) {
-    throw new Error('Failed to check web access')
-  }
-
-  const data = await response.json()
-  return data.canEdit
+  const { canEdit } = await apiFetch(`/api/web-access/check?${params}`)
+  return canEdit
 }
 
 export default function useCanEditWeb(webSlug?: string, webId?: number) {

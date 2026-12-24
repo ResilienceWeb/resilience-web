@@ -35,6 +35,9 @@ export const handlers = [
   http.get('/api/categories', () => HttpResponse.json({ data: [] })),
   http.get('/api/tags', () => HttpResponse.json({ data: [] })),
   http.get('/api/tags/shared', () => HttpResponse.json({ data: [] })),
+  http.get('/api/webs/:slug/descriptions', () =>
+    HttpResponse.json({ data: {} }),
+  ),
 ]
 
 /** Categories as `/api/categories?web=…` returns them. */
@@ -81,6 +84,17 @@ export function stubSharedTags(tags: SharedTagStub[]) {
 /** Listings as `/api/listings?web=…` returns them. */
 export function stubListings(listings: unknown[]) {
   return http.get('/api/listings', () => HttpResponse.json({ listings }))
+}
+
+/**
+ * Listing descriptions, keyed by placement slug, as
+ * `/api/webs/:slug/descriptions` returns them. The web page's own data leaves
+ * them out.
+ */
+export function stubWebDescriptions(descriptions: Record<string, string>) {
+  return http.get('/api/webs/:slug/descriptions', () =>
+    HttpResponse.json({ data: descriptions }),
+  )
 }
 
 /** A single web, as `/api/webs/:slug` returns it. */

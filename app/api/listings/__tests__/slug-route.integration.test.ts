@@ -1,5 +1,6 @@
 import {
   createListing,
+  createListingEdit,
   createSharedTag,
   createTag,
   createUser,
@@ -9,9 +10,10 @@ import {
 import { params, request } from '@/test/http'
 import { signInAs } from '@/test/session'
 import { WebRole } from '@prisma-client'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import prisma from '@prisma-rw'
-import { DELETE, PUT } from '../[slug]/route.ts'
+import deleteImage from '@helpers/deleteImage'
+import { DELETE, GET, PUT } from '../[slug]/route.ts'
 
 const listingForm = (fields: Record<string, string> = {}) => {
   const form = new FormData()
@@ -42,6 +44,32 @@ const del = (slug: string, webId: number) =>
     request(`/api/listings/${slug}`, { method: 'DELETE', body: { webId } }),
     params({ slug }),
   )
+
+const get = (slug: string, webSlug: string) =>
+  GET(request(`/api/listings/${slug}?web=${webSlug}`), params({ slug }))
+
+describe('GET /api/listings/[slug]', () => {
+  // A web whose slug merely contains another's ("south-cambridgeshire" holds
+  // "cambridge") once matched too, so the admin form loaded that web's listing.
+  it('returns the listing in the named web, not one whose slug contains it', async () => {
+    const cambridge = await createWeb({ slug: 'cambridge' })
+    const southCambs = await createWeb({ slug: 'south-cambridgeshire' })
+    await createListing(southCambs.id, {
+      title: 'Other',
+      slug: 'cam-conservators',
+    })
+    const listing = await createListing(cambridge.id, {
+      title: 'Cam Conservators',
+      slug: 'cam-conservators',
+    })
+
+    const { listing: found } = await (
+      await get('cam-conservators', 'cambridge')
+    ).json()
+
+    expect(found.id).toBe(listing.id)
+  })
+})
 
 describe('PUT /api/listings/[slug]', () => {
   it('rejects an anonymous caller and leaves the listing alone', async () => {
@@ -104,6 +132,31 @@ describe('PUT /api/listings/[slug]', () => {
     expect(
       (await prisma.listing.findUnique({ where: { id: theirListing.id } }))
         ?.title,
+    ).toBe('Original')
+  })
+
+  it('turns away a category that is not a number and leaves the listing alone', async () => {
+    const web = await createWeb({ slug: 'bristol' })
+    const listing = await createListing(web.id, {
+      title: 'Original',
+      slug: 'food-hub',
+    })
+    const { user } = await createUserWithWebAccess(web.id, WebRole.EDITOR)
+    signInAs({ id: user.id, email: user.email })
+
+    const response = await put(
+      'food-hub',
+      listingForm({
+        id: String(listing.id),
+        webId: String(web.id),
+        title: 'Changed',
+        category: 'food',
+      }),
+    )
+
+    expect(response.status).toBe(400)
+    expect(
+      (await prisma.listing.findUnique({ where: { id: listing.id } }))?.title,
     ).toBe('Original')
   })
 
@@ -269,5 +322,22 @@ describe('DELETE /api/listings/[slug]', () => {
 
     expect(response.status).toBe(200)
     expect(await prisma.listing.count()).toBe(0)
+  })
+
+  it('deletes a listing that has proposed edits, along with the edits', async () => {
+    const web = await createWeb({ slug: 'bristol' })
+    const listing = await createListing(web.id, { slug: 'food-hub' })
+    const { user } = await createUserWithWebAccess(web.id, WebRole.EDITOR)
+    await createListingEdit(web.id, listing.id, user.id, {
+      image: 'proposed.png',
+    })
+    signInAs({ id: user.id, email: user.email })
+
+    const response = await del('food-hub', web.id)
+
+    expect(response.status).toBe(200)
+    expect(await prisma.listing.count()).toBe(0)
+    expect(await prisma.listingEdit.count()).toBe(0)
+    expect(vi.mocked(deleteImage)).toHaveBeenCalledWith('proposed.png')
   })
 })

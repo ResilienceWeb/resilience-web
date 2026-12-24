@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
+import { isProbePath } from './lib/probe-paths'
+import { signInRedirect } from './lib/sign-in-gate'
 
 export default function middleware(req: NextRequest) {
   const url = req.nextUrl.clone()
@@ -7,26 +9,7 @@ export default function middleware(req: NextRequest) {
   // Get pathname of request (e.g. /blog-slug)
   const { pathname } = req.nextUrl
 
-  // Block common scanner/bot paths early to prevent unnecessary processing
-  const scannerPatterns = [
-    '.php',
-    '.asp',
-    '.aspx',
-    '.jsp',
-    '.cgi',
-    'wp-',
-    'wordpress',
-    'xmlrpc',
-    '.env',
-    '.git',
-    'phpmyadmin',
-    '.sql',
-    'backup',
-  ]
-
-  if (
-    scannerPatterns.some((pattern) => pathname.toLowerCase().includes(pattern))
-  ) {
+  if (isProbePath(pathname)) {
     return new Response(null, { status: 404 })
   }
 
@@ -107,6 +90,11 @@ export default function middleware(req: NextRequest) {
       currentHost === 'www' ||
       hostname.endsWith('--resilienceweb.netlify.app')
     ) {
+      const signIn = signInRedirect(pathname, req.headers)
+      if (signIn) {
+        return NextResponse.redirect(new URL(signIn, req.url))
+      }
+
       return NextResponse.rewrite(url)
     }
 

@@ -34,6 +34,7 @@ export default function SignUp() {
   useEffect(() => {
     sessionStorage.removeItem('otp-name')
     sessionStorage.removeItem('otp-newsletter')
+    sessionStorage.removeItem('otp-referral-source')
   }, [])
 
   return (
@@ -69,6 +70,9 @@ export default function SignUp() {
                 const formData = new FormData(e.currentTarget)
                 const name = (formData.get('name') as string)?.trim()
                 const email = formData.get('email') as string
+                const referralSource = (
+                  formData.get('referralSource') as string
+                )?.trim()
 
                 const checkResponse = await fetch('/api/users/check-email', {
                   method: 'POST',
@@ -103,6 +107,11 @@ export default function SignUp() {
                   sessionStorage.setItem('otp-name', name)
                 } else {
                   sessionStorage.removeItem('otp-name')
+                }
+                if (referralSource) {
+                  sessionStorage.setItem('otp-referral-source', referralSource)
+                } else {
+                  sessionStorage.removeItem('otp-referral-source')
                 }
                 if (subscribeToNewsletter) {
                   sessionStorage.setItem('otp-newsletter', 'true')
@@ -155,6 +164,24 @@ export default function SignUp() {
                 name="email"
                 placeholder="e.g. jane@example.com"
                 required
+              />
+            </div>
+            <div className="mt-3 flex flex-col gap-1">
+              <label
+                htmlFor="referralSource"
+                className="text-sm font-medium text-gray-700 sm:text-base"
+              >
+                Where did you hear about us?{' '}
+                <span className="text-xs font-normal text-gray-400">
+                  (optional)
+                </span>
+              </label>
+              <Input
+                type="text"
+                id="referralSource"
+                name="referralSource"
+                placeholder="e.g. a friend, a local group, Instagram"
+                maxLength={500}
               />
             </div>
             <div className="mt-4 flex items-start gap-2">

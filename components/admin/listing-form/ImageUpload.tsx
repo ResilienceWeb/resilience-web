@@ -44,7 +44,7 @@ const ImageUpload = ({
       type: file.type,
     })
 
-    if (optimizedFile?.type.substring(0, 5) === 'image') {
+    if (optimizedFile?.type.slice(0, 5) === 'image') {
       const reader = new FileReader()
       reader.readAsDataURL(optimizedFile)
       reader.onloadend = () => {

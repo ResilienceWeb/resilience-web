@@ -2,13 +2,13 @@ import { createUserWithWebAccess, createWeb } from '@/test/factories'
 import { request } from '@/test/http'
 import { signInAs } from '@/test/session'
 import { WebRole } from '@prisma-client'
-import checkWebInactiveTask from '@trigger/check-web-inactive'
+import nudgeNewWebTask from '@trigger/nudge-new-web'
 import { describe, expect, it, vi } from 'vitest'
 import prisma from '@prisma-rw'
 import { isSelectableIcon } from '@helpers/icons'
 import { POST } from '../route.ts'
 
-vi.mock('@trigger/check-web-inactive', () => ({
+vi.mock('@trigger/nudge-new-web', () => ({
   default: { trigger: vi.fn().mockResolvedValue({ id: 'run_1' }) },
 }))
 
@@ -67,7 +67,7 @@ describe('POST /api/webs', () => {
   })
 
   it('still succeeds when the inactive-web job cannot be scheduled', async () => {
-    vi.mocked(checkWebInactiveTask.trigger).mockRejectedValueOnce(
+    vi.mocked(nudgeNewWebTask.trigger).mockRejectedValueOnce(
       new Error('Trigger.dev v3 is no longer supported'),
     )
     const { user } = await createUserWithWebAccess(

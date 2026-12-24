@@ -10,6 +10,7 @@ import { getWebUrl } from '@helpers/config'
 import { getIconImage } from '@helpers/icon-render'
 import ListingDialog from '@components/main-list/listing-dialog'
 import { Button } from '@components/ui/button'
+import useCanFullScreen from '@hooks/application/useCanFullScreen'
 import styles from './Network.module.css'
 
 type NodeType = {
@@ -52,7 +53,7 @@ function getCentralNodeSize(
   ctx: CanvasRenderingContext2D,
 ): { w: number; h: number; label: string } {
   const label =
-    node.label.length > 30 ? node.label.substring(0, 30) + '...' : node.label
+    node.label.length > 30 ? node.label.slice(0, 30) + '...' : node.label
   ctx.font = CENTRAL_LABEL_FONT
   const textWidth = ctx.measureText(label).width
   return {
@@ -116,9 +117,10 @@ function wrapLabel(
   return lines
 }
 
-const Network = ({ data, selectedId, setSelectedId, webId }) => {
+const Network = ({ data, selectedId, setSelectedId, webId, webSlug }) => {
   const router = useRouter()
   const [isFullScreen, setIsFullScreen] = useState(false)
+  const canFullScreen = useCanFullScreen()
   const [hoveredNode, setHoveredNode] = useState<NodeType | null>(null)
   const graphRef = useRef<HTMLDivElement>(null)
   const fgRef = useRef<ForceGraphMethods<NodeType, LinkType>>(null)
@@ -559,7 +561,7 @@ const Network = ({ data, selectedId, setSelectedId, webId }) => {
     const maxLabelLength = node.group === 'central-node' ? 30 : 28
     const displayLabel =
       label.length > maxLabelLength
-        ? label.substring(0, maxLabelLength) + '...'
+        ? label.slice(0, maxLabelLength) + '...'
         : label
 
     // Position label below the node
@@ -720,19 +722,21 @@ const Network = ({ data, selectedId, setSelectedId, webId }) => {
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
-        <Button
-          variant="outline"
-          onClick={toggleFullScreen}
-          style={{
-            position: 'absolute',
-            top: '10px',
-            right: '10px',
-            zIndex: 1000,
-          }}
-        >
-          <BsArrowsFullscreen />
-          {isFullScreen ? 'Exit Fullscreen' : 'Enter Fullscreen'}
-        </Button>
+        {canFullScreen && (
+          <Button
+            variant="outline"
+            onClick={toggleFullScreen}
+            style={{
+              position: 'absolute',
+              top: '10px',
+              right: '10px',
+              zIndex: 1000,
+            }}
+          >
+            <BsArrowsFullscreen />
+            {isFullScreen ? 'Exit Fullscreen' : 'Enter Fullscreen'}
+          </Button>
+        )}
         <ForceGraph2D
           ref={fgRef}
           graphData={graphData}
@@ -775,6 +779,7 @@ const Network = ({ data, selectedId, setSelectedId, webId }) => {
           selectedItem?.group !== 'related-web' &&
           selectedItem?.group !== 'central-node' && (
             <ListingDialog
+              webSlug={webSlug}
               isOpen={isOpen}
               item={selectedItem}
               onClose={onCloseDialog}

@@ -69,7 +69,8 @@ declare global {
   type ListingNodeType = {
     id: number
     title: string
-    description: string
+    /** Absent on a web page, which loads it on demand: see useWebDescriptions. */
+    description?: string
     image: string
     website: string
     seekingVolunteers: boolean

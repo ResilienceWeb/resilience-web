@@ -2,7 +2,7 @@ import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll, vi } from 'vitest'
 import { server } from '../msw/server.ts'
-import { resetRoute, route, router } from '../next-navigation.ts'
+import { redirect, resetRoute, route, router } from '../next-navigation.ts'
 import { signOut } from '../session.ts'
 
 // Components read the current route from `next/navigation`, which has no
@@ -59,7 +59,7 @@ vi.mock('next/navigation', () => ({
   usePathname: () => route.pathname,
   useRouter: () => router,
   useSearchParams: () => new URLSearchParams(),
-  redirect: vi.fn(),
+  redirect: (url: string) => redirect(url),
   notFound: vi.fn(),
 }))
 

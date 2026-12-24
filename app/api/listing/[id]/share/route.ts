@@ -1,5 +1,5 @@
-import { revalidatePath } from 'next/cache'
 import type { NextRequest } from 'next/server'
+import { findListingPaths, revalidatePaths } from '@/lib/revalidate-pages'
 import * as Sentry from '@sentry/nextjs'
 import prisma from '@prisma-rw'
 import { getSessionSafe } from '@auth'
@@ -89,8 +89,7 @@ export async function POST(
       },
     })
 
-    revalidatePath(`/${placement.web.slug}`)
-    revalidatePath(`/${placement.web.slug}/${placement.slug}`)
+    revalidatePaths(await findListingPaths({ id: listingId }))
 
     return Response.json({ placement })
   } catch (e) {
@@ -137,7 +136,6 @@ export async function DELETE(
 
     const placement = await prisma.listingPlacement.findUnique({
       where: { listingPlacementPair: { listingId, webId } },
-      include: { web: { select: { slug: true } } },
     })
     if (!placement) {
       return Response.json({ error: 'Placement not found' }, { status: 404 })
@@ -155,11 +153,13 @@ export async function DELETE(
       )
     }
 
+    const paths = await findListingPaths({ id: listingId })
+
     await prisma.listingPlacement.delete({
       where: { id: placement.id },
     })
 
-    revalidatePath(`/${placement.web.slug}`)
+    revalidatePaths(paths)
 
     return Response.json({ ok: true })
   } catch (e) {

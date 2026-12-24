@@ -1,9 +1,17 @@
-import { adminClient, emailOTPClient } from 'better-auth/client/plugins'
+import {
+  adminClient,
+  emailOTPClient,
+  inferAdditionalFields,
+} from 'better-auth/client/plugins'
 import { createAuthClient } from 'better-auth/react'
 import type { auth } from '@auth'
 
 export const authClient = createAuthClient({
-  plugins: [adminClient(), emailOTPClient()],
+  plugins: [
+    adminClient(),
+    emailOTPClient(),
+    inferAdditionalFields<typeof auth>(),
+  ],
 })
 
 /**
@@ -67,6 +75,7 @@ export const ERROR_MESSAGES: Partial<Record<AUTH_ERROR_CODE, string>> = {
     'This account already has a password set. Please sign in with your password.',
   INVALID_OTP: 'Invalid code. Please check and try again.',
   OTP_EXPIRED: 'This code has expired. Please request a new one.',
+  TOO_MANY_ATTEMPTS: 'Too many incorrect attempts. Please request a new code.',
 }
 
 export const { signIn, signOut } = authClient

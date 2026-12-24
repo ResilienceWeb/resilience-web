@@ -1,36 +1,26 @@
+import { useCallback, useSyncExternalStore } from 'react'
+
 /**
- * Accepts query string in format like Window.matchMedia()
- * https://developer.mozilla.org/en-US/docs/Web/API/Window/matchMedia
- *  EXP: '(max-width: 600px)' '(min-width: 600px)'
+ * Whether a media query such as '(max-width: 600px)' matches.
  *
- *
- * Return Boolean, based on query params
+ * False on the server and while hydrating, so server-rendered HTML hydrates
+ * without a mismatch; the real answer follows straight after.
  */
-import { useLayoutEffect, useEffect, useState } from 'react'
+const useMediaQuerySSR = (query: string) => {
+  const subscribe = useCallback(
+    (onChange: () => void) => {
+      const media = window.matchMedia(query)
+      media.addEventListener('change', onChange)
+      return () => media.removeEventListener('change', onChange)
+    },
+    [query],
+  )
 
-const useIsomorphicLayoutEffect =
-  typeof window !== 'undefined' ? useLayoutEffect : useEffect
-
-const useMediaQuerySSR = (queryStr) => {
-  const [targetW, setTargetW] = useState(() => {
-    if (typeof window === 'undefined') return false
-    return window.matchMedia(queryStr).matches
-  })
-
-  const updateTarget = (e) => {
-    setTargetW(e.matches)
-  }
-
-  useIsomorphicLayoutEffect(() => {
-    const media = window.matchMedia(queryStr)
-
-    media.addEventListener('change', updateTarget)
-
-    // clean up
-    return () => media.removeEventListener('change', updateTarget)
-  }, [])
-
-  return targetW
+  return useSyncExternalStore(
+    subscribe,
+    () => window.matchMedia(query).matches,
+    () => false,
+  )
 }
 
 export default useMediaQuerySSR

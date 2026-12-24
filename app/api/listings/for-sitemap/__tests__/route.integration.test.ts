@@ -6,7 +6,9 @@ import { GET } from '../route'
 async function sitemapListings() {
   const response = await GET()
   const { listings } = await response.json()
-  return listings.map((l) => `${l.web.slug}/${l.slug}`).sort()
+  return listings
+    .map((l) => `${l.web.slug}/${l.slug}`)
+    .toSorted((a, b) => a.localeCompare(b))
 }
 
 const indexable = { image: 'https://example.com/hub.png', description: 'Hub' }

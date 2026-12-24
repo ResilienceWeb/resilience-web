@@ -208,9 +208,8 @@ const Actions = () => {
             className="mt-2 w-fit"
             onClick={() => {
               const currentActions = methods.getValues('actions') || []
-              const unusedTypes = actionTypes.filter(
-                (actionType) =>
-                  !currentActions.some((item) => item.type === actionType.id),
+              const unusedTypes = actionTypes.filter((actionType) =>
+                currentActions.every((item) => item.type !== actionType.id),
               )
 
               if (unusedTypes.length > 0) {

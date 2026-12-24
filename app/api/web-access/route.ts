@@ -2,6 +2,7 @@ import type { NextRequest } from 'next/server'
 import * as Sentry from '@sentry/nextjs'
 import { getSessionSafe } from '@auth'
 import { sendEmail } from '@helpers/email'
+import { syncWebMaintainersSegment } from '@helpers/webMaintainersSegment'
 import WebPermissionsRevokedEmail from '@components/emails/WebPermissionsRevokedEmail'
 import {
   getUserWebAccess,
@@ -114,6 +115,7 @@ export async function DELETE(request: NextRequest) {
     }
 
     await removeUserFromWeb(userEmail, targetWebId)
+    await syncWebMaintainersSegment([userEmail])
 
     if (selectedWeb) {
       const webPermissionsRevokedEmail = WebPermissionsRevokedEmail({

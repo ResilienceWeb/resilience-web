@@ -128,7 +128,11 @@ describe('GET /api/tags', () => {
     const response = await getTags(request('/api/tags?web=bristol'))
     const tags = (await response.json()).data
 
-    expect(tags.map((t) => [t.label, t._count.listings]).sort()).toEqual([
+    expect(
+      tags
+        .map((t) => [t.label, t._count.listings])
+        .toSorted((a, b) => a[0].localeCompare(b[0])),
+    ).toEqual([
       ['Bristol only', 0],
       ['Cycling', 0],
       ['Free', 1],

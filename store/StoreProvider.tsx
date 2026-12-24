@@ -8,13 +8,14 @@ const StoreProvider = ({ children }) => {
     undefined,
   )
 
-  const { allowedWebs } = useAllowedWebs()
+  const { allowedWebs, myWebs } = useAllowedWebs()
 
-  const selectedWebId = (() => {
-    if (allowedWebs) {
-      return allowedWebs.find((web) => web.slug === selectedWebSlug)?.id
-    }
-  })()
+  // The user's own webs are known on the first render; the rest only once the
+  // session says they're an admin.
+  const selectedWebId = (
+    myWebs?.find((web) => web.slug === selectedWebSlug) ??
+    allowedWebs?.find((web) => web.slug === selectedWebSlug)
+  )?.id
 
   const value = {
     selectedWebSlug,

@@ -1,9 +1,13 @@
 import { createCategory, createListing, createWeb } from '@/test/factories'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import prisma from '@prisma-rw'
 import getListing from '../getListing.ts'
 
 describe('getListing', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
   it('finds the listing in the web it was asked for', async () => {
     const web = await createWeb({ slug: 'bristol' })
     const category = await createCategory(web.id)
@@ -197,4 +201,22 @@ describe('getListing', () => {
       )
     })
   })
+
+  /**
+   * Scanners probe paths like `/service_account.json` in bursts. Each one used
+   * to cost a database connection, and a burst exhausted the pooler's limit.
+   */
+  it.each([
+    ['cambridge', 'service_account.json'],
+    ['cambridge', 'Makefile'],
+    ['sitemaps', 'main.xml'],
+  ])(
+    'answers %s/%s without querying the database',
+    async (webSlug, listingSlug) => {
+      const findFirst = vi.spyOn(prisma.listingPlacement, 'findFirst')
+
+      expect(await getListing({ webSlug, listingSlug })).toBeNull()
+      expect(findFirst).not.toHaveBeenCalled()
+    },
+  )
 })

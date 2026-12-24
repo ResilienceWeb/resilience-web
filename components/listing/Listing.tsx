@@ -20,6 +20,7 @@ import AlsoOnWebs from '@components/also-on-webs'
 import CategoryTag from '@components/category-tag'
 import { MagicBackButton } from '@components/magic-back-button/MagicBackButton'
 import Item from '@components/main-list/item'
+import ReportListingLink from '@components/report-listing'
 import RichText from '@components/rich-text'
 import ShareButton from '@components/share-button'
 import TagChip from '@components/tag-chip'
@@ -47,6 +48,7 @@ function Listing({ listing, categories }) {
   }, [listing.id, listing.web?.id])
 
   const websiteSanitized = sanitizeLink(listing.website)
+  const editUrl = `${REMOTE_URL}/edit/${listing.web?.slug}/${listing.slug}`
 
   const categoriesIndexesObj = {}
   categories?.map((c, i) => (categoriesIndexesObj[c.label] = i))
@@ -376,12 +378,20 @@ function Listing({ listing, categories }) {
         </MagicBackButton>
 
         {listing.web?.slug && (
-          <Link href={`${REMOTE_URL}/edit/${listing.web.slug}/${listing.slug}`}>
-            <Button variant="purple">
-              <FiEdit className="h-5 w-5" />
-              Edit Listing
-            </Button>
-          </Link>
+          <div className="flex flex-col items-end gap-2 sm:flex-row-reverse sm:items-center sm:gap-4">
+            <Link href={editUrl}>
+              <Button variant="purple">
+                <FiEdit className="h-5 w-5" />
+                Edit Listing
+              </Button>
+            </Link>
+            <ReportListingLink
+              webSlug={listing.web.slug}
+              listingSlug={listing.slug}
+              listingTitle={listing.title}
+              editUrl={editUrl}
+            />
+          </div>
         )}
       </div>
     </div>

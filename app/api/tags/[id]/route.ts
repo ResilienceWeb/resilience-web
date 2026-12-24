@@ -1,6 +1,6 @@
-import { revalidatePath } from 'next/cache'
 import type { NextRequest } from 'next/server'
 import { requireWebEditor } from '@/lib/api-authorization'
+import { findListingPaths, revalidatePaths } from '@/lib/revalidate-pages'
 import * as Sentry from '@sentry/nextjs'
 import prisma from '@prisma-rw'
 import { isSelectableIcon } from '@helpers/icons'
@@ -54,7 +54,12 @@ export async function PATCH(
       },
     })
 
-    revalidatePath(`/${tag.web.slug}`)
+    revalidatePaths([
+      `/${tag.web.slug}`,
+      ...(await findListingPaths({
+        placements: { some: { tags: { some: { id: tagId } } } },
+      })),
+    ])
 
     return Response.json({ data: tag })
   } catch (e) {
@@ -85,6 +90,10 @@ export async function DELETE(
   if (denied) return denied
 
   try {
+    const listingPaths = await findListingPaths({
+      placements: { some: { tags: { some: { id: tagId } } } },
+    })
+
     const tag = await prisma.tag.delete({
       where: {
         id: tagId,
@@ -98,7 +107,7 @@ export async function DELETE(
       },
     })
 
-    revalidatePath(`/${tag.web.slug}`)
+    revalidatePaths([`/${tag.web.slug}`, ...listingPaths])
 
     return Response.json({ data: tag })
   } catch (e) {

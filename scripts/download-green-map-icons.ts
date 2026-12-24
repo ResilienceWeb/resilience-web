@@ -168,7 +168,7 @@ async function main() {
   }
 
   const registry = entries
-    .sort((a, b) => a.name.localeCompare(b.name))
+    .toSorted((a, b) => a.name.localeCompare(b.name))
     .map(({ slug, name, category }) => ({
       slug,
       name,

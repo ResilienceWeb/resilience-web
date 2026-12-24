@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
+import { apiFetch } from '@helpers/api'
 
 async function fetchAdminStats() {
-  const response = await fetch('/api/admin/stats')
-  const responseJson = await response.json()
-  return responseJson.data
+  const { data } = await apiFetch('/api/admin/stats')
+  return data
 }
 
 export default function useAdminStats() {

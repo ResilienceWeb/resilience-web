@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { apiFetch } from '@helpers/api'
 
 async function createCategoryRequest(categoryData) {
   const { label, ...otherProperties } = categoryData
@@ -7,16 +8,10 @@ async function createCategoryRequest(categoryData) {
     ...otherProperties,
   }
 
-  const response = await fetch('/api/categories', {
+  const { category } = await apiFetch('/api/categories', {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json;charset=utf-8',
-    },
-    body: JSON.stringify(categoryDataWithCapitalisedLabel),
+    json: categoryDataWithCapitalisedLabel,
   })
-
-  const data = await response.json()
-  const { category } = data
   return category
 }
 
@@ -25,11 +20,6 @@ export default function useCreateCategory() {
 
   return useMutation({
     mutationFn: createCategoryRequest,
-    onMutate: (newCategory) => {
-      const previousCategories = queryClient.getQueryData(['categories'])
-      queryClient.setQueryData(['categories'], newCategory)
-      return { previousCategories }
-    },
     onSettled: () => {
       void queryClient.invalidateQueries({
         queryKey: ['categories'],

@@ -1,10 +1,10 @@
 import type { Tag } from '@prisma-client'
 import { useQuery } from '@tanstack/react-query'
+import { apiFetch } from '@helpers/api'
 
 async function fetchTagsRequest({ queryKey }) {
   const [_key, { webSlug }] = queryKey
-  const response = await fetch(`/api/tags?web=${webSlug}`)
-  const { data: tags } = await response.json()
+  const { data: tags } = await apiFetch(`/api/tags?web=${webSlug}`)
   return tags.filter((tag) => tag._count.listings > 0)
 }
 

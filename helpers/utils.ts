@@ -17,7 +17,7 @@ export const stringToBoolean = function (value: string): boolean {
 
   if (value === 'false') return false
 
-  throw Error(
+  throw new Error(
     'Invalid input. This function only takes "true" or "false" and converts them to primitive boolean.',
   )
 }
@@ -45,6 +45,13 @@ export const generateSlug = (title: string) => {
     .replace(/--/g, '-')
     .trim()
 }
+
+/**
+ * Whether a URL segment could be a web or listing slug. Pages check this before
+ * querying, so scanner probes like `/service_account.json` never open a database
+ * connection — a burst of them once exhausted the pooler's connection limit.
+ */
+export const isSlug = (segment: string) => /^[a-z0-9-]+$/.test(segment)
 
 export const removeNonAlphaNumeric = (str: string) => {
   return str.replace(/[^\w\s]/gi, '')

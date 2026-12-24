@@ -65,12 +65,12 @@ export const ModelName = {
   ListingSocialMedia: 'ListingSocialMedia',
   ListingAction: 'ListingAction',
   ListingEdit: 'ListingEdit',
+  ListingReport: 'ListingReport',
   ListingLocation: 'ListingLocation',
   WebLocation: 'WebLocation',
-  Permission: 'Permission',
-  Ownership: 'Ownership',
   WebAccess: 'WebAccess',
   WebFeature: 'WebFeature',
+  UserCapability: 'UserCapability',
   ListingAnalyticsDaily: 'ListingAnalyticsDaily',
   WebAnalyticsDaily: 'WebAnalyticsDaily',
   Notification: 'Notification',
@@ -125,6 +125,8 @@ export const UserScalarFieldEnum = {
   banned: 'banned',
   banReason: 'banReason',
   banExpires: 'banExpires',
+  referralSource: 'referralSource',
+  lastSignedInAt: 'lastSignedInAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -180,7 +182,8 @@ export const WebScalarFieldEnum = {
   publishedAt: 'publishedAt',
   image: 'image',
   locationId: 'locationId',
-  deletedAt: 'deletedAt'
+  deletedAt: 'deletedAt',
+  deletionScheduledAt: 'deletionScheduledAt'
 } as const
 
 export type WebScalarFieldEnum = (typeof WebScalarFieldEnum)[keyof typeof WebScalarFieldEnum]
@@ -301,6 +304,24 @@ export const ListingEditScalarFieldEnum = {
 export type ListingEditScalarFieldEnum = (typeof ListingEditScalarFieldEnum)[keyof typeof ListingEditScalarFieldEnum]
 
 
+export const ListingReportScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  listingId: 'listingId',
+  webId: 'webId',
+  reason: 'reason',
+  details: 'details',
+  reporterEmail: 'reporterEmail',
+  status: 'status',
+  closedAt: 'closedAt',
+  closedById: 'closedById',
+  closingNote: 'closingNote'
+} as const
+
+export type ListingReportScalarFieldEnum = (typeof ListingReportScalarFieldEnum)[keyof typeof ListingReportScalarFieldEnum]
+
+
 export const ListingLocationScalarFieldEnum = {
   id: 'id',
   createdAt: 'createdAt',
@@ -326,26 +347,6 @@ export const WebLocationScalarFieldEnum = {
 export type WebLocationScalarFieldEnum = (typeof WebLocationScalarFieldEnum)[keyof typeof WebLocationScalarFieldEnum]
 
 
-export const PermissionScalarFieldEnum = {
-  id: 'id',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt',
-  email: 'email'
-} as const
-
-export type PermissionScalarFieldEnum = (typeof PermissionScalarFieldEnum)[keyof typeof PermissionScalarFieldEnum]
-
-
-export const OwnershipScalarFieldEnum = {
-  id: 'id',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt',
-  email: 'email'
-} as const
-
-export type OwnershipScalarFieldEnum = (typeof OwnershipScalarFieldEnum)[keyof typeof OwnershipScalarFieldEnum]
-
-
 export const WebAccessScalarFieldEnum = {
   id: 'id',
   createdAt: 'createdAt',
@@ -368,6 +369,16 @@ export const WebFeatureScalarFieldEnum = {
 } as const
 
 export type WebFeatureScalarFieldEnum = (typeof WebFeatureScalarFieldEnum)[keyof typeof WebFeatureScalarFieldEnum]
+
+
+export const UserCapabilityScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  userId: 'userId',
+  capability: 'capability'
+} as const
+
+export type UserCapabilityScalarFieldEnum = (typeof UserCapabilityScalarFieldEnum)[keyof typeof UserCapabilityScalarFieldEnum]
 
 
 export const ListingAnalyticsDailyScalarFieldEnum = {

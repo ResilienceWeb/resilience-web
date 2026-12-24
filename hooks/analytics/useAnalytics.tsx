@@ -1,12 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
+import { apiFetch } from '@helpers/api'
 import { useAppContext } from '@store/hooks'
 
 async function fetchAnalytics(webSlug: string, period: number) {
-  const response = await fetch(
+  const { data } = await apiFetch(
     `/api/analytics/listings?webSlug=${webSlug}&period=${period}`,
   )
-  const responseJson = await response.json()
-  return responseJson.data
+  return data
 }
 
 export default function useAnalytics({

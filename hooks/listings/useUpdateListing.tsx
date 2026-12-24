@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { apiFetch } from '@helpers/api'
 import { captureEvent } from '@helpers/posthog'
 import { useAppContext } from '@store/hooks'
 
@@ -12,13 +13,10 @@ async function updateListingRequest(listingData) {
     }
   })
 
-  const response = await fetch(`/api/listings/${listingData.slug}`, {
+  const { listing } = await apiFetch(`/api/listings/${listingData.slug}`, {
     method: 'PUT',
     body: formData,
   })
-
-  const data = await response.json()
-  const { listing } = data
   return listing
 }
 
@@ -34,12 +32,12 @@ export default function useUpdateListing() {
         webSlug,
       })
     },
-    onSettled: (updatedListing) => {
+    onSettled: (updatedListing, _error, variables) => {
       queryClient.invalidateQueries({
         queryKey: [
           'listings',
           'detail',
-          { webSlug, listingSlug: updatedListing.slug },
+          { webSlug, listingSlug: updatedListing?.slug ?? variables.slug },
         ],
       })
       queryClient.invalidateQueries({

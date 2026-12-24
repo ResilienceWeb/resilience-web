@@ -3,6 +3,7 @@ import * as Sentry from '@sentry/nextjs'
 import prisma from '@prisma-rw'
 import { getSessionSafe } from '@auth'
 import { isSubscribed, subscribe, unsubscribe } from '@helpers/mailingList'
+import { syncWebMaintainersSegment } from '@helpers/webMaintainersSegment'
 
 export async function GET(request: NextRequest) {
   try {
@@ -22,10 +23,15 @@ export async function GET(request: NextRequest) {
 
     const user = await prisma.user.findUnique({
       where: { email: session.user.email },
+      include: { capabilities: { select: { capability: true } } },
     })
 
     return Response.json({
-      data: { ...user, subscribed: subscribedToMailingList },
+      data: {
+        ...user,
+        capabilities: (user?.capabilities ?? []).map((c) => c.capability),
+        subscribed: subscribedToMailingList,
+      },
     })
   } catch (e) {
     console.error(`[RW] Unable to get user - ${e}`)
@@ -61,6 +67,7 @@ export async function PATCH(request: NextRequest) {
 
     if (requestBody.subscribed) {
       await subscribe(session.user.email, updatedUser.name)
+      await syncWebMaintainersSegment([session.user.email])
 
       return Response.json({
         data: {

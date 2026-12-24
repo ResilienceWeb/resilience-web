@@ -123,12 +123,12 @@ export function validateRequiredFieldsMapped(
   columnMapping: Record<string, string | null>,
 ): { valid: boolean; missingFields: string[] } {
   const requiredFields = ['name', 'description', 'category']
-  const mappedFields = Object.values(columnMapping).filter(
-    (field) => field !== null,
+  const mappedFields = new Set(
+    Object.values(columnMapping).filter((field) => field !== null),
   )
 
   const missingFields = requiredFields.filter(
-    (field) => !mappedFields.includes(field),
+    (field) => !mappedFields.has(field),
   )
 
   return {

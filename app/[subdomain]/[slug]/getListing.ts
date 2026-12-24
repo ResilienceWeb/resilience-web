@@ -1,6 +1,6 @@
 import { cache } from 'react'
 import prisma from '@prisma-rw'
-import { exclude } from '@helpers/utils'
+import { exclude, isSlug } from '@helpers/utils'
 import {
   canonicalPlacement,
   listingPagePlacements,
@@ -40,7 +40,7 @@ export function placementLinks(
 export function sortCategoriesByLabel<T extends { label: string }>(
   categories: T[] = [],
 ): T[] {
-  return [...categories].sort((a, b) => {
+  return categories.toSorted((a, b) => {
     if (a.label < b.label) return -1
     if (a.label > b.label) return 1
     return 0
@@ -58,6 +58,10 @@ const getListing = cache(async function getListing({
   webSlug: string
   listingSlug: string
 }) {
+  if (!isSlug(webSlug) || !isSlug(listingSlug)) {
+    return null
+  }
+
   if (isBuildTime()) {
     const cached = getListingFromCache(webSlug, listingSlug)
     if (cached) {

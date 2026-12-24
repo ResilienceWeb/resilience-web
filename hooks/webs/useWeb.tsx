@@ -1,12 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
+import { apiFetch } from '@helpers/api'
 
 async function fetchWebRequest({ queryKey }) {
   const [_key, { webSlug, withAdminInfo }] = queryKey
-  const response = await fetch(
+  const { web } = await apiFetch(
     `/api/webs/${webSlug}?withListings=true&withAdminInfo=${withAdminInfo}`,
   )
-  const data = await response.json()
-  const { web } = data
   return web
 }
 
