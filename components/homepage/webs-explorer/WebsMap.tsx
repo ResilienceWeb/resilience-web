@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { MapContainer, TileLayer, ZoomControl, useMap } from 'react-leaflet'
 import { getImageProps } from 'next/image'
 import L from 'leaflet'
@@ -36,9 +36,7 @@ type WebMarker = L.Marker & { web: HomepageWeb }
 // leaflet.markercluster 2 ships types written for Leaflet 2, which don't line
 // up with @types/leaflet for 1.9; the runtime classes work with both.
 const asLeafletGroup = (group: ClusterGroup) =>
-  group as unknown as L.FeatureGroup & {
-    zoomToShowLayer: (layer: L.Layer, callback?: () => void) => void
-  }
+  group as unknown as L.FeatureGroup
 
 // Web images are wide (around 2:1), so a round marker cropped from one needs
 // a file about twice the marker's width; `getImageProps` hands back the 2x
@@ -53,15 +51,25 @@ function listingCountLabel(web: HomepageWeb) {
   return `${count.toLocaleString('en-GB')} listing${count === 1 ? '' : 's'}`
 }
 
-function webIcon(web: HomepageWeb, active: boolean) {
+function webIcon(web: HomepageWeb) {
   return L.divIcon({
-    html: `<div class="web-marker${active ? ' web-marker--active' : ''}"><img src="${escapeHtml(imageUrl(web.image, MARKER_IMAGE_WIDTH))}" alt="" /></div><span class="web-marker__label">${escapeHtml(web.title)}</span>`,
+    html: `<div class="web-marker"><img src="${escapeHtml(imageUrl(web.image, MARKER_IMAGE_WIDTH))}" alt="" /></div><span class="web-marker__label">${escapeHtml(web.title)}</span>`,
     className: 'web-marker-icon',
     iconSize: [44, 44],
     iconAnchor: [22, 22],
     popupAnchor: [0, -24],
     tooltipAnchor: [0, -24],
   })
+}
+
+// Changes the icon already on the map: replacing it would reload the photo and
+// skip the transition
+function setHighlighted(marker: WebMarker | undefined, highlighted: boolean) {
+  marker
+    ?.getElement()
+    ?.querySelector('.web-marker')
+    ?.classList.toggle('web-marker--active', highlighted)
+  marker?.setZIndexOffset(highlighted ? 1000 : 0)
 }
 
 // A small fan of the clustered webs' photos with a count, so webs that sit
@@ -117,8 +125,7 @@ function WebMarkers({
 }: WebsMapProps) {
   const map = useMap()
   const markersRef = useRef(new Map<string, WebMarker>())
-  const groupRef = useRef<ReturnType<typeof asLeafletGroup> | null>(null)
-  const [ready, setReady] = useState(false)
+  const highlightedRef = useRef(new Set<string | null>())
 
   // Markers are built once per set of webs, so the handlers read the latest
   // callbacks through a ref rather than rebuilding every marker on render
@@ -128,7 +135,7 @@ function WebMarkers({
   }, [onSelect, onDeselect])
 
   useEffect(() => {
-    let group: ReturnType<typeof asLeafletGroup> | null = null
+    let group: L.FeatureGroup | null = null
     let cancelled = false
     const markers = markersRef.current
 
@@ -149,7 +156,7 @@ function WebMarkers({
         const marker = L.marker(
           [web.location.latitude, web.location.longitude],
           {
-            icon: webIcon(web, false),
+            icon: webIcon(web),
             title: web.title,
             alt: web.title,
             riseOnHover: true,
@@ -167,6 +174,10 @@ function WebMarkers({
             minWidth: 260,
             maxWidth: 260,
           })
+          // Leaving a cluster or coming back into view gives it a new icon
+          .on('add', () =>
+            setHighlighted(marker, highlightedRef.current.has(web.slug)),
+          )
           .on('popupopen', () => {
             marker.closeTooltip()
             handlersRef.current.onSelect(web.slug)
@@ -181,8 +192,6 @@ function WebMarkers({
       if (webs.length > 0) {
         map.fitBounds(group.getBounds(), { padding: FIT_PADDING, maxZoom: 9 })
       }
-      groupRef.current = group
-      setReady(true)
     }
 
     setup()
@@ -190,25 +199,23 @@ function WebMarkers({
     return () => {
       cancelled = true
       markers.clear()
-      groupRef.current = null
       if (group) map.removeLayer(group)
     }
   }, [map, webs])
 
   useEffect(() => {
-    markersRef.current.forEach((marker, slug) => {
-      const active = slug === activeSlug || slug === selectedSlug
-      marker.setIcon(webIcon(marker.web, active))
-      marker.setZIndexOffset(active ? 1000 : 0)
+    const previous = highlightedRef.current
+    const next = new Set([activeSlug, selectedSlug])
+    highlightedRef.current = next
+
+    previous.forEach((slug) => {
+      if (!next.has(slug)) setHighlighted(markersRef.current.get(slug), false)
     })
-  }, [activeSlug, selectedSlug, ready])
-
-  useEffect(() => {
-    const marker = selectedSlug && markersRef.current.get(selectedSlug)
-    if (!ready || !marker || marker.isPopupOpen()) return
-
-    groupRef.current?.zoomToShowLayer(marker, () => marker.openPopup())
-  }, [selectedSlug, ready])
+    next.forEach((slug) => {
+      if (!previous.has(slug))
+        setHighlighted(markersRef.current.get(slug), true)
+    })
+  }, [activeSlug, selectedSlug])
 
   useEffect(() => {
     const container = map.getContainer()

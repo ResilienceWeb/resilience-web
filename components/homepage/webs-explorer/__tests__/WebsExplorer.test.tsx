@@ -89,15 +89,4 @@ describe('finding a web on the homepage', () => {
 
     expect(screen.getByText(/No webs match “atlantis”/)).toBeInTheDocument()
   })
-
-  it('only offers to show webs on the map when they have a location', () => {
-    renderPage(<WebsExplorer webs={WEBS} />)
-
-    expect(
-      screen.getByRole('button', { name: 'Show Bristol on the map' }),
-    ).toBeInTheDocument()
-    expect(
-      screen.queryByRole('button', { name: /Show Anglia Ruskin University/ }),
-    ).not.toBeInTheDocument()
-  })
 })

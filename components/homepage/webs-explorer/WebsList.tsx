@@ -3,18 +3,13 @@
 import { useEffect, useRef } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { MapPin, Plus, Search } from 'lucide-react'
+import { Plus, Search } from 'lucide-react'
 import { getWebUrl } from '@helpers/config'
 import { captureEvent } from '@helpers/posthog'
 import { cn } from '@components/lib/utils'
 import { Badge } from '@components/ui/badge'
 import { Input } from '@components/ui/input'
-import {
-  type HomepageWeb,
-  hasMapLocation,
-  isNewWeb,
-  shortPlaceName,
-} from '../webs'
+import { type HomepageWeb, isNewWeb, shortPlaceName } from '../webs'
 
 interface WebsListProps {
   webs: HomepageWeb[]
@@ -23,7 +18,6 @@ interface WebsListProps {
   activeSlug: string | null
   selectedSlug: string | null
   onHover: (slug: string | null) => void
-  onShowOnMap: (slug: string) => void
   className?: string
 }
 
@@ -34,7 +28,6 @@ export default function WebsList({
   activeSlug,
   selectedSlug,
   onHover,
-  onShowOnMap,
   className,
 }: WebsListProps) {
   const listRef = useRef<HTMLUListElement>(null)
@@ -88,7 +81,6 @@ export default function WebsList({
               web={web}
               highlighted={web.slug === activeSlug || web.slug === selectedSlug}
               onHover={onHover}
-              onShowOnMap={onShowOnMap}
             />
           ))}
         </ul>
@@ -121,12 +113,10 @@ function WebItem({
   web,
   highlighted,
   onHover,
-  onShowOnMap,
 }: {
   web: HomepageWeb
   highlighted: boolean
   onHover: (slug: string | null) => void
-  onShowOnMap: (slug: string) => void
 }) {
   const listingCount = web._count?.listings ?? 0
 
@@ -177,18 +167,6 @@ function WebItem({
           {listingCount === 1 ? '' : 's'}
         </p>
       </div>
-
-      {hasMapLocation(web) && (
-        <button
-          type="button"
-          aria-label={`Show ${web.title} on the map`}
-          title="Show on the map"
-          onClick={() => onShowOnMap(web.slug)}
-          className="relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-white hover:text-primary hover:shadow-sm focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
-        >
-          <MapPin className="h-4 w-4" />
-        </button>
-      )}
     </li>
   )
 }
