@@ -72,6 +72,7 @@ const getListing = cache(async function getListing({
   const placement = await prisma.listingPlacement.findFirst({
     where: {
       slug: listingSlug,
+      listing: { pending: false },
       web: {
         deletedAt: null,
         ...(webSlug ? { slug: webSlug } : {}),
@@ -89,6 +90,7 @@ const getListing = cache(async function getListing({
       category: { select: { id: true, color: true, label: true, icon: true } },
       tags: { select: { id: true, label: true, icon: true } },
       listing: {
+        omit: { notes: true, proposerId: true },
         include: {
           socials: true,
           actions: true,
@@ -161,7 +163,7 @@ const getListing = cache(async function getListing({
       .filter((r): r is NonNullable<typeof r> => r !== null),
   }
 
-  const listing = exclude(flattened, ['createdAt', 'updatedAt', 'notes'])
+  const listing = exclude(flattened, ['createdAt', 'updatedAt'])
 
   return listing as Listing
 })

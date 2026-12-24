@@ -1,9 +1,5 @@
 import type { NextRequest } from 'next/server'
-import {
-  callerCanEditWeb,
-  getCaller,
-  requireWebEditor,
-} from '@/lib/api-authorization'
+import { requireWebEditor } from '@/lib/api-authorization'
 import { parseListingForm } from '@/lib/listing-form/parse'
 import { findListingPaths, revalidatePaths } from '@/lib/revalidate-pages'
 import { Prisma } from '@prisma-client'
@@ -66,32 +62,26 @@ export async function GET(
       },
     })
 
-    if (!listingRaw) {
+    // Pick the placement matching the current web context so flattenListingPlacement
+    // hoists the right slug/category/tags onto the listing.
+    const matchingPlacement = listingRaw?.placements.find(
+      (p) => p.slug === slug && (!webSlug || p.web.slug === webSlug),
+    )
+    if (!listingRaw || !matchingPlacement) {
       return Response.json({ listing: null })
     }
 
-    // Pick the placement matching the current web context so flattenListingPlacement
-    // hoists the right slug/category/tags onto the listing.
-    const matchingPlacement = listingRaw.placements.find(
-      (p) => p.slug === slug && (!webSlug || p.web.slug === webSlug),
-    )
-    const otherPlacements = listingRaw.placements.filter(
-      (p) => p.id !== matchingPlacement?.id,
-    )
+    // Carries who proposed the listing, and answers for pending ones too.
+    const denied = await requireWebEditor(request, matchingPlacement.webId)
+    if (denied) return denied
 
-    // Anyone can read a listing here, but only the web's team may see who
-    // proposed it.
-    const canSeeProposer =
-      matchingPlacement !== undefined &&
-      (await callerCanEditWeb(
-        await getCaller(request),
-        matchingPlacement.webId,
-      ))
+    const otherPlacements = listingRaw.placements.filter(
+      (p) => p.id !== matchingPlacement.id,
+    )
 
     const flattened = flattenListingPlacement({
       ...listingRaw,
-      proposer: canSeeProposer ? listingRaw.proposer : null,
-      placements: matchingPlacement ? [matchingPlacement] : [],
+      placements: [matchingPlacement],
     })
 
     const listingWithoutRedundantFields = exclude(

@@ -52,6 +52,7 @@ describe('GET /api/listings/[slug]', () => {
   // A web whose slug merely contains another's ("south-cambridgeshire" holds
   // "cambridge") once matched too, so the admin form loaded that web's listing.
   it('returns the listing in the named web, not one whose slug contains it', async () => {
+    signInAs({ id: 'admin', email: 'admin@example.com', role: 'admin' })
     const cambridge = await createWeb({ slug: 'cambridge' })
     const southCambs = await createWeb({ slug: 'south-cambridgeshire' })
     await createListing(southCambs.id, {

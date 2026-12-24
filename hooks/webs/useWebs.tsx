@@ -11,7 +11,7 @@ export type WebJson = Omit<Web, WebDates> & {
   deletionScheduledAt: string | null
 }
 
-export type WebListItem = WebJson & {
+export type WebListItem = Omit<WebJson, 'contactEmail'> & {
   listings: { id: number; webId: number; updatedAt: string }[]
   /** Only sent with `withAdminInfo`. */
   features?: WebFeature[]
@@ -21,7 +21,7 @@ export type WebListItem = WebJson & {
 
 async function fetchWebsRequest(withAdminInfo: boolean) {
   const { data: webs } = await apiFetch<{ data: WebListItem[] }>(
-    `/api/webs?withListings=true&withAdminInfo=${withAdminInfo}`,
+    `/api/webs?withAdminInfo=${withAdminInfo}`,
   )
   return webs || []
 }

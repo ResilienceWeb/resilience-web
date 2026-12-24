@@ -43,7 +43,8 @@ describe('GET /api/webs/[slug]', () => {
     expect(response.status).toBe(404)
   })
 
-  it('flattens placements into listing-shaped objects when asked', async () => {
+  it('flattens placements into listing-shaped objects for its team', async () => {
+    signInAs({ id: 'admin', email: 'admin@example.com', role: 'admin' })
     const web = await createWeb({ slug: 'bristol' })
     await createListing(web.id, { title: 'Food Hub', slug: 'food-hub' })
 

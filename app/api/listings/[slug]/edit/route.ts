@@ -30,16 +30,16 @@ export async function GET(
     const listingEdits = await getListingEdits(slug, webSlug ?? undefined)
 
     // Anyone signed in can ask whether an edit is waiting, but only the web's
-    // team may see who suggested it.
+    // team may see what it says and who suggested it.
     const [firstEdit] = listingEdits
-    const canSeeUser =
+    const canSeeEdits =
       firstEdit !== undefined &&
       (await callerCanEditWeb(session.user, firstEdit.webId))
 
     return Response.json({
-      listingEdits: canSeeUser
+      listingEdits: canSeeEdits
         ? listingEdits
-        : listingEdits.map((edit) => ({ ...edit, user: null })),
+        : listingEdits.map(({ id }) => ({ id })),
     })
   } catch (e) {
     console.error(`[RW] Unable to get listing edits - ${e}`)

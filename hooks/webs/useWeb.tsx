@@ -13,7 +13,7 @@ type WebDetail = WebJson & {
     location: { latitude: number | null; longitude: number | null } | null
   }[]
   features: WebFeature[]
-  relations: WebJson[]
+  relations: Omit<WebJson, 'contactEmail'>[]
   location: WebLocation | null
   /** Only sent with `withAdminInfo`, to people who can edit the web. */
   webAccess?: (WebAccess & { user: Pick<User, 'id' | 'name' | 'role'> })[]
