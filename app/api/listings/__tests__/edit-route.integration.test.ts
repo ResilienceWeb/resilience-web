@@ -72,6 +72,24 @@ describe('DELETE /api/listings/[slug]/edit', () => {
     expect(await prisma.listingEdit.count()).toBe(0)
   })
 
+  it('removes the pending edit, not one accepted earlier', async () => {
+    const web = await createWeb({ slug: 'bristol' })
+    const listing = await createListing(web.id, { slug: 'food-hub' })
+    const proposer = await createUser()
+    const accepted = await createListingEdit(web.id, listing.id, proposer.id, {
+      accepted: true,
+    })
+    await createListingEdit(web.id, listing.id, proposer.id)
+    const { user } = await createUserWithWebAccess(web.id, WebRole.EDITOR)
+    signInAs({ id: user.id, email: user.email })
+
+    const response = await rejectEdit('food-hub', 'bristol')
+
+    expect(response.status).toBe(200)
+    const remaining = await prisma.listingEdit.findMany()
+    expect(remaining.map((edit) => edit.id)).toEqual([accepted.id])
+  })
+
   it('lets a global admin reject it', async () => {
     await setup()
     const admin = await createUser({ role: 'admin' })

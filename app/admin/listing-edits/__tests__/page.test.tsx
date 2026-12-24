@@ -1,14 +1,16 @@
+import { listing } from '@/test/fixtures/listing'
+import { stubListings } from '@/test/msw/handlers'
 import { server } from '@/test/msw/server'
 import { renderPage } from '@/test/render'
 import { screen, within } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
-import { describe, expect, it } from 'vitest'
-import ListingEditsPage from '../page.tsx'
+import { beforeEach, describe, expect, it } from 'vitest'
+import SuggestionsPage from '../page.tsx'
 
 /**
- * The web's queue of suggested edits. Each pending suggestion has to lead
- * somewhere the team can accept or reject it, otherwise it sits here and
- * keeps the listing locked.
+ * The web's queue of proposed listings and suggested edits. Each one waiting
+ * has to lead somewhere the team can act on it, otherwise it sits here, and a
+ * suggested edit keeps its listing locked.
  */
 
 function stubListingEditsForWeb(listingEdits: unknown[]) {
@@ -31,11 +33,34 @@ const edit = (overrides: Record<string, unknown>) => ({
 const rowFor = async (title: string) =>
   (await screen.findByText(title)).closest('tr') as HTMLElement
 
+beforeEach(() => {
+  server.use(stubListings([]))
+})
+
+describe('proposed listings', () => {
+  it('links each one to its review screen, leaving out published listings', async () => {
+    stubListingEditsForWeb([])
+    server.use(
+      stubListings([
+        listing({ id: 1, title: 'Repair Cafe', pending: true }),
+        listing({ id: 2, title: 'Wild Swimming' }),
+      ]),
+    )
+
+    renderPage(<SuggestionsPage />, { selectedWeb: { slug: 'bristol' } })
+
+    expect(
+      within(await rowFor('Repair Cafe')).getByRole('link', { name: 'Review' }),
+    ).toHaveAttribute('href', '/admin/listings/repair-cafe')
+    expect(screen.queryByText('Wild Swimming')).not.toBeInTheDocument()
+  })
+})
+
 describe('suggested edits', () => {
   it('links a pending suggestion to its review screen', async () => {
     stubListingEditsForWeb([edit({})])
 
-    renderPage(<ListingEditsPage />, { selectedWeb: { slug: 'bristol' } })
+    renderPage(<SuggestionsPage />, { selectedWeb: { slug: 'bristol' } })
 
     const review = within(await rowFor('Bike Kitchen')).getByRole('link', {
       name: 'Review',
@@ -46,7 +71,7 @@ describe('suggested edits', () => {
   it('has nothing to review once a suggestion is accepted', async () => {
     stubListingEditsForWeb([edit({ accepted: true })])
 
-    renderPage(<ListingEditsPage />, { selectedWeb: { slug: 'bristol' } })
+    renderPage(<SuggestionsPage />, { selectedWeb: { slug: 'bristol' } })
 
     expect(
       within(await rowFor('Bike Kitchen')).queryByRole('link'),

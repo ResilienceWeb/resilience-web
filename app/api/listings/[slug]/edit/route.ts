@@ -248,8 +248,10 @@ export async function DELETE(
     const denied = await requireWebEditor(request, placement.webId)
     if (denied) return denied
 
+    // Accepted edits are kept as history, so a listing can have several.
     const listingEdit = await prisma.listingEdit.findFirst({
       where: {
+        accepted: false,
         listingId: placement.listingId,
         webId: placement.webId,
       },

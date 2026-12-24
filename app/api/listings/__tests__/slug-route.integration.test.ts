@@ -69,6 +69,48 @@ describe('GET /api/listings/[slug]', () => {
 
     expect(found.id).toBe(listing.id)
   })
+
+  describe('who proposed it', () => {
+    const proposedListing = async () => {
+      const web = await createWeb({ slug: 'bristol' })
+      const listing = await createListing(web.id, { slug: 'food-hub' })
+      const proposer = await createUser()
+      await prisma.listing.update({
+        where: { id: listing.id },
+        data: { pending: true, proposerId: proposer.id },
+      })
+      return { web, proposer }
+    }
+
+    it('is hidden from visitors and from editors of other webs', async () => {
+      const { proposer } = await proposedListing()
+
+      expect(await (await get('food-hub', 'bristol')).text()).not.toContain(
+        proposer.email,
+      )
+
+      const otherWeb = await createWeb({ slug: 'cambridge' })
+      const { user } = await createUserWithWebAccess(
+        otherWeb.id,
+        WebRole.EDITOR,
+      )
+      signInAs({ id: user.id, email: user.email })
+
+      expect(await (await get('food-hub', 'bristol')).text()).not.toContain(
+        proposer.email,
+      )
+    })
+
+    it("gives the web's editors the email address and nothing more", async () => {
+      const { web, proposer } = await proposedListing()
+      const { user } = await createUserWithWebAccess(web.id, WebRole.EDITOR)
+      signInAs({ id: user.id, email: user.email })
+
+      const { listing } = await (await get('food-hub', 'bristol')).json()
+
+      expect(listing.proposer).toEqual({ email: proposer.email })
+    })
+  })
 })
 
 describe('PUT /api/listings/[slug]', () => {

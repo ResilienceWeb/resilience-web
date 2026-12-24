@@ -1,5 +1,9 @@
 import type { NextRequest } from 'next/server'
-import { requireWebEditor } from '@/lib/api-authorization'
+import {
+  callerCanEditWeb,
+  getCaller,
+  requireWebEditor,
+} from '@/lib/api-authorization'
 import { parseListingForm } from '@/lib/listing-form/parse'
 import { findListingPaths, revalidatePaths } from '@/lib/revalidate-pages'
 import { Prisma } from '@prisma-client'
@@ -37,7 +41,7 @@ export async function GET(
       include: {
         socials: true,
         actions: true,
-        proposer: true,
+        proposer: { select: { email: true } },
         location: true,
         placements: {
           include: {
@@ -75,8 +79,18 @@ export async function GET(
       (p) => p.id !== matchingPlacement?.id,
     )
 
+    // Anyone can read a listing here, but only the web's team may see who
+    // proposed it.
+    const canSeeProposer =
+      matchingPlacement !== undefined &&
+      (await callerCanEditWeb(
+        await getCaller(request),
+        matchingPlacement.webId,
+      ))
+
     const flattened = flattenListingPlacement({
       ...listingRaw,
+      proposer: canSeeProposer ? listingRaw.proposer : null,
       placements: matchingPlacement ? [matchingPlacement] : [],
     })
 
@@ -342,7 +356,7 @@ export async function PUT(request: NextRequest) {
       include: {
         socials: true,
         actions: true,
-        proposer: true,
+        proposer: { select: { email: true } },
         location: {
           select: { latitude: true, longitude: true, description: true },
         },
