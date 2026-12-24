@@ -15,8 +15,8 @@ type WebDetail = WebJson & {
   features: WebFeature[]
   relations: WebJson[]
   location: WebLocation | null
-  /** The user is only sent with `withAdminInfo`. */
-  webAccess: (WebAccess & { user?: User })[]
+  /** Only sent with `withAdminInfo`, to people who can edit the web. */
+  webAccess?: (WebAccess & { user: Pick<User, 'id' | 'name' | 'role'> })[]
 }
 
 async function fetchWebRequest(webSlug: string, withAdminInfo: boolean) {

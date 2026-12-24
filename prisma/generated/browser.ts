@@ -110,6 +110,12 @@ export type WebLocation = Prisma.WebLocationModel
  */
 export type WebAccess = Prisma.WebAccessModel
 /**
+ * Model WebInvite
+ * Someone without an account asked to join a web's team. Becomes a WebAccess,
+ * and is deleted, when they first sign in.
+ */
+export type WebInvite = Prisma.WebInviteModel
+/**
  * Model WebFeature
  * 
  */

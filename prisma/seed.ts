@@ -78,7 +78,6 @@ interface SeedWeb {
 const users = {
   admin: TEST_USER_EMAIL,
   cambridgeEditor: 'editor@example.com',
-  invited: 'invited@example.com',
   durhamOwner: 'durham-owner@example.com',
   bristolOwner: 'bristol-owner@example.com',
   member: 'member@example.com',
@@ -681,7 +680,6 @@ const webAccess: { email: string; webSlug: string; role: WebRole }[] = [
   { email: users.admin, webSlug: 'cambridge', role: WebRole.OWNER },
   { email: users.admin, webSlug: 'durham', role: WebRole.EDITOR },
   { email: users.cambridgeEditor, webSlug: 'cambridge', role: WebRole.EDITOR },
-  { email: users.invited, webSlug: 'cambridge', role: WebRole.EDITOR },
   { email: users.durhamOwner, webSlug: 'durham', role: WebRole.OWNER },
   { email: users.durhamOwner, webSlug: 'brighton', role: WebRole.OWNER },
   { email: users.durhamOwner, webSlug: 'leeds', role: WebRole.OWNER },
@@ -703,8 +701,6 @@ async function seedUsers() {
         name: 'Erin Editor',
         createdAt: daysAgo(200),
       },
-      // Invited to a web but never signed in, so shown as "Invite pending".
-      { email: users.invited, emailVerified: false, createdAt: daysAgo(3) },
       {
         email: users.durhamOwner,
         name: 'Dana Durham',
@@ -1100,6 +1096,17 @@ async function populateSeedData() {
       role,
       webId: lookUp(seededWebs, webSlug).id,
     })),
+  })
+
+  // Never signed in, so has no account and shows as "Invite pending".
+  await prisma.webInvite.create({
+    data: {
+      email: 'invited@example.com',
+      role: WebRole.EDITOR,
+      webId: lookUp(seededWebs, 'cambridge').id,
+      invitedById: lookUp(userIds, users.admin),
+      createdAt: daysAgo(3),
+    },
   })
 
   await seedListingEdits(listingIds, seededWebs, userIds)

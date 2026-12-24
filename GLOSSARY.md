@@ -46,6 +46,12 @@ _Avoid_: Deleted tag, archived tag
 A tag a web's editors create for their own web, with no meaning outside it.
 _Avoid_: Custom tag, local tag
 
+### Teams
+
+**Invite**:
+An offer to join a web's team, as an owner or editor, sent to someone without an account. It becomes access to the web when they first sign in with that address; until then no account exists for them. Someone who already has an account is added to the team straight away instead.
+_Avoid_: Pending user, unverified user
+
 ### Web lifecycle
 
 **Team activity**:

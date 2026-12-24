@@ -1,4 +1,5 @@
 import type { NextRequest } from 'next/server'
+import { requireWebEditor } from '@/lib/api-authorization'
 import * as Sentry from '@sentry/nextjs'
 import { getSessionSafe } from '@auth'
 import { sendEmail } from '@helpers/email'
@@ -11,6 +12,7 @@ import {
   removeUserFromWeb,
   isUserOwnerOfWeb,
 } from '@db/webAccessRepository'
+import { getWebInvites } from '@db/webInviteRepository'
 import { getWebById, getWebBySlug } from '@db/webRepository'
 
 export async function GET(request: NextRequest) {
@@ -29,8 +31,19 @@ export async function GET(request: NextRequest) {
     const userEmail = searchParams.get('email')
 
     if (webSlug) {
-      const webAccess = await getWebAllUserAccessBySlug(webSlug)
-      return Response.json({ webAccess })
+      const web = await getWebBySlug(webSlug)
+      if (!web) {
+        return Response.json({ error: 'Web not found' }, { status: 404 })
+      }
+
+      const denied = await requireWebEditor(request, web.id)
+      if (denied) return denied
+
+      const [webAccess, invites] = await Promise.all([
+        getWebAllUserAccessBySlug(webSlug),
+        getWebInvites(web.id),
+      ])
+      return Response.json({ webAccess, invites })
     }
 
     if (userEmail) {

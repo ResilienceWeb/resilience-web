@@ -415,6 +415,7 @@ export const ModelName = {
   ListingLocation: 'ListingLocation',
   WebLocation: 'WebLocation',
   WebAccess: 'WebAccess',
+  WebInvite: 'WebInvite',
   WebFeature: 'WebFeature',
   UserCapability: 'UserCapability',
   ListingAnalyticsDaily: 'ListingAnalyticsDaily',
@@ -438,7 +439,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "account" | "user" | "session" | "verification" | "verificationToken" | "web" | "category" | "tag" | "webSharedTag" | "listing" | "listingPlacement" | "listingSocialMedia" | "listingAction" | "listingEdit" | "listingReport" | "listingLocation" | "webLocation" | "webAccess" | "webFeature" | "userCapability" | "listingAnalyticsDaily" | "webAnalyticsDaily" | "notification" | "notificationReceipt" | "notificationWeb" | "rateLimit"
+    modelProps: "account" | "user" | "session" | "verification" | "verificationToken" | "web" | "category" | "tag" | "webSharedTag" | "listing" | "listingPlacement" | "listingSocialMedia" | "listingAction" | "listingEdit" | "listingReport" | "listingLocation" | "webLocation" | "webAccess" | "webInvite" | "webFeature" | "userCapability" | "listingAnalyticsDaily" | "webAnalyticsDaily" | "notification" | "notificationReceipt" | "notificationWeb" | "rateLimit"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1774,6 +1775,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    WebInvite: {
+      payload: Prisma.$WebInvitePayload<ExtArgs>
+      fields: Prisma.WebInviteFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.WebInviteFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebInvitePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.WebInviteFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebInvitePayload>
+        }
+        findFirst: {
+          args: Prisma.WebInviteFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebInvitePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.WebInviteFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebInvitePayload>
+        }
+        findMany: {
+          args: Prisma.WebInviteFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebInvitePayload>[]
+        }
+        create: {
+          args: Prisma.WebInviteCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebInvitePayload>
+        }
+        createMany: {
+          args: Prisma.WebInviteCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.WebInviteCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebInvitePayload>[]
+        }
+        delete: {
+          args: Prisma.WebInviteDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebInvitePayload>
+        }
+        update: {
+          args: Prisma.WebInviteUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebInvitePayload>
+        }
+        deleteMany: {
+          args: Prisma.WebInviteDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.WebInviteUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.WebInviteUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebInvitePayload>[]
+        }
+        upsert: {
+          args: Prisma.WebInviteUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebInvitePayload>
+        }
+        aggregate: {
+          args: Prisma.WebInviteAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateWebInvite>
+        }
+        groupBy: {
+          args: Prisma.WebInviteGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WebInviteGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.WebInviteCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WebInviteCountAggregateOutputType> | number
+        }
+      }
+    }
     WebFeature: {
       payload: Prisma.$WebFeaturePayload<ExtArgs>
       fields: Prisma.WebFeatureFieldRefs
@@ -2669,6 +2744,19 @@ export const WebAccessScalarFieldEnum = {
 export type WebAccessScalarFieldEnum = (typeof WebAccessScalarFieldEnum)[keyof typeof WebAccessScalarFieldEnum]
 
 
+export const WebInviteScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  email: 'email',
+  webId: 'webId',
+  role: 'role',
+  invitedById: 'invitedById'
+} as const
+
+export type WebInviteScalarFieldEnum = (typeof WebInviteScalarFieldEnum)[keyof typeof WebInviteScalarFieldEnum]
+
+
 export const WebFeatureScalarFieldEnum = {
   id: 'id',
   createdAt: 'createdAt',
@@ -3065,6 +3153,7 @@ export type GlobalOmitConfig = {
   listingLocation?: Prisma.ListingLocationOmit
   webLocation?: Prisma.WebLocationOmit
   webAccess?: Prisma.WebAccessOmit
+  webInvite?: Prisma.WebInviteOmit
   webFeature?: Prisma.WebFeatureOmit
   userCapability?: Prisma.UserCapabilityOmit
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyOmit
