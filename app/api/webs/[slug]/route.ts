@@ -33,71 +33,75 @@ export async function GET(
     ? stringToBoolean(withAdminInfoParam)
     : false
 
-  const include = {
-    listings: {},
-    features: {},
-    relations: {},
-    location: {},
-  } satisfies Prisma.WebInclude
-
-  if (withListings) {
-    include.listings = {
-      include: {
-        listing: { include: { location: true } },
-        category: {
-          select: { id: true, color: true, label: true, icon: true },
-        },
-        tags: { select: { id: true, label: true, icon: true } },
-      },
-    }
-  }
-
-  if (withAdminInfo) {
-    include.features = true
-    include.relations = true
-    include.location = true
-  }
-
   const web = await prisma.web.findFirst({
     where: {
       slug,
       deletedAt: null,
     },
-    include,
+    include: {
+      features: true,
+      relations: { omit: { contactEmail: true } },
+      location: true,
+    },
   })
 
   if (!web) {
     return Response.json({ message: 'Web not found' }, { status: 404 })
   }
 
-  const canSeeTeam =
-    withAdminInfo && (await callerCanEditWeb(await getCaller(request), web.id))
-  const team = canSeeTeam
-    ? {
-        webAccess: await prisma.webAccess.findMany({
-          where: { webId: web.id },
-          include: { user: { select: TEAM_MEMBER_SELECT } },
-        }),
-      }
-    : {}
+  const canEdit = await callerCanEditWeb(await getCaller(request), web.id)
 
-  // Flatten placements to listing-shaped objects so admin consumers keep working unchanged.
-  const flattened = withListings
-    ? {
-        ...web,
-        listings: (web.listings as any[]).map((p) => ({
-          ...p.listing,
-          slug: p.slug,
-          featured: p.featured,
-          category: p.category,
-          tags: p.tags,
-        })),
-      }
-    : web
+  const team =
+    withAdminInfo && canEdit
+      ? {
+          webAccess: await prisma.webAccess.findMany({
+            where: { webId: web.id },
+            include: { user: { select: TEAM_MEMBER_SELECT } },
+          }),
+        }
+      : {}
 
   return Response.json({
-    web: { ...flattened, ...team },
+    web: {
+      ...web,
+      // The public page shows it once the web is published.
+      contactEmail: canEdit || web.published ? web.contactEmail : null,
+      listings:
+        withListings && canEdit
+          ? await findListingsForTeam(web.id)
+          : await prisma.listingPlacement.findMany({
+              where: {
+                webId: web.id,
+                ...(canEdit
+                  ? {}
+                  : { listing: { inactive: false, pending: false } }),
+              },
+            }),
+      ...team,
+    },
   })
+}
+
+/** Placements flattened to listing-shaped objects, as admin pages expect. */
+async function findListingsForTeam(webId: number) {
+  const placements = await prisma.listingPlacement.findMany({
+    where: { webId },
+    include: {
+      listing: { include: { location: true } },
+      category: {
+        select: { id: true, color: true, label: true, icon: true },
+      },
+      tags: { select: { id: true, label: true, icon: true } },
+    },
+  })
+
+  return placements.map((p) => ({
+    ...p.listing,
+    slug: p.slug,
+    featured: p.featured,
+    category: p.category,
+    tags: p.tags,
+  }))
 }
 
 export async function PUT(

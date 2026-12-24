@@ -1,6 +1,10 @@
 import { revalidatePath } from 'next/cache'
 import type { NextRequest } from 'next/server'
-import { callerCanEditWeb, getCaller } from '@/lib/api-authorization'
+import {
+  callerCanEditWeb,
+  getCaller,
+  requireWebEditor,
+} from '@/lib/api-authorization'
 import { parseListingForm } from '@/lib/listing-form/parse'
 import { Prisma } from '@prisma-client'
 import * as Sentry from '@sentry/nextjs'
@@ -22,7 +26,20 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const placementWhere = { web: { slug: web, deletedAt: null } }
+    const selectedWeb = await prisma.web.findFirst({
+      where: { slug: web, deletedAt: null },
+      select: { id: true },
+    })
+    if (!selectedWeb) {
+      return Response.json({ listings: [] })
+    }
+
+    // Includes pending listings and the team's notes, which the public web page
+    // leaves out.
+    const denied = await requireWebEditor(request, selectedWeb.id)
+    if (denied) return denied
+
+    const placementWhere = { webId: selectedWeb.id }
 
     const listings = await prisma.listing.findMany({
       where: {

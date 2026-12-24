@@ -55,12 +55,8 @@ const defaultCategories = [
 export async function GET(request: NextRequest) {
   try {
     const searchParams = request.nextUrl.searchParams
-    const withListingsParam = searchParams.get('withListings')
     const withAdminInfoParam = searchParams.get('withAdminInfo')
     const onlyPublishedParam = searchParams.get('published')
-    const withListings = withListingsParam
-      ? stringToBoolean(withListingsParam)
-      : false
     const withAdminInfo = withAdminInfoParam
       ? stringToBoolean(withAdminInfoParam)
       : false
@@ -72,25 +68,11 @@ export async function GET(request: NextRequest) {
       withAdminInfo && (await getCaller(request))?.role === 'admin'
 
     const include = {
-      listings: {},
-      features: {},
-      // Not `{}`, which Prisma reads as "include every column"
+      // Ids only: the rest would name listings that are still pending.
+      listings: { select: { id: true, webId: true, updatedAt: true } },
+      features: true,
       webAccess: isAdmin,
     } satisfies Prisma.WebInclude
-
-    if (withListings) {
-      include.listings = {
-        select: {
-          id: true,
-          webId: true,
-          updatedAt: true,
-        },
-      }
-    }
-
-    if (withAdminInfo) {
-      include.features = true
-    }
 
     const webs = await prisma.web.findMany({
       where: {
@@ -102,6 +84,7 @@ export async function GET(request: NextRequest) {
           : {}),
       },
       include,
+      omit: { contactEmail: true },
     })
 
     return Response.json({ data: webs })
