@@ -1,5 +1,5 @@
 import type { NextRequest } from 'next/server'
-import { requireWebEditor } from '@/lib/api-authorization'
+import { callerCanEditWeb, requireWebEditor } from '@/lib/api-authorization'
 import { parseListingForm } from '@/lib/listing-form/parse'
 import { Prisma } from '@prisma-client'
 import * as Sentry from '@sentry/nextjs'
@@ -29,8 +29,17 @@ export async function GET(
 
     const listingEdits = await getListingEdits(slug, webSlug ?? undefined)
 
+    // Anyone signed in can ask whether an edit is waiting, but only the web's
+    // team may see who suggested it.
+    const [firstEdit] = listingEdits
+    const canSeeUser =
+      firstEdit !== undefined &&
+      (await callerCanEditWeb(session.user, firstEdit.webId))
+
     return Response.json({
-      listingEdits,
+      listingEdits: canSeeUser
+        ? listingEdits
+        : listingEdits.map((edit) => ({ ...edit, user: null })),
     })
   } catch (e) {
     console.error(`[RW] Unable to get listing edits - ${e}`)
@@ -180,7 +189,8 @@ export async function POST(
       },
     })
 
-    const web = listingEdit.web
+    // `web` carries the team's user records, so it stays out of the response.
+    const { web, ...createdEdit } = listingEdit
 
     const ownerAndEditorEmails = web.webAccess
       .filter((access) => access.user?.emailVerified)
@@ -197,7 +207,7 @@ export async function POST(
 
     return Response.json(
       {
-        listingEdit,
+        listingEdit: createdEdit,
       },
       {
         status: 201,

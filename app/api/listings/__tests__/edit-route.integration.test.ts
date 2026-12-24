@@ -12,7 +12,47 @@ import { signInAs } from '@/test/session'
 import { WebRole } from '@prisma-client'
 import { describe, expect, it } from 'vitest'
 import prisma from '@prisma-rw'
-import { DELETE, POST } from '../[slug]/edit/route.ts'
+import { DELETE, GET, POST } from '../[slug]/edit/route.ts'
+
+describe('GET /api/listings/[slug]/edit', () => {
+  const getEdits = () =>
+    GET(
+      request('/api/listings/food-hub/edit?web=bristol'),
+      params({ slug: 'food-hub' }),
+    )
+
+  const setup = async () => {
+    const web = await createWeb({ slug: 'bristol' })
+    const listing = await createListing(web.id, { slug: 'food-hub' })
+    const proposer = await createUser()
+    const edit = await createListingEdit(web.id, listing.id, proposer.id)
+    return { web, proposer, edit }
+  }
+
+  it('tells anyone signed in that an edit is waiting, but not who suggested it', async () => {
+    const { proposer, edit } = await setup()
+    const visitor = await createUser()
+    signInAs({ id: visitor.id, email: visitor.email })
+
+    const body = await (await getEdits()).text()
+
+    expect(JSON.parse(body).listingEdits[0].id).toBe(edit.id)
+    expect(body).not.toContain(proposer.email)
+  })
+
+  it("gives the web's editors their name and email and nothing more", async () => {
+    const { web, proposer } = await setup()
+    const { user } = await createUserWithWebAccess(web.id, WebRole.EDITOR)
+    signInAs({ id: user.id, email: user.email })
+
+    const { listingEdits } = await (await getEdits()).json()
+
+    expect(listingEdits[0].user).toEqual({
+      name: proposer.name,
+      email: proposer.email,
+    })
+  })
+})
 
 const rejectEdit = (slug: string, webSlug: string) =>
   DELETE(
@@ -171,6 +211,24 @@ describe('POST /api/listings/[slug]/edit', () => {
       ['Free'],
       ['Free'],
     ])
+  })
+
+  it("keeps the web's team out of the response", async () => {
+    const web = await createWeb({ slug: 'bristol' })
+    const category = await createCategory(web.id)
+    const listing = await createListing(web.id, { slug: 'food-hub' })
+    const { user: owner } = await createUserWithWebAccess(web.id, WebRole.OWNER)
+    const visitor = await createUser()
+    signInAs({ id: visitor.id, email: visitor.email })
+
+    const response = await propose('food-hub', 'bristol', {
+      listingId: listing.id,
+      category: category.id,
+      tags: [],
+    })
+
+    expect(response.status).toBe(201)
+    expect(await response.text()).not.toContain(owner.email)
   })
 
   it('turns away an edit with no description, as the form would', async () => {
