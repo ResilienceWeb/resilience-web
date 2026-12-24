@@ -7,7 +7,6 @@ import prisma from '@prisma-rw'
 import { getSessionSafe } from '@auth'
 import deleteImage from '@helpers/deleteImage'
 import { sendMultipleEmails } from '@helpers/email'
-import { errorMessage } from '@helpers/errorMessage'
 import uploadImage from '@helpers/uploadImage'
 import ListingEditProposedAdminEmail from '@components/emails/ListingEditProposedAdminEmail'
 import { getListingEdits } from '@db/listingEditRepository'
@@ -280,11 +279,12 @@ export async function DELETE(
   } catch (error) {
     console.error('[RW] Error deleting listing edit:', error)
     Sentry.captureException(error)
-    return new Response(JSON.stringify({ error: errorMessage(error) }), {
-      status: 500,
-      headers: {
-        'Content-Type': 'application/json',
+    return Response.json(
+      {
+        error:
+          "We couldn't reject this edit right now. Please try again in a moment.",
       },
-    })
+      { status: 500 },
+    )
   }
 }

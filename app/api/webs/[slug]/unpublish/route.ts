@@ -3,7 +3,6 @@ import { findWebPaths, revalidatePaths } from '@/lib/revalidate-pages'
 import * as Sentry from '@sentry/nextjs'
 import prisma from '@prisma-rw'
 import { getSessionSafe } from '@auth'
-import { errorMessage } from '@helpers/errorMessage'
 
 export async function POST(
   request: NextRequest,
@@ -60,7 +59,10 @@ export async function POST(
     console.error(`[RW] Unable to unpublish web - ${e}`)
     Sentry.captureException(e)
     return Response.json(
-      { message: `Unable to unpublish web - ${errorMessage(e)}` },
+      {
+        message:
+          "We couldn't unpublish this web right now. Please try again in a moment.",
+      },
       { status: 500 },
     )
   }
