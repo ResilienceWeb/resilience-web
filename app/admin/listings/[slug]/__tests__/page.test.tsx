@@ -99,3 +99,15 @@ describe('updating a listing', () => {
     expect(router.back).not.toHaveBeenCalled()
   })
 })
+
+describe('reviewing a proposed listing', () => {
+  it('can be approved when it was proposed without signing in', async () => {
+    showListing(listing({ id: 12, slug: 'bike-kitchen', pending: true }))
+    await renderListingPage()
+
+    expect(
+      await screen.findByRole('button', { name: 'Approve' }),
+    ).toBeInTheDocument()
+    expect(screen.queryByText(/Proposed by/)).not.toBeInTheDocument()
+  })
+})

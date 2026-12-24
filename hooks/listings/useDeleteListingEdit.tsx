@@ -31,6 +31,9 @@ export default function useDeleteListingEdit() {
         ],
       })
       queryClient.invalidateQueries({
+        queryKey: ['listingEditsForWeb', { webSlug: variables.webSlug }],
+      })
+      queryClient.invalidateQueries({
         queryKey: ['listings', 'list', { webSlug: variables.webSlug }],
       })
     },

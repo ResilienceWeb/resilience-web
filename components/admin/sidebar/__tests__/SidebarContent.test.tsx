@@ -1,3 +1,5 @@
+import { listing } from '@/test/fixtures/listing'
+import { stubListings } from '@/test/msw/handlers'
 import { server } from '@/test/msw/server'
 import { renderPage } from '@/test/render'
 import { signInAs } from '@/test/session'
@@ -6,10 +8,24 @@ import { http, HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
 import SidebarContent from '../SidebarContent.tsx'
 
-const EDITING_LINKS = ['Categories & Tags', 'Reports', 'Team']
+const EDITING_LINKS = [/^Suggestions/, 'Categories & Tags', /^Reports/, 'Team']
 
-function renderSidebar({ canEdit }: { canEdit: boolean }) {
+function renderSidebar({
+  canEdit,
+  listings = [],
+  reportStatuses = [],
+}: {
+  canEdit: boolean
+  listings?: Listing[]
+  reportStatuses?: string[]
+}) {
   server.use(
+    stubListings(listings),
+    http.get('/api/webs/:slug/reports', () =>
+      HttpResponse.json({
+        reports: reportStatuses.map((status, id) => ({ id, status })),
+      }),
+    ),
     http.get('/api/web-access/check', () =>
       HttpResponse.json({ canEdit, isOwner: false }),
     ),
@@ -49,6 +65,36 @@ describe('the admin sidebar', () => {
     await user.click(screen.getByRole('button', { name: /advanced/i }))
     expect(
       screen.getByRole('link', { name: 'Import from CSV' }),
+    ).toBeInTheDocument()
+  })
+
+  it('counts the proposed listings, suggested edits and open reports waiting', async () => {
+    renderSidebar({
+      canEdit: true,
+      listings: [
+        listing({ id: 1, pending: true }),
+        listing({ id: 2, edits: [{ id: 8 }] }),
+        listing({ id: 3 }),
+      ],
+      reportStatuses: ['OPEN', 'RESOLVED', 'DISMISSED'],
+    })
+
+    expect(
+      await screen.findByRole('link', { name: /^Suggestions\s*2$/ }),
+    ).toBeInTheDocument()
+    expect(
+      await screen.findByRole('link', { name: /^Reports\s*1$/ }),
+    ).toBeInTheDocument()
+  })
+
+  it('shows 0 when nothing is waiting', async () => {
+    renderSidebar({ canEdit: true })
+
+    expect(
+      await screen.findByRole('link', { name: /^Suggestions\s*0$/ }),
+    ).toBeInTheDocument()
+    expect(
+      await screen.findByRole('link', { name: /^Reports\s*0$/ }),
     ).toBeInTheDocument()
   })
 })

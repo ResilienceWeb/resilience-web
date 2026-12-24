@@ -144,9 +144,11 @@ export default function ListingPage({
                   pending state. Check through the information below, and if
                   everything looks okay click <strong>Approve</strong>.
                 </p>
-                <p>
-                  Proposed by <strong>{listing.proposer.email}</strong>
-                </p>
+                {listing.proposer && (
+                  <p>
+                    Proposed by <strong>{listing.proposer.email}</strong>
+                  </p>
+                )}
               </div>
             </div>
           )}

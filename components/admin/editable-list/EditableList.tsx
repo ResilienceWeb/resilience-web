@@ -5,7 +5,6 @@ import { useQueryState, parseAsArrayOf, parseAsString } from 'nuqs'
 import { getWebUrl, REMOTE_HOSTNAME } from '@helpers/config'
 import { removeNonAlphaNumeric } from '@helpers/utils'
 import DeleteConfirmationDialog from '@components/admin/delete-confirmation-dialog'
-import { Button } from '@components/ui/button'
 import type { MultiSelectOption } from '@components/ui/multi-select'
 import type { ListingListItem } from '@hooks/listings/useListings'
 import { useAppContext } from '@store/hooks'
@@ -96,27 +95,21 @@ const EditableList = ({ deleteListing, items }: EditableListProps) => {
 
   return (
     <>
-      <div className="mb-4 flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">Listings</h1>
-          {selectedWebSlug && (
-            <p className="mt-4 max-w-[500px] text-sm text-gray-600">
-              This web is publicly accessible at{' '}
-              <a
-                href={getWebUrl(selectedWebSlug)}
-                target="_blank"
-                className="font-semibold hover:underline"
-                rel="noopener noreferrer"
-              >
-                {`${selectedWebSlug}.${REMOTE_HOSTNAME}`}
-              </a>
-            </p>
-          )}
-        </div>
-
-        <Button variant="secondary" size="sm" asChild>
-          <Link href="/admin/listing-edits">View Suggested Edits</Link>
-        </Button>
+      <div className="mb-4">
+        <h1 className="text-2xl font-bold">Listings</h1>
+        {selectedWebSlug && (
+          <p className="mt-4 max-w-[500px] text-sm text-gray-600">
+            This web is publicly accessible at{' '}
+            <a
+              href={getWebUrl(selectedWebSlug)}
+              target="_blank"
+              className="font-semibold hover:underline"
+              rel="noopener noreferrer"
+            >
+              {`${selectedWebSlug}.${REMOTE_HOSTNAME}`}
+            </a>
+          </p>
+        )}
       </div>
 
       <TableActions
