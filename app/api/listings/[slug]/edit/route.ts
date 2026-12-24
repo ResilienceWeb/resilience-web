@@ -7,6 +7,7 @@ import prisma from '@prisma-rw'
 import { getSessionSafe } from '@auth'
 import deleteImage from '@helpers/deleteImage'
 import { sendMultipleEmails } from '@helpers/email'
+import { errorMessage } from '@helpers/errorMessage'
 import uploadImage from '@helpers/uploadImage'
 import ListingEditProposedAdminEmail from '@components/emails/ListingEditProposedAdminEmail'
 import { getListingEdits } from '@db/listingEditRepository'
@@ -27,7 +28,7 @@ export async function GET(
     const searchParams = request.nextUrl.searchParams
     const webSlug = searchParams.get('web')
 
-    const listingEdits = await getListingEdits(slug, webSlug)
+    const listingEdits = await getListingEdits(slug, webSlug ?? undefined)
 
     return Response.json({
       listingEdits,
@@ -49,7 +50,10 @@ export async function GET(
  * nothing. It lands in `ListingEdit` and reaches the listing only once an editor
  * approves it, which is where the web-scoped check lives.
  */
-export async function POST(request, props) {
+export async function POST(
+  request: NextRequest,
+  props: { params: Promise<{ slug: string }> },
+) {
   const params = await props.params
   try {
     const session = await getSessionSafe(request.headers)
@@ -215,7 +219,10 @@ export async function POST(request, props) {
 }
 
 /** Rejecting an edit is the mirror of approving it, so it takes the same rights. */
-export async function DELETE(request, props) {
+export async function DELETE(
+  request: NextRequest,
+  props: { params: Promise<{ slug: string }> },
+) {
   const params = await props.params
   try {
     const session = await getSessionSafe(request.headers)
@@ -273,7 +280,7 @@ export async function DELETE(request, props) {
   } catch (error) {
     console.error('[RW] Error deleting listing edit:', error)
     Sentry.captureException(error)
-    return new Response(JSON.stringify({ error: error.message }), {
+    return new Response(JSON.stringify({ error: errorMessage(error) }), {
       status: 500,
       headers: {
         'Content-Type': 'application/json',

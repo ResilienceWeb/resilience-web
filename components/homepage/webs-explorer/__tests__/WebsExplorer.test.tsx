@@ -10,7 +10,7 @@ vi.mock('../WebsMap', () => ({ default: () => null }))
 const web = (
   title: string,
   description: string | null,
-  image = 'x.jpg',
+  image: string | null = 'x.jpg',
   publishedAt: string | Date = '2020-01-01',
 ) => ({
   id: title.length,

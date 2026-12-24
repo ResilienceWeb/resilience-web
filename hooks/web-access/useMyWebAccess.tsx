@@ -1,9 +1,20 @@
+import type { WebRole } from '@prisma-client'
 import { useQuery } from '@tanstack/react-query'
 import { useSession } from '@auth-client'
 import { apiFetch } from '@helpers/api'
+import type { WebJson } from '@hooks/webs/useWebs'
+
+type MyWebAccess = {
+  id: number
+  role: WebRole
+  createdAt: string
+  web: WebJson
+}
 
 async function fetchMyWebAccessRequest() {
-  const { webAccess } = await apiFetch('/api/web-access')
+  const { webAccess } = await apiFetch<{ webAccess: MyWebAccess[] }>(
+    '/api/web-access',
+  )
   return webAccess
 }
 

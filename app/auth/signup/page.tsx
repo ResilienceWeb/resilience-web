@@ -22,7 +22,8 @@ export default function SignUp() {
   const errorCode = searchParams.get('error')
 
   const errorFromParams = errorCode
-    ? ERROR_MESSAGES[errorCode] || 'An error occurred. Please try again.'
+    ? ERROR_MESSAGES[errorCode as keyof typeof ERROR_MESSAGES] ||
+      'An error occurred. Please try again.'
     : ''
   const displayError = error || errorFromParams
 

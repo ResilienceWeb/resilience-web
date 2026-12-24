@@ -8,7 +8,9 @@ export const metadata: Metadata = {
   },
 }
 
-export default async function NewListingPage(props) {
+type PageProps = { params: Promise<{ webSlug: string }> }
+
+export default async function NewListingPage(props: PageProps) {
   const { webSlug } = await props.params
 
   return <NewListing webSlug={webSlug} />

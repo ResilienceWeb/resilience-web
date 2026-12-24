@@ -1,4 +1,5 @@
 import type { ImportSummary, ImportRowResult } from '@/lib/import/types'
+import { present } from '@/test/present'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -137,7 +138,10 @@ describe('ImportResults error report download', () => {
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
       this: HTMLAnchorElement,
     ) {
-      downloaded = { blob: blobs.get(this.href), filename: this.download }
+      downloaded = {
+        blob: present(blobs.get(this.href)),
+        filename: this.download,
+      }
     })
   })
 
@@ -149,7 +153,7 @@ describe('ImportResults error report download', () => {
     await userEvent.click(
       screen.getByRole('button', { name: /download error report/i }),
     )
-    return downloaded.blob.text()
+    return downloaded?.blob.text()
   }
 
   it('includes a row per error and skip, but not per success', async () => {
@@ -160,7 +164,7 @@ describe('ImportResults error report download', () => {
     )
 
     const csv = await csvFromClick()
-    const lines = csv.split('\n')
+    const lines = present(csv).split('\n')
 
     expect(lines[0]).toBe('Row Number,Status,Error Message')
     expect(lines).toHaveLength(3)
@@ -177,7 +181,9 @@ describe('ImportResults error report download', () => {
 
     const csv = await csvFromClick()
 
-    expect(csv.split('\n')[1]).toBe('"2","Error","Field ""name"", is required"')
+    expect(csv?.split('\n')[1]).toBe(
+      '"2","Error","Field ""name"", is required"',
+    )
   })
 
   it('falls back to a generic message when the error has no text', async () => {
@@ -187,7 +193,7 @@ describe('ImportResults error report download', () => {
 
     const csv = await csvFromClick()
 
-    expect(csv.split('\n')[1]).toBe('"5","Error","Unknown error"')
+    expect(csv?.split('\n')[1]).toBe('"5","Error","Unknown error"')
   })
 
   it('names the file with the current date', async () => {
@@ -196,7 +202,7 @@ describe('ImportResults error report download', () => {
 
     await csvFromClick()
 
-    expect(downloaded.filename).toBe('import-errors-2026-03-09.csv')
+    expect(downloaded?.filename).toBe('import-errors-2026-03-09.csv')
     vi.useRealTimers()
   })
 })

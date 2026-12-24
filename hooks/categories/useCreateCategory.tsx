@@ -1,7 +1,14 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { apiFetch } from '@helpers/api'
 
-async function createCategoryRequest(categoryData) {
+type CategoryData = {
+  label: string
+  color: string
+  icon?: string
+  webId: number | undefined
+}
+
+async function createCategoryRequest(categoryData: CategoryData) {
   const { label, ...otherProperties } = categoryData
   const categoryDataWithCapitalisedLabel = {
     label: label.charAt(0).toUpperCase() + label.slice(1),

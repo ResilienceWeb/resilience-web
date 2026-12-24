@@ -98,8 +98,7 @@ export async function POST(request: NextRequest) {
     const batches = createBatches(uniqueRows, DEFAULT_BATCH_SIZE)
     const batchResults = []
 
-    for (let i = 0; i < batches.length; i++) {
-      const batch = batches[i]
+    for (const [i, batch] of batches.entries()) {
       const results: ImportRowResult[] = []
 
       for (const row of batch) {

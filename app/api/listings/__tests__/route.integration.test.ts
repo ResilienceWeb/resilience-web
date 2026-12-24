@@ -52,7 +52,9 @@ describe('GET /api/listings', () => {
 
     expect(response.status).toBe(200)
     const { listings } = await response.json()
-    expect(listings.map((l) => l.title)).toEqual(['Food Hub'])
+    expect(listings.map((l: { title: string }) => l.title)).toEqual([
+      'Food Hub',
+    ])
   })
 
   it('says which other webs each listing is also in, leaving out deleted ones', async () => {
@@ -72,10 +74,11 @@ describe('GET /api/listings', () => {
     const response = await GET(request('/api/listings?web=bristol'))
 
     const { listings } = await response.json()
-    expect(listings[0].sharedWith.map((s) => s.web.title)).toEqual([
-      'Bath',
-      'Cardiff',
-    ])
+    expect(
+      listings[0].sharedWith.map(
+        (s: { web: { title: string } }) => s.web.title,
+      ),
+    ).toEqual(['Bath', 'Cardiff'])
   })
 
   it('only counts the pending edits suggested in the web it was asked for', async () => {

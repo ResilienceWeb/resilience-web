@@ -3,7 +3,13 @@ import { apiFetch } from '@helpers/api'
 import { captureEvent } from '@helpers/posthog'
 import { useAppContext } from '@store/hooks'
 
-async function deleteListingRequest({ slug, webId }) {
+async function deleteListingRequest({
+  slug,
+  webId,
+}: {
+  slug: string
+  webId: number | undefined
+}) {
   const { listing } = await apiFetch(`/api/listings/${slug}`, {
     method: 'DELETE',
     json: { webId },

@@ -32,6 +32,14 @@ const SocialMedia = () => {
   // of `methods`, which never changes, so they would be read once and frozen.
   const socials = useWatch({ control: methods.control, name: 'socials' })
 
+  const addSocial = () => {
+    const current: { platform: string }[] = methods.getValues('socials') || []
+    const unused = socialMediaPlatforms.find(({ id }) =>
+      current.every((item) => item.platform !== id),
+    )
+    if (unused) append({ platform: unused.id, url: '' })
+  }
+
   return (
     <div className="mt-4">
       <div className="pb-2">
@@ -99,7 +107,10 @@ const SocialMedia = () => {
                               .filter((platform) => {
                                 const currentPlatforms = methods
                                   .getValues('socials')
-                                  .map((item) => item.platform)
+                                  .map(
+                                    (item: { platform: string }) =>
+                                      item.platform,
+                                  )
                                 return (
                                   platform.id === field.value ||
                                   !currentPlatforms.includes(platform.id)
@@ -189,9 +200,7 @@ const SocialMedia = () => {
               variant="outline"
               size="sm"
               className="mt-2"
-              onClick={() => {
-                append({ platform: socialMediaPlatforms[0].id, url: '' })
-              }}
+              onClick={addSocial}
             >
               <AiOutlinePlus className="mr-1" />
               Add Social Media link
@@ -205,16 +214,7 @@ const SocialMedia = () => {
             variant="outline"
             size="sm"
             className="mt-2 w-fit"
-            onClick={() => {
-              const currentSocials = methods.getValues('socials') || []
-              const unusedPlatforms = socialMediaPlatforms.filter((platform) =>
-                currentSocials.every((item) => item.platform !== platform.id),
-              )
-
-              if (unusedPlatforms.length > 0) {
-                append({ platform: unusedPlatforms[0].id, url: '' })
-              }
-            }}
+            onClick={addSocial}
             disabled={
               methods.getValues('socials')?.length >=
               socialMediaPlatforms.length

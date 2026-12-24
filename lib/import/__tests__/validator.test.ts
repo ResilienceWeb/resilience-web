@@ -111,7 +111,7 @@ describe('listingImportSchema', () => {
     const result = listingImportSchema.safeParse(invalidRow)
     expect(result.success).toBe(false)
     if (!result.success) {
-      expect(result.error.issues[0].message).toContain('too long')
+      expect(result.error.issues[0]?.message).toContain('too long')
     }
   })
 
@@ -127,7 +127,7 @@ describe('listingImportSchema', () => {
     const result = listingImportSchema.safeParse(invalidRow)
     expect(result.success).toBe(false)
     if (!result.success) {
-      expect(result.error.issues[0].message).toContain('email')
+      expect(result.error.issues[0]?.message).toContain('email')
     }
   })
 
@@ -143,7 +143,7 @@ describe('listingImportSchema', () => {
     const result = listingImportSchema.safeParse(invalidRow)
     expect(result.success).toBe(false)
     if (!result.success) {
-      expect(result.error.issues[0].message).toContain('URL')
+      expect(result.error.issues[0]?.message).toContain('URL')
     }
   })
 
@@ -188,7 +188,7 @@ describe('validateRow', () => {
 
     const errors = validateRow(invalidRow, 1)
     expect(errors.length).toBeGreaterThan(0)
-    expect(errors[0].rowNumber).toBe(1)
+    expect(errors[0]?.rowNumber).toBe(1)
   })
 
   it('should validate social media links', () => {
@@ -205,7 +205,7 @@ describe('validateRow', () => {
 
     const errors = validateRow(rowWithSocialMedia, 1)
     expect(errors.length).toBeGreaterThan(0)
-    expect(errors[0].field).toContain('socialMedia')
+    expect(errors[0]?.field).toContain('socialMedia')
   })
 
   it('should include field name in error', () => {
@@ -218,8 +218,8 @@ describe('validateRow', () => {
     }
 
     const errors = validateRow(invalidRow, 5)
-    expect(errors[0].field).toBe('email')
-    expect(errors[0].rowNumber).toBe(5)
+    expect(errors[0]?.field).toBe('email')
+    expect(errors[0]?.rowNumber).toBe(5)
   })
 })
 

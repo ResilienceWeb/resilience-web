@@ -1,7 +1,13 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { apiFetch } from '@helpers/api'
 
-function deleteListingEditRequest({ listingSlug, webSlug }) {
+function deleteListingEditRequest({
+  listingSlug,
+  webSlug,
+}: {
+  listingSlug: string
+  webSlug: string
+}) {
   return apiFetch(`/api/listings/${listingSlug}/edit?web=${webSlug}`, {
     method: 'DELETE',
   })

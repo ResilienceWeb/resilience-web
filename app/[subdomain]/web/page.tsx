@@ -6,7 +6,9 @@ import { metaDescription } from '@helpers/metaDescription'
 import { isSlug } from '@helpers/utils'
 import WebHome from './WebHome'
 
-export default async function WebHomePage(props) {
+type PageProps = { params: Promise<{ subdomain: string }> }
+
+export default async function WebHomePage(props: PageProps) {
   const params = await props.params
   const { subdomain: webSlug } = params
   const data = await getData({ webSlug })
@@ -24,11 +26,11 @@ export default async function WebHomePage(props) {
   )
 }
 
-export async function generateMetadata(props): Promise<Metadata> {
+export async function generateMetadata(props: PageProps): Promise<Metadata> {
   const params = await props.params
   const { subdomain: webSlug } = params
   if (!isSlug(webSlug)) {
-    return null
+    return {}
   }
 
   const webData = await prisma.web.findFirst({
@@ -39,7 +41,7 @@ export async function generateMetadata(props): Promise<Metadata> {
   })
 
   if (!webData) {
-    return null
+    return {}
   }
 
   const truncatedDescription =
@@ -52,7 +54,7 @@ export async function generateMetadata(props): Promise<Metadata> {
     openGraph: {
       title: `${webData.title} Resilience Web`,
       description: truncatedDescription,
-      images: [{ url: webData.image }],
+      images: webData.image ? [{ url: webData.image }] : undefined,
     },
     alternates: {
       canonical: `https://${webData.slug}.resilienceweb.org.uk/web`,
@@ -68,7 +70,7 @@ type Data = {
   categoriesCount: number
 }
 
-async function getData({ webSlug }): Promise<Data> {
+async function getData({ webSlug }: { webSlug: string }): Promise<Data | null> {
   if (!isSlug(webSlug)) {
     return null
   }

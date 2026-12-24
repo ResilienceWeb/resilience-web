@@ -36,7 +36,9 @@ const InputOTPSlot = ({
   ...props
 }: React.ComponentPropsWithoutRef<'div'> & { index: number }) => {
   const inputOTPContext = React.use(OTPInputContext)
-  const { char, hasFakeCaret, isActive } = inputOTPContext.slots[index]
+  const slot = inputOTPContext.slots[index]
+  if (!slot) return null
+  const { char, hasFakeCaret, isActive } = slot
 
   return (
     <div

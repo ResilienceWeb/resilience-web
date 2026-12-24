@@ -31,28 +31,29 @@ const columns = [
   },
 ]
 
-const List = ({ tags }) => {
+const List = ({ tags }: { tags?: TagWithListings[] }) => {
   const [isUpdateTagDialogOpen, setIsUpdateTagDialogOpen] = useState(false)
   const [isAddToListingsDialogOpen, setIsAddToListingsDialogOpen] =
     useState(false)
   const [isRemoveDialogOpen, setIsRemoveDialogOpen] = useState(false)
 
-  const { listings, isPending: isLoadingListings } = useListings()
+  const { listings } = useListings()
   const { mutate: updateTag } = useUpdateTag()
   const { mutate: deleteTag } = useDeleteTag()
   const { mutate: addTagToListings } = useAddTagToListings()
   const { mutate: removeTagFromWeb } = useRemoveTagFromWeb()
 
-  const [selectedTagId, setSelectedTagId] = useState(null)
-  const selectedTag = tags.find((tag) => tag.id === selectedTagId)
+  const [selectedTagId, setSelectedTagId] = useState<number | null>(null)
+  const selectedTag = tags?.find((tag) => tag.id === selectedTagId)
 
-  const handleOpenUpdateTagDialog = (tagId) => {
+  const handleOpenUpdateTagDialog = (tagId: number) => {
     setSelectedTagId(tagId)
     setIsUpdateTagDialogOpen(true)
   }
 
-  const handleSubmit = (data) => {
+  const handleSubmit = (data: { label: string; icon: string | null }) => {
     setIsUpdateTagDialogOpen(false)
+    if (selectedTagId === null) return
     updateTag({
       ...data,
       id: selectedTagId,
@@ -61,26 +62,32 @@ const List = ({ tags }) => {
 
   const handleDelete = () => {
     setIsUpdateTagDialogOpen(false)
+    if (selectedTagId === null) return
     deleteTag({ id: selectedTagId })
   }
 
-  const handleOpenRemoveDialog = (tagId) => {
+  const handleOpenRemoveDialog = (tagId: number) => {
     setSelectedTagId(tagId)
     setIsRemoveDialogOpen(true)
   }
 
   const handleRemoveFromWeb = () => {
     setIsRemoveDialogOpen(false)
+    if (selectedTagId === null) return
     removeTagFromWeb({ tagId: selectedTagId })
   }
 
-  const handleOpenAddTagToListingsDialog = (tagId) => {
+  const handleOpenAddTagToListingsDialog = (tagId: number) => {
     setSelectedTagId(tagId)
     setIsAddToListingsDialogOpen(true)
   }
 
-  const handleAddTagToListingsSubmit = (addedListingIds, removedListingIds) => {
+  const handleAddTagToListingsSubmit = (
+    addedListingIds: number[],
+    removedListingIds: number[],
+  ) => {
     setIsAddToListingsDialogOpen(false)
+    if (selectedTagId === null) return
     addTagToListings({
       tagId: selectedTagId,
       addedListingIds,
@@ -110,8 +117,6 @@ const List = ({ tags }) => {
             {tags.map((row) => (
               <TableRow key={row.id}>
                 {columns.map((column, index) => {
-                  const cell = row[column.accessor]
-
                   if (column.accessor === 'listings') {
                     return (
                       <TableCell key={index}>
@@ -138,7 +143,7 @@ const List = ({ tags }) => {
                     <TableCell key={index} className="max-w-[100px]">
                       <span className="flex items-center">
                         <TagIcon name={row.icon} className="mr-2 h-5 w-5" />
-                        {cell}
+                        {row.label}
                         {isSharedTag(row) && (
                           <Badge variant="secondary" className="ml-2">
                             Shared
@@ -195,7 +200,7 @@ const List = ({ tags }) => {
         description="This removes the shared tag from this web and takes it off every listing in it. Other webs keep it, and you can add it again later."
         buttonLabel="Remove from this web"
       />
-      {selectedTag && !isLoadingListings && isAddToListingsDialogOpen && (
+      {selectedTag && listings && isAddToListingsDialogOpen && (
         <AddTagToListingsDialog
           tag={selectedTag}
           listings={listings}

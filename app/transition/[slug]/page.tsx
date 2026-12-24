@@ -10,7 +10,9 @@ import {
   type TransitionInitiative,
 } from '../utils'
 
-export default async function TransitionListingPage(props) {
+type PageProps = { params: Promise<{ slug: string }> }
+
+export default async function TransitionListingPage(props: PageProps) {
   const params = await props.params
   const listing = await getListing({
     listingSlug: params.slug,
@@ -23,14 +25,14 @@ export default async function TransitionListingPage(props) {
   return <Listing listing={listing} />
 }
 
-export async function generateMetadata(props): Promise<Metadata> {
+export async function generateMetadata(props: PageProps): Promise<Metadata> {
   const params = await props.params
   const listing = await getListing({
     listingSlug: params.slug,
   })
 
   if (!listing) {
-    return null
+    return {}
   }
 
   const truncatedDescription = metaDescription(listing.description)
@@ -40,7 +42,7 @@ export async function generateMetadata(props): Promise<Metadata> {
     openGraph: {
       title: `${listing.title} | Resilience Web`,
       description: truncatedDescription,
-      images: [{ url: listing.image }],
+      images: listing.image ? [{ url: listing.image }] : undefined,
     },
   }
 }
@@ -59,7 +61,11 @@ export async function generateStaticParams() {
   }
 }
 
-async function getListing({ listingSlug }): Promise<any> {
+async function getListing({
+  listingSlug,
+}: {
+  listingSlug: string
+}): Promise<any> {
   try {
     return transformAndFindListing(
       await getTransitionInitiatives(),
@@ -78,7 +84,7 @@ function transformAndFindListing(
   const cleanedData = data.map((item) => {
     const categoryLabel = getRegionFromCountries(item.countries)
 
-    const itemTags = []
+    const itemTags: { id: number; label: string; color?: string }[] = []
     item.tags?.forEach((tagLabel) => {
       const tagId = itemTags.length + 1
       itemTags.push({

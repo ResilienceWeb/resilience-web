@@ -385,7 +385,7 @@ Key variables (see [.env.example](.env.example)):
 - **Prettier** - Code formatting
   - Plugin for Tailwind CSS class sorting
 - **Stylelint** - CSS linting
-- **TypeScript** - Strict mode disabled, but `noUncheckedIndexedAccess` enabled
+- **TypeScript** - `strict`, plus `noUncheckedIndexedAccess`
 
 ## Working Agreements
 

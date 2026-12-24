@@ -1,20 +1,30 @@
-import { useQuery } from '@tanstack/react-query'
+import { skipToken, useQuery } from '@tanstack/react-query'
 import { apiFetch } from '@helpers/api'
 
-async function fetchListingEditsForWebRequest({ queryKey }) {
-  const [_queryKey, { webSlug, includeAccepted }] = queryKey
+type ListingEditForWeb = {
+  id: number
+  accepted: boolean
+  createdAt: string
+  listing: { title: string; slug: string | null } | null
+  user: { name: string | null; email: string | null } | null
+}
+
+async function fetchListingEditsForWebRequest(
+  webSlug: string,
+  includeAccepted: boolean,
+) {
   const params = new URLSearchParams()
   if (includeAccepted) {
     params.append('includeAccepted', 'true')
   }
-  const { listingEdits } = await apiFetch(
-    `/api/webs/${webSlug}/listing-edits?${params.toString()}`,
-  )
+  const { listingEdits } = await apiFetch<{
+    listingEdits: ListingEditForWeb[]
+  }>(`/api/webs/${webSlug}/listing-edits?${params.toString()}`)
   return listingEdits
 }
 
 export default function useListingEditsForWeb(
-  webSlug: string,
+  webSlug: string | undefined,
   includeAccepted = false,
 ) {
   const {
@@ -23,8 +33,9 @@ export default function useListingEditsForWeb(
     isError,
   } = useQuery({
     queryKey: ['listingEditsForWeb', { webSlug, includeAccepted }],
-    queryFn: fetchListingEditsForWebRequest,
-    enabled: webSlug !== null && webSlug !== undefined,
+    queryFn: webSlug
+      ? () => fetchListingEditsForWebRequest(webSlug, includeAccepted)
+      : skipToken,
   })
 
   return {

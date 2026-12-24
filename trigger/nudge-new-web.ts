@@ -15,7 +15,7 @@ const nudgeNewWebTask = task({
     await wait.for({ days: 4 })
 
     const web = await getWebById(webId)
-    if (web._count.listings < 3) {
+    if (web && web._count.listings < 3) {
       const emails = web.webAccess.map((w) => w.email)
       const webInactiveEmail = WebInactiveEmail({ webTitle: web.title })
 

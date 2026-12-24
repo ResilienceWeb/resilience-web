@@ -21,7 +21,7 @@ export default function ExportPage() {
     }
   }, [isPending, isAllowed, router])
 
-  if (!isAllowed) {
+  if (!isAllowed || !selectedWebSlug) {
     return <Spinner />
   }
 

@@ -12,7 +12,7 @@ export default function StatsPage() {
   const { isPending: isLoadingWebs, webs } = useWebs({ withAdminInfo: true })
   const { stats: adminStats } = useAdminStats()
 
-  if (isLoadingWebs) {
+  if (isLoadingWebs || !webs) {
     return <Spinner />
   }
 

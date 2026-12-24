@@ -1,6 +1,6 @@
 'use client'
 
-import type { ReactElement } from 'react'
+import type { ComponentProps, ReactElement } from 'react'
 import { BiCategory } from 'react-icons/bi'
 import { GrAnnounce, GrOverview } from 'react-icons/gr'
 import {
@@ -131,7 +131,10 @@ const SectionLabel = ({
   )
 }
 
-export default function SidebarContent({ closeMenu, ...rest }) {
+export default function SidebarContent({
+  closeMenu,
+  ...rest
+}: { closeMenu: () => void } & ComponentProps<'div'>) {
   const { data: session } = useSession()
   const canEditWeb = useCanEditWeb()
   const { isOwner } = useIsOwnerOfWeb()

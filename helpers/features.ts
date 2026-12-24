@@ -12,7 +12,7 @@ type FeatureConfig = {
 
 export const isFeatureEnabled = (
   featureName: Feature,
-  features: FeatureConfig[],
+  features: FeatureConfig[] | undefined,
 ) => {
   if (!features) {
     return false

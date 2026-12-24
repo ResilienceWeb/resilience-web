@@ -13,9 +13,15 @@ import { Badge } from '@components/ui/badge'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@components/ui/tooltip'
 import ImagePlaceholder from './image-placeholder'
 
+/** What a card shows, which a related listing has too, bar its styling. */
+type ItemListing = Pick<ListingNodeType, 'slug' | 'title' | 'category'> &
+  Partial<
+    Pick<ListingNodeType, 'label' | 'image' | 'new' | 'seekingVolunteers'>
+  > & { featured?: Date | string | null }
+
 type Props = {
   categoriesIndexes: Record<string, number>
-  dataItem: ListingNodeType
+  dataItem: ItemListing
   simplified?: boolean
   /** Loads the cover image eagerly. Only worth it above the fold. */
   priority?: boolean
@@ -40,7 +46,7 @@ const Item = ({
   // Frozen at mount so the featured check stays pure during render
   const [now] = useState(() => Date.now())
   const isFeatured =
-    Boolean(dataItem.featured) && new Date(dataItem.featured).getTime() > now
+    dataItem.featured != null && new Date(dataItem.featured).getTime() > now
 
   return (
     <Link

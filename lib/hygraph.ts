@@ -11,7 +11,11 @@ let client: GraphQLClient | null = null
 
 export function getHygraphClient(): GraphQLClient {
   if (!client) {
-    client = new GraphQLClient(process.env.HYGRAPH_URL)
+    const url = process.env.HYGRAPH_URL
+    if (!url) {
+      throw new Error('HYGRAPH_URL is not set')
+    }
+    client = new GraphQLClient(url)
   }
 
   return client

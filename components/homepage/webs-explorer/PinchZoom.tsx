@@ -6,6 +6,12 @@ import type L from 'leaflet'
 
 // Safari only, so not in the DOM types
 type GestureEvent = MouseEvent & { scale: number }
+declare global {
+  interface HTMLElementEventMap {
+    gesturestart: GestureEvent
+    gesturechange: GestureEvent
+  }
+}
 
 const PINCH_IDLE_MS = 300
 

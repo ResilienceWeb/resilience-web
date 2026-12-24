@@ -242,8 +242,8 @@ describe('geocodeAddresses', () => {
     const results = await geocodeAddresses(['Address 1', 'Address 2'])
 
     expect(results).toHaveLength(2)
-    expect(results[0].latitude).toBe(51.5)
-    expect(results[1].latitude).toBe(52.5)
+    expect(results[0]?.latitude).toBe(51.5)
+    expect(results[1]?.latitude).toBe(52.5)
   })
 
   it('should handle empty array', async () => {
@@ -273,9 +273,9 @@ describe('geocodeAddresses', () => {
     const results = await geocodeAddresses(['Addr 1', 'Addr 2', 'Addr 3'])
 
     expect(results).toHaveLength(3)
-    expect(results[0].success).toBe(true)
-    expect(results[1].success).toBe(false)
-    expect(results[2].success).toBe(true)
+    expect(results[0]?.success).toBe(true)
+    expect(results[1]?.success).toBe(false)
+    expect(results[2]?.success).toBe(true)
   })
 })
 

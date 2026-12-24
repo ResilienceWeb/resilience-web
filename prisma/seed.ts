@@ -729,7 +729,9 @@ async function seedUsers() {
   })
 
   const all = await prisma.user.findMany({ select: { id: true, email: true } })
-  return new Map(all.map((user) => [user.email, user.id]))
+  return new Map(
+    all.flatMap(({ email, id }) => (email === null ? [] : [[email, id]])),
+  )
 }
 
 async function seedWeb(web: SeedWeb) {
@@ -766,7 +768,7 @@ async function seedWeb(web: SeedWeb) {
       sharedTags: {
         create: web.tags
           .map(sharedTagFor)
-          .filter(Boolean)
+          .filter((tag) => tag !== undefined)
           .map((tag) => ({ tagId: tag.id })),
       },
     },
@@ -786,6 +788,15 @@ async function seedWeb(web: SeedWeb) {
   }
 }
 
+/** For ids the seed data refers to by name, so a typo in it is reported. */
+function lookUp<K, V>(map: Map<K, V>, key: K): V {
+  const value = map.get(key)
+  if (value === undefined) {
+    throw new Error(`Seed data refers to an unknown "${String(key)}"`)
+  }
+  return value
+}
+
 type SeededWeb = Awaited<ReturnType<typeof seedWeb>>
 
 async function seedListing(
@@ -794,7 +805,7 @@ async function seedListing(
   seededWebs: Map<string, SeededWeb>,
   userIds: Map<string, string>,
 ) {
-  const web = seededWebs.get(webSlug)
+  const web = lookUp(seededWebs, webSlug)
 
   const location =
     listing.location === 'online'
@@ -816,7 +827,7 @@ async function seedListing(
       pending: listing.pending,
       createdAt: listing.createdAt,
       proposer: listing.proposerEmail
-        ? { connect: { id: userIds.get(listing.proposerEmail) } }
+        ? { connect: { id: lookUp(userIds, listing.proposerEmail) } }
         : undefined,
       location,
       socials: listing.socials ? { create: listing.socials } : undefined,
@@ -825,13 +836,13 @@ async function seedListing(
         create: {
           webId: web.id,
           slug: listing.slug,
-          categoryId: web.categoryIds.get(listing.categoryLabel),
+          categoryId: lookUp(web.categoryIds, listing.categoryLabel),
           featured: listing.featured,
           createdAt: listing.createdAt,
           tags: listing.tags
             ? {
                 connect: listing.tags.map((tag) => ({
-                  id: web.tagIds.get(tag),
+                  id: lookUp(web.tagIds, tag),
                 })),
               }
             : undefined,
@@ -841,14 +852,14 @@ async function seedListing(
   })
 
   for (const other of listing.alsoIn ?? []) {
-    const otherWeb = seededWebs.get(other.webSlug)
+    const otherWeb = lookUp(seededWebs, other.webSlug)
     await prisma.listingPlacement.create({
       data: {
         listingId: created.id,
         webId: otherWeb.id,
         slug: other.slug,
         categoryId: other.categoryLabel
-          ? otherWeb.categoryIds.get(other.categoryLabel)
+          ? lookUp(otherWeb.categoryIds, other.categoryLabel)
           : undefined,
       },
     })
@@ -862,7 +873,7 @@ async function seedListingEdits(
   seededWebs: Map<string, SeededWeb>,
   userIds: Map<string, string>,
 ) {
-  const cambridge = seededWebs.get('cambridge')
+  const cambridge = lookUp(seededWebs, 'cambridge')
 
   const proposedLocation = await prisma.listingLocation.create({
     data: {
@@ -875,16 +886,16 @@ async function seedListingEdits(
   // Awaiting review in /admin/listing-edits.
   await prisma.listingEdit.create({
     data: {
-      listingId: listingIds.get('cambridge-repair-cafe'),
+      listingId: lookUp(listingIds, 'cambridge-repair-cafe'),
       webId: cambridge.id,
-      userId: userIds.get(users.member),
+      userId: lookUp(userIds, users.member),
       title: 'Cambridge Repair Cafe',
       slug: 'cambridge-repair-cafe',
       description:
         'Cambridge Repair Cafe is a free monthly event where volunteers help fix broken household items. Now also running a textiles table on the first Saturday of each month.',
       website: 'https://circularcambridge.org/repair-cafes',
       email: 'repair@example.org',
-      categoryId: cambridge.categoryIds.get('Community'),
+      categoryId: lookUp(cambridge.categoryIds, 'Community'),
       locationId: proposedLocation.id,
       socials: {
         create: [
@@ -906,13 +917,13 @@ async function seedListingEdits(
   // Already approved, so it only shows in the listing's edit history.
   await prisma.listingEdit.create({
     data: {
-      listingId: listingIds.get('cambridge-dog-rescue'),
+      listingId: lookUp(listingIds, 'cambridge-dog-rescue'),
       webId: cambridge.id,
-      userId: userIds.get(users.cambridgeEditor),
+      userId: lookUp(userIds, users.cambridgeEditor),
       title: 'Cambridge Dog Rescue',
       slug: 'cambridge-dog-rescue',
       website: 'https://cambridgedogrescue.org',
-      categoryId: cambridge.categoryIds.get('Animal rights'),
+      categoryId: lookUp(cambridge.categoryIds, 'Animal rights'),
       accepted: true,
       createdAt: daysAgo(40),
     },
@@ -923,7 +934,7 @@ async function seedNotifications(
   userIds: Map<string, string>,
   seededWebs: Map<string, SeededWeb>,
 ) {
-  const createdById = userIds.get(users.admin)
+  const createdById = lookUp(userIds, users.admin)
 
   const welcome = await prisma.notification.create({
     data: {
@@ -977,7 +988,7 @@ async function seedNotifications(
       audience: 'WEB',
       publishAt: daysAgo(2),
       createdById,
-      targetWebs: { create: { webId: seededWebs.get('cambridge').id } },
+      targetWebs: { create: { webId: lookUp(seededWebs, 'cambridge').id } },
     },
   })
 
@@ -1014,7 +1025,7 @@ async function seedAnalytics(
 
   const webRows = ['cambridge', 'durham', 'bristol'].flatMap((slug) =>
     dates.map((date) => ({
-      webId: seededWebs.get(slug).id,
+      webId: lookUp(seededWebs, slug).id,
       date,
       eventType: 'view',
       count: Math.floor(next() * 120) + 10,
@@ -1022,24 +1033,25 @@ async function seedAnalytics(
   )
   await prisma.webAnalyticsDaily.createMany({ data: webRows })
 
-  const cambridgeId = seededWebs.get('cambridge').id
+  const cambridgeId = lookUp(seededWebs, 'cambridge').id
   const cambridgeListings = webs
-    .find((web) => web.slug === 'cambridge')
-    .listings.filter((listing) => !listing.pending && !listing.inactive)
+    .filter((web) => web.slug === 'cambridge')
+    .flatMap((web) => web.listings)
+    .filter((listing) => !listing.pending && !listing.inactive)
 
   const listingRows = cambridgeListings.flatMap((listing) =>
     dates
       .filter((date) => date >= (listing.createdAt ?? daysAgo(90)))
       .flatMap((date) => [
         {
-          listingId: listingIds.get(listing.slug),
+          listingId: lookUp(listingIds, listing.slug),
           webId: cambridgeId,
           date,
           eventType: 'view',
           count: Math.floor(next() * 40) + 1,
         },
         ...(listing.actions ?? []).map((action) => ({
-          listingId: listingIds.get(listing.slug),
+          listingId: lookUp(listingIds, listing.slug),
           webId: cambridgeId,
           date,
           eventType: `action_${action.type.replaceAll('-', '_')}`,
@@ -1077,8 +1089,8 @@ async function populateSeedData() {
 
   for (const [from, to] of listingRelations) {
     await prisma.listing.update({
-      where: { id: listingIds.get(from) },
-      data: { relations: { connect: { id: listingIds.get(to) } } },
+      where: { id: lookUp(listingIds, from) },
+      data: { relations: { connect: { id: lookUp(listingIds, to) } } },
     })
   }
 
@@ -1086,7 +1098,7 @@ async function populateSeedData() {
     data: webAccess.map(({ email, webSlug, role }) => ({
       email,
       role,
-      webId: seededWebs.get(webSlug).id,
+      webId: lookUp(seededWebs, webSlug).id,
     })),
   })
 

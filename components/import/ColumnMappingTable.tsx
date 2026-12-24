@@ -18,7 +18,7 @@ interface ColumnMappingTableProps {
   headers: string[]
   sampleData: Record<string, string>[]
   columnMapping: ColumnMapping
-  onMappingChange: (csvColumn: string, field: ListingField) => void
+  onMappingChange: (csvColumn: string, field: ListingField | null) => void
   unmappedRequiredFields: string[]
 }
 

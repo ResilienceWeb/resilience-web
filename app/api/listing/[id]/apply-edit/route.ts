@@ -71,7 +71,7 @@ export async function POST(
       })
     }
 
-    const currentListing = await prisma.listing.findUnique({
+    const currentListing = await prisma.listing.findUniqueOrThrow({
       where: {
         id: parseInt(listingId),
       },
@@ -81,7 +81,7 @@ export async function POST(
     })
 
     const newData: Prisma.ListingUpdateInput = {
-      title: listingEdit.title,
+      title: listingEdit.title ?? undefined,
       description: sanitizeRichText(listingEdit.description),
       website: listingEdit.website,
       email: listingEdit.email,

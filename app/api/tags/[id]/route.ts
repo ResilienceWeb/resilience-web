@@ -55,7 +55,7 @@ export async function PATCH(
     })
 
     revalidatePaths([
-      `/${tag.web.slug}`,
+      ...(tag.web ? [`/${tag.web.slug}`] : []),
       ...(await findListingPaths({
         placements: { some: { tags: { some: { id: tagId } } } },
       })),
@@ -107,7 +107,7 @@ export async function DELETE(
       },
     })
 
-    revalidatePaths([`/${tag.web.slug}`, ...listingPaths])
+    revalidatePaths([...(tag.web ? [`/${tag.web.slug}`] : []), ...listingPaths])
 
     return Response.json({ data: tag })
   } catch (e) {

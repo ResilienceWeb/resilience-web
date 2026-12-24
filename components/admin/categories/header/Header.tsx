@@ -10,7 +10,11 @@ const Header = () => {
   const { mutate: createCategory } = useCreateCategory()
   const { selectedWebId } = useAppContext()
 
-  const handleSubmit = (data) => {
+  const handleSubmit = (data: {
+    label: string
+    color: string
+    icon: string
+  }) => {
     setIsOpen(false)
     createCategory({
       ...data,

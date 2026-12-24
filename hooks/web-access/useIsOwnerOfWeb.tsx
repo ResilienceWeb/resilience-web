@@ -3,9 +3,7 @@ import { useSession } from '@auth-client'
 import { apiFetch } from '@helpers/api'
 import { useAppContext } from '@store/hooks'
 
-async function fetchWebAccessCheckRequest({ queryKey }) {
-  const [_key, { webSlug, webId }] = queryKey
-
+async function fetchWebAccessCheckRequest(webSlug?: string, webId?: number) {
   const params = new URLSearchParams()
   if (webSlug) params.set('web', webSlug)
   if (webId) params.set('webId', webId.toString())
@@ -31,7 +29,7 @@ export default function useIsOwnerOfWeb(webSlug?: string, webId?: number) {
       'web-access-check-owner',
       { webSlug: targetWebSlug, webId: targetWebId },
     ],
-    queryFn: fetchWebAccessCheckRequest,
+    queryFn: () => fetchWebAccessCheckRequest(targetWebSlug, targetWebId),
     enabled: Boolean(session && (targetWebSlug || targetWebId)),
     refetchOnWindowFocus: false,
   })

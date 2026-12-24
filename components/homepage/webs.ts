@@ -12,8 +12,16 @@ export interface HomepageWeb {
   } | null
 }
 
+export type DisplayedWeb = HomepageWeb & { image: string }
+
+export type MappedWeb = DisplayedWeb & {
+  location: { latitude: number; longitude: number }
+}
+
 // Shared so the hero count reflects exactly the webs shown below it
-export const isWebDisplayedOnHomepage = (web: HomepageWeb) => Boolean(web.image)
+export const isWebDisplayedOnHomepage = (
+  web: HomepageWeb,
+): web is DisplayedWeb => Boolean(web.image)
 
 export const isNewWeb = (publishedAt: HomepageWeb['publishedAt']) => {
   if (!publishedAt) return false
@@ -24,7 +32,7 @@ export const isNewWeb = (publishedAt: HomepageWeb['publishedAt']) => {
   return new Date(publishedAt) > fourMonthsAgo
 }
 
-export const hasMapLocation = (web: HomepageWeb) =>
+export const hasMapLocation = (web: DisplayedWeb): web is MappedWeb =>
   web.location?.latitude != null && web.location?.longitude != null
 
 // Locations are stored as the geocoder's full address ("Ely, East

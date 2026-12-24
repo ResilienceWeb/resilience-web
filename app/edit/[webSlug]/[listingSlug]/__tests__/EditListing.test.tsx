@@ -105,11 +105,11 @@ describe('suggesting an edit to a listing', () => {
     await submit(user)
 
     await waitFor(() => expect(suggested.calls).toHaveLength(1))
-    expect(suggested.calls[0].url.pathname).toBe(
+    expect(suggested.calls[0]?.url.pathname).toBe(
       '/api/listings/bike-kitchen/edit',
     )
-    expect(suggested.calls[0].url.searchParams.get('web')).toBe('bristol')
-    expect(suggested.calls[0].body).toMatchObject({
+    expect(suggested.calls[0]?.url.searchParams.get('web')).toBe('bristol')
+    expect(suggested.calls[0]?.body).toMatchObject({
       title: 'Bristol Bike Kitchen',
       listingId: '12',
       webId: '3',
@@ -174,7 +174,10 @@ describe("the listing's tags", () => {
     )
     renderPage(
       <EditListing
-        listing={{ ...LISTING, tags: [{ id: 2, label: 'Food Bank' }] }}
+        listing={{
+          ...LISTING,
+          tags: [{ id: 2, label: 'Food Bank', icon: null }],
+        }}
         webSlug="bristol"
       />,
     )
@@ -183,7 +186,7 @@ describe("the listing's tags", () => {
       await screen.findByRole('button', { name: 'Remove Food Bank' })
     ).parentElement
     await waitFor(() =>
-      expect(chip.querySelector('image')).toHaveAttribute(
+      expect(chip?.querySelector('image')).toHaveAttribute(
         'href',
         '/icons/green-map/food-bank.svg',
       ),

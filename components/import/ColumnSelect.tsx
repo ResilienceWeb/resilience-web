@@ -33,8 +33,9 @@ const FIELD_LABELS: Record<ListingField, string> = {
 }
 
 interface ColumnSelectProps {
-  value: ListingField
-  onChange: (value: ListingField) => void
+  /** Null when the column is left out of the import. */
+  value: ListingField | null | undefined
+  onChange: (value: ListingField | null) => void
   availableFields: ListingField[]
   disabled?: boolean
 }

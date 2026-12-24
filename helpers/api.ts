@@ -42,7 +42,7 @@ export async function apiFetch<T = any>(
     )
   }
 
-  return text ? JSON.parse(text) : undefined
+  return (text ? JSON.parse(text) : undefined) as T
 }
 
 // Routes answer with `{ error }`, `{ message }` or, in a few places, plain text.

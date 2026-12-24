@@ -3,9 +3,7 @@ import { useSession } from '@auth-client'
 import { apiFetch } from '@helpers/api'
 import { useAppContext } from '@store/hooks'
 
-async function fetchWebAccessCheckRequest({ queryKey }) {
-  const [_key, { webSlug, webId }] = queryKey
-
+async function fetchWebAccessCheckRequest(webSlug?: string, webId?: number) {
   const params = new URLSearchParams()
   if (webSlug) params.set('web', webSlug)
   if (webId) params.set('webId', webId.toString())
@@ -31,7 +29,7 @@ export default function useCanEditWeb(webSlug?: string, webId?: number) {
       'web-access-check-edit',
       { webSlug: targetWebSlug, webId: targetWebId },
     ],
-    queryFn: fetchWebAccessCheckRequest,
+    queryFn: () => fetchWebAccessCheckRequest(targetWebSlug, targetWebId),
     // Not gated on the session: the route reads it from the cookie itself, and
     // waiting for `useSession` to come back put this behind an extra round trip.
     // Every caller lives under /admin, where the layout has already redirected

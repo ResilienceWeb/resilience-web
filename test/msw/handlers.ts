@@ -1,4 +1,4 @@
-import { http, HttpResponse } from 'msw'
+import { http, HttpResponse, type JsonBodyType } from 'msw'
 
 /**
  * Default API responses for component tests.
@@ -179,7 +179,9 @@ export interface RequestRecorder {
  *   await waitFor(() => expect(created.calls).toHaveLength(1))
  *   expect(created.calls[0].body).toMatchObject({ title: 'Bike Kitchen' })
  */
-export function recordRequests(respondWith: unknown = {}): RequestRecorder {
+export function recordRequests(
+  respondWith: JsonBodyType = {},
+): RequestRecorder {
   const calls: RecordedRequest[] = []
 
   return {

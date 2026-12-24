@@ -1,6 +1,9 @@
-export const sortStringsFunc = (a, b): number => {
-  const labelA = a.label?.toLowerCase()
-  const labelB = b.label?.toLowerCase()
+export const sortStringsFunc = (
+  a: { label?: string },
+  b: { label?: string },
+): number => {
+  const labelA = a.label?.toLowerCase() ?? ''
+  const labelB = b.label?.toLowerCase() ?? ''
 
   if (labelA < labelB) {
     return -1
@@ -22,7 +25,7 @@ export const stringToBoolean = function (value: string): boolean {
   )
 }
 
-export const sanitizeLink = (link: string) => {
+export const sanitizeLink = (link: string | null | undefined) => {
   if (!link) {
     return ''
   }
@@ -57,12 +60,15 @@ export const removeNonAlphaNumeric = (str: string) => {
   return str.replace(/[^\w\s]/gi, '')
 }
 
-export function exclude(data, keys) {
+export function exclude<T extends object, K extends keyof T & string>(
+  data: T,
+  keys: K[],
+) {
   return Object.fromEntries(
-    Object.entries(data).filter(([key]) => !keys.includes(key)),
-  )
+    Object.entries(data).filter(([key]) => !(keys as string[]).includes(key)),
+  ) as Omit<T, K>
 }
 
-export function intersection(arrays) {
+export function intersection<T>(arrays: T[][]) {
   return arrays.reduce((a, b) => a.filter((c) => b.includes(c)))
 }

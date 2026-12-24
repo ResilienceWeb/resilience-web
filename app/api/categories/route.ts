@@ -102,7 +102,9 @@ export async function POST(request: NextRequest) {
       },
     })
 
-    revalidatePath(`/${category.web.slug}`)
+    if (category.web) {
+      revalidatePath(`/${category.web.slug}`)
+    }
 
     return Response.json({ data: category })
   } catch (e) {

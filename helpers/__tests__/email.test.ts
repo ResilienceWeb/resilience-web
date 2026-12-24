@@ -1,4 +1,5 @@
 import { createElement } from 'react'
+import { present } from '@/test/present'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { sendEmail, sendMultipleEmails } from '../email'
 
@@ -73,8 +74,10 @@ describe('sendMultipleEmails', () => {
 
     expect(resendSend).not.toHaveBeenCalled()
     expect(resendBatchSend).toHaveBeenCalledTimes(1)
-    const [batch] = resendBatchSend.mock.calls[0]
-    expect(batch.map((email) => email.to)).toEqual(recipients(3))
+    const [batch] = present(resendBatchSend.mock.calls[0])
+    expect(batch.map((email: { to: string }) => email.to)).toEqual(
+      recipients(3),
+    )
     expect(batch[0]).toEqual(
       expect.objectContaining({
         subject: 'New listing edit proposed',

@@ -15,8 +15,15 @@ import {
   TableRow,
 } from '@components/ui/table'
 import useFeatureListing from '@hooks/listings/useFeatureListing'
+import type { ListingListItem } from '@hooks/listings/useListings'
 
-const TableContent = ({ items, removeItem }) => {
+const TableContent = ({
+  items,
+  removeItem,
+}: {
+  items: ListingListItem[]
+  removeItem: (slug: string) => void
+}) => {
   const { featureListing, unfeatureListing } = useFeatureListing()
   if (!items) return null
 
@@ -47,7 +54,7 @@ const TableContent = ({ items, removeItem }) => {
                   <TableCell>
                     <div className="flex flex-col gap-2">
                       <span>{item.title}</span>
-                      {item.sharedWith?.length > 0 && (
+                      {item.sharedWith && item.sharedWith.length > 0 && (
                         <span className="inline-flex items-center gap-1 text-xs text-sky-800">
                           <HiOutlineGlobeAlt
                             className="h-4 w-4 shrink-0"

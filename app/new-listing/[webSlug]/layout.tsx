@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import type { Metadata } from 'next'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
@@ -11,7 +12,10 @@ export const metadata: Metadata = {
   },
 }
 
-export default async function Layout(props) {
+export default async function Layout(props: {
+  children: ReactNode
+  params: Promise<{ webSlug: string }>
+}) {
   const params = await props.params
 
   const { children } = props

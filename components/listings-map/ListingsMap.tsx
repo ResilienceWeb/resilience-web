@@ -69,7 +69,7 @@ function descriptionExcerpt(html: string): string {
 }
 
 function popupContent(
-  item,
+  item: ListingNodeType,
   description: string | undefined,
   webSlug: string,
 ): string {
@@ -110,7 +110,7 @@ function MarkerClusterGroup({
       const { MarkerClusterGroup } = await import('leaflet.markercluster')
       if (cancelled) return
 
-      clusterGroup = new MarkerClusterGroup({
+      const group = new MarkerClusterGroup({
         chunkedLoading: true,
         spiderfyOnMaxZoom: true,
         showCoverageOnHover: false,
@@ -120,6 +120,7 @@ function MarkerClusterGroup({
         maxClusterRadius: 1,
         iconCreateFunction: createClusterIcon,
       })
+      clusterGroup = group
 
       items.forEach((item) => {
         // A category without an icon (e.g. on the Transition web) still gets
@@ -151,10 +152,10 @@ function MarkerClusterGroup({
             webSlug,
           ),
         )
-        clusterGroup.addLayer(marker)
+        group.addLayer(marker)
       })
 
-      map.addLayer(asLeafletLayer(clusterGroup))
+      map.addLayer(asLeafletLayer(group))
     }
 
     setupClusterGroup()

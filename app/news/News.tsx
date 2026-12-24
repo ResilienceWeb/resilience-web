@@ -42,14 +42,16 @@ export default function News({ posts }: NewsProps) {
                 <Link href={`/news/${post.slug}`} key={post.slug}>
                   <div className="w-full max-w-111.25 cursor-pointer overflow-hidden rounded-md bg-white p-4 shadow-xl transition-shadow duration-200 hover:shadow-2xl">
                     <div className="relative -mx-6 -mt-6 mb-4 h-52.5 bg-gray-100">
-                      <Image
-                        src={post.coverImage?.url}
-                        alt={`Image for blog post ${post.title}`}
-                        fill
-                        sizes="(max-width: 1280px) 90vw, 200px"
-                        quality={80}
-                        style={{ objectFit: 'cover' }}
-                      />
+                      {post.coverImage && (
+                        <Image
+                          src={post.coverImage.url}
+                          alt={`Image for blog post ${post.title}`}
+                          fill
+                          sizes="(max-width: 1280px) 90vw, 200px"
+                          quality={80}
+                          style={{ objectFit: 'cover' }}
+                        />
+                      )}
                     </div>
                     <div>
                       <h2 className="font-body text-2xl text-gray-700">

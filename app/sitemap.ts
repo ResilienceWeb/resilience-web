@@ -10,10 +10,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     )
     const data = await response.json()
     const { listings } = data
-    listingPathItems = listings.map((l) => ({
-      url: `https://${l.web.slug}.resilienceweb.org.uk/${l.slug}`,
-      lastModified: l.updatedAt,
-    }))
+    listingPathItems = listings.map(
+      (l: { slug: string; updatedAt: string; web: { slug: string } }) => ({
+        url: `https://${l.web.slug}.resilienceweb.org.uk/${l.slug}`,
+        lastModified: l.updatedAt,
+      }),
+    )
   } catch {
     // Degrade gracefully: keep the static entries even if listings can't be fetched.
   }
@@ -24,7 +26,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     )
     const websData = await websResponse.json()
     const { webs } = websData
-    webPathItems = webs.flatMap((w) => [
+    webPathItems = webs.flatMap((w: { slug: string; updatedAt: string }) => [
       {
         url: `https://${w.slug}.resilienceweb.org.uk`,
         lastModified: w.updatedAt,

@@ -39,8 +39,8 @@ describe('autoDetectMapping', () => {
 
     variations.forEach((header) => {
       const suggestions = autoDetectMapping([header])
-      expect(suggestions[0].suggestedField).toBe('name')
-      expect(suggestions[0].confidence).toBe('high')
+      expect(suggestions[0]?.suggestedField).toBe('name')
+      expect(suggestions[0]?.confidence).toBe('high')
     })
   })
 
@@ -49,7 +49,7 @@ describe('autoDetectMapping', () => {
 
     variations.forEach((header) => {
       const suggestions = autoDetectMapping([header])
-      expect(suggestions[0].suggestedField).toBe('email')
+      expect(suggestions[0]?.suggestedField).toBe('email')
     })
   })
 
@@ -58,7 +58,7 @@ describe('autoDetectMapping', () => {
 
     variations.forEach((header) => {
       const suggestions = autoDetectMapping([header])
-      expect(suggestions[0].suggestedField).toBe('website')
+      expect(suggestions[0]?.suggestedField).toBe('website')
     })
   })
 
@@ -251,10 +251,10 @@ describe('mapRows', () => {
     const mapped = mapRows(rows, columnMapping)
 
     expect(mapped).toHaveLength(2)
-    expect(mapped[0].name).toBe('Org 1')
-    expect(mapped[0].rowNumber).toBe(1)
-    expect(mapped[1].name).toBe('Org 2')
-    expect(mapped[1].rowNumber).toBe(2)
+    expect(mapped[0]?.name).toBe('Org 1')
+    expect(mapped[0]?.rowNumber).toBe(1)
+    expect(mapped[1]?.name).toBe('Org 2')
+    expect(mapped[1]?.rowNumber).toBe(2)
   })
 
   it('should handle empty input', () => {

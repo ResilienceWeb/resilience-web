@@ -3,7 +3,13 @@ import { apiFetch } from '@helpers/api'
 import { useAppContext } from '@store/hooks'
 
 // Refused when the web has a tag of the same name, which the caller should say
-async function addSharedTagToWebRequest({ tagId, webId }) {
+async function addSharedTagToWebRequest({
+  tagId,
+  webId,
+}: {
+  tagId: number
+  webId: number | undefined
+}) {
   const { data } = await apiFetch(`/api/tags/${tagId}/web`, {
     method: 'POST',
     json: { webId },

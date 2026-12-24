@@ -187,13 +187,16 @@ export async function POST(request: NextRequest) {
       email: webCreatedEmailComponent,
     })
 
-    await sendEmail({
-      to: REMOTE_HOSTNAME.includes('localhost')
-        ? process.env.RW_LOCAL_ADMIN_EMAIL
-        : 'info@resilienceweb.org.uk',
-      subject: `New web created 🎉: ${web.title}`,
-      email: webCreatedAdminEmailComponent,
-    })
+    const adminEmail = REMOTE_HOSTNAME.includes('localhost')
+      ? process.env.RW_LOCAL_ADMIN_EMAIL
+      : 'info@resilienceweb.org.uk'
+    if (adminEmail) {
+      await sendEmail({
+        to: adminEmail,
+        subject: `New web created 🎉: ${web.title}`,
+        email: webCreatedAdminEmailComponent,
+      })
+    }
 
     try {
       const handle = await nudgeNewWebTask.trigger({
@@ -210,7 +213,10 @@ export async function POST(request: NextRequest) {
       web,
     })
   } catch (error) {
-    if (error.code === 'P2002') {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === 'P2002'
+    ) {
       return Response.json(
         { error: 'A web with the same title or link already exists.' },
         {

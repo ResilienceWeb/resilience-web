@@ -85,13 +85,12 @@ export async function createUser(
   overrides: Partial<{ email: string; name: string; role: string }> = {},
 ) {
   const id = uniq()
-  return prisma.user.create({
-    data: {
-      email: `user-${id}@example.com`,
-      name: `User ${id}`,
-      ...overrides,
-    },
+  const email = overrides.email ?? `user-${id}@example.com`
+  const user = await prisma.user.create({
+    data: { name: `User ${id}`, ...overrides, email },
   })
+  // The column is nullable, but a user made here always has one.
+  return { ...user, email }
 }
 
 /**

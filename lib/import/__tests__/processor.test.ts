@@ -139,7 +139,7 @@ describe('filterDuplicates', () => {
 
     expect(result.unique).toHaveLength(2)
     expect(result.duplicates).toHaveLength(1)
-    expect(result.duplicates[0].name).toBe('Existing Org')
+    expect(result.duplicates[0]?.name).toBe('Existing Org')
   })
 
   it('should detect duplicates within the same batch', () => {
@@ -263,8 +263,8 @@ describe('filterDuplicates', () => {
 
     const result = filterDuplicates(rows, existingNames)
 
-    expect(result.duplicates[0].rowNumber).toBe(42)
-    expect(result.unique[0].rowNumber).toBe(99)
+    expect(result.duplicates[0]?.rowNumber).toBe(42)
+    expect(result.unique[0]?.rowNumber).toBe(99)
   })
 })
 

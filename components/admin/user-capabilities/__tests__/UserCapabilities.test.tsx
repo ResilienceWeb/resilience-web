@@ -38,10 +38,10 @@ describe('UserCapabilities', () => {
     await user.click(toggle)
 
     await waitFor(() => expect(updates.calls).toHaveLength(1))
-    expect(updates.calls[0].url.pathname).toBe(
+    expect(updates.calls[0]?.url.pathname).toBe(
       '/api/users/person-1/capabilities',
     )
-    expect(updates.calls[0].body).toEqual({
+    expect(updates.calls[0]?.body).toEqual({
       capability: 'share-listings',
       enabled: true,
     })

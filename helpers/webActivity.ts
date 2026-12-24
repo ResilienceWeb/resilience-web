@@ -1,7 +1,14 @@
-const getLatestListingUpdate = (listings) => {
+type DateValue = Date | string | null
+
+type WebWithActivity = {
+  updatedAt?: DateValue
+  listings?: { updatedAt?: DateValue }[]
+}
+
+const getLatestListingUpdate = (listings: WebWithActivity['listings']) => {
   if (!listings?.length) return null
 
-  let latestDate = null
+  let latestDate: Date | null = null
   for (const listing of listings) {
     if (!listing.updatedAt) continue
     const date = new Date(listing.updatedAt)
@@ -12,7 +19,7 @@ const getLatestListingUpdate = (listings) => {
   return latestDate
 }
 
-export const getLastActivityDate = (web) => {
+export const getLastActivityDate = (web: WebWithActivity) => {
   const webLastUpdated = web.updatedAt ? new Date(web.updatedAt) : null
   const listingsLastUpdated = getLatestListingUpdate(web.listings)
 
@@ -24,7 +31,7 @@ export const getLastActivityDate = (web) => {
   )
 }
 
-export const isWebActive = (web) => {
+export const isWebActive = (web: WebWithActivity) => {
   const threeMonthsAgo = new Date()
   threeMonthsAgo.setMonth(threeMonthsAgo.getMonth() - 3)
 

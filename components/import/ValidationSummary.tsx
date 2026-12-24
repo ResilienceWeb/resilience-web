@@ -44,10 +44,7 @@ export function ValidationSummary({
   // Group errors by row number
   const errorsByRow = errors.reduce(
     (acc, error) => {
-      if (!acc[error.rowNumber]) {
-        acc[error.rowNumber] = []
-      }
-      acc[error.rowNumber].push(error)
+      ;(acc[error.rowNumber] ??= []).push(error)
       return acc
     },
     {} as Record<number, RowValidationError[]>,
@@ -86,7 +83,7 @@ export function ValidationSummary({
                   Row {rowNumber}:
                 </p>
                 <ul className="flex flex-col gap-1">
-                  {errorsByRow[rowNumber].map((error, idx) => (
+                  {errorsByRow[rowNumber]?.map((error, idx) => (
                     <li
                       key={idx}
                       className="text-sm text-red-700 flex items-start gap-2"

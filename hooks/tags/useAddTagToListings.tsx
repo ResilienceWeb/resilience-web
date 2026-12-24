@@ -7,6 +7,11 @@ async function addTagToListingsRequest({
   webId,
   addedListingIds,
   removedListingIds,
+}: {
+  tagId: number
+  webId: number | undefined
+  addedListingIds: number[]
+  removedListingIds: number[]
 }) {
   const { tag } = await apiFetch(`/api/tags/${tagId}/listings`, {
     method: 'PUT',

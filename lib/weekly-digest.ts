@@ -24,7 +24,11 @@ export async function buildWeeklyDigest(now: Date) {
     getReportsOpenSince(new Date(now.getTime() - OPEN_TOO_LONG_DAYS * DAY_MS)),
   ])
 
-  const scheduled = webs.filter((web) => web.deletionScheduledAt)
+  const scheduled = webs.flatMap((web) =>
+    web.deletionScheduledAt
+      ? [{ ...web, deletionScheduledAt: web.deletionScheduledAt }]
+      : [],
+  )
 
   return {
     weekStarting: formatDate(weekAgo),
@@ -55,7 +59,9 @@ export async function buildWeeklyDigest(now: Date) {
       deleted: deleted.map((web) => ({
         slug: web.slug,
         title: web.title,
-        detail: `deleted ${formatDate(web.deletedAt)}`,
+        detail: web.deletedAt
+          ? `deleted ${formatDate(web.deletedAt)}`
+          : 'deleted',
       })),
       keptWithNoTeam: webs
         .filter(

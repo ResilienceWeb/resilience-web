@@ -44,12 +44,12 @@ export function webData(
     new: false,
   }))
 
-  return {
-    nodes: [
-      { id: CENTRAL_NODE_ID, label: webTitle, group: 'central-node' },
-      ...categoryNodes,
-      ...listingNodes,
-    ],
-    edges: [],
-  } as NetworkData
+  // As in the page, only the listings carry a listing's fields.
+  const nodes: object[] = [
+    { id: CENTRAL_NODE_ID, label: webTitle, group: 'central-node' },
+    ...categoryNodes,
+    ...listingNodes,
+  ]
+
+  return { nodes: nodes as NetworkData['nodes'], edges: [] }
 }

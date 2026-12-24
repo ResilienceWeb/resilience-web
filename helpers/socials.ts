@@ -61,7 +61,16 @@ export const socialMediaPlatforms = [
   },
 ]
 
-export const socialIconStyles = {
+export type IconStyle = {
+  bgClass: string
+  textClass: string
+  ringClass: string
+  hoverBgClass: string
+  hoverTextClass: string
+  hoverRingClass: string
+}
+
+export const socialIconStyles: Record<string, IconStyle> = {
   facebook: {
     bgClass: 'bg-blue-50',
     textClass: 'text-[#1877F2]/70',

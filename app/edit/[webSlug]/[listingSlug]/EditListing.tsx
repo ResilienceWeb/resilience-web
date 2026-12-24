@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { PiInfoBold } from 'react-icons/pi'
 import { useRouter } from 'next/navigation'
+import type { ListingFormData } from '@/lib/listing-form/schema'
 import ListingFormSimplified from '@components/admin/listing-form/ListingFormSimplified'
 import Layout from '@components/layout'
 import { Button } from '@components/ui/button'
@@ -12,7 +13,13 @@ import useCreateListingEdit from '@hooks/listings/useCreateListingEdit'
 import useListingEdits from '@hooks/listings/useListingEdits'
 import useWeb from '@hooks/webs/useWeb'
 
-export default function EditListing({ listing, webSlug }) {
+export default function EditListing({
+  listing,
+  webSlug,
+}: {
+  listing: Listing
+  webSlug: string
+}) {
   const router = useRouter()
   const { categories, isPending: isCategoriesLoading } = useCategories({
     webSlug,
@@ -25,7 +32,7 @@ export default function EditListing({ listing, webSlug }) {
     webSlug,
   )
 
-  const handleSubmit = (data) => {
+  const handleSubmit = (data: ListingFormData) => {
     data.webId = web?.id
     data.webSlug = webSlug
     data.listingId = listing.id
@@ -107,7 +114,7 @@ export default function EditListing({ listing, webSlug }) {
             </div>
             <ListingFormSimplified
               listing={listing}
-              categories={categories}
+              categories={categories ?? []}
               handleSubmit={handleSubmit}
               isEditMode
               webSlug={webSlug}

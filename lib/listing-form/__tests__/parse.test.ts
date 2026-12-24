@@ -65,13 +65,13 @@ describe('parseListingForm', () => {
     const { error } = parseListingForm(form({ seekingVolunteers: 'yes' }))
 
     expect(error?.status).toBe(400)
-    expect((await error.json()).fields).toHaveProperty('seekingVolunteers')
+    expect(await error?.json()).toHaveProperty('fields.seekingVolunteers')
   })
 
   it('turns away a slug the form would not allow', async () => {
     const { error } = parseListingForm(form({ slug: 'Food Hub' }))
 
-    expect((await error.json()).fields.slug).toEqual([
+    expect(await error?.json()).toHaveProperty('fields.slug', [
       'Only lowercase letters, numbers, and hyphens are allowed',
     ])
   })

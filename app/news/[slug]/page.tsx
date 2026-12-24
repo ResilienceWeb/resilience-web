@@ -22,26 +22,26 @@ const POST_FIELDS = `
     markdown
   }`
 
-export default async function NewsItemPage(props) {
+type PageProps = { params: Promise<{ slug: string }> }
+
+export default async function NewsItemPage(props: PageProps) {
   const params = await props.params
   const { post, contentHtml } = await getNewsItem({ slug: params.slug })
 
   if (!post || !contentHtml) {
-    console.log(
-      `[RW] Listing not found for slugs ${params.subdomain}, ${params.slug}`,
-    )
+    console.log(`[RW] News item not found for slug ${params.slug}`)
     return null
   }
 
   return <NewsItem post={post} contentHtml={contentHtml} />
 }
 
-export async function generateMetadata(props): Promise<Metadata> {
+export async function generateMetadata(props: PageProps): Promise<Metadata> {
   const params = await props.params
   const { post } = await getNewsItem({ slug: params.slug })
 
   if (!post) {
-    return null
+    return {}
   }
 
   return {
@@ -50,7 +50,7 @@ export async function generateMetadata(props): Promise<Metadata> {
     openGraph: {
       title: `${post.title} | Resilience Web`,
       description: post.excerpt,
-      images: [{ url: post.coverImage?.url }],
+      images: post.coverImage ? [{ url: post.coverImage.url }] : undefined,
     },
     alternates: {
       canonical: `https://www.resilienceweb.org.uk/news/${params.slug}`,
@@ -88,7 +88,7 @@ export async function generateStaticParams() {
   return [...posts.keys()].map((slug) => ({ slug }))
 }
 
-async function getNewsItem({ slug }): Promise<any> {
+async function getNewsItem({ slug }: { slug: string }): Promise<any> {
   let page = isBuildTime() ? (await getAllPosts()).get(slug) : null
 
   if (!page) {

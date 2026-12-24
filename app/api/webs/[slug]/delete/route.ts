@@ -2,6 +2,7 @@ import type { NextRequest } from 'next/server'
 import { findWebPaths, revalidatePaths } from '@/lib/revalidate-pages'
 import * as Sentry from '@sentry/nextjs'
 import { getSessionSafe } from '@auth'
+import { errorMessage } from '@helpers/errorMessage'
 import { syncWebMaintainersSegment } from '@helpers/webMaintainersSegment'
 import { getWebAllUserAccess } from '@db/webAccessRepository'
 import { softDeleteWebBySlug, getWebBySlug } from '@db/webRepository'
@@ -42,7 +43,7 @@ export async function DELETE(
     console.error(`[RW] Unable to delete web - ${e}`)
     Sentry.captureException(e)
     return Response.json(
-      { message: `Unable to delete web - ${e.message}` },
+      { message: `Unable to delete web - ${errorMessage(e)}` },
       { status: 500 },
     )
   }
