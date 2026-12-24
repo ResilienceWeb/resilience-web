@@ -26,19 +26,25 @@ test('Webs are listed', async ({ page }) => {
   ).toBeVisible()
 })
 
-test('Pinching the map zooms it in and names the webs', async ({ page }) => {
+test('Pinching the map zooms it and names the webs', async ({ page }) => {
   await page.goto('/')
+
+  // Browsers report a trackpad pinch as ctrl+wheel
+  const pinch = async (deltaY: number) => {
+    await page.keyboard.down('Control')
+    await page.mouse.wheel(0, deltaY)
+    await page.keyboard.up('Control')
+  }
 
   const marker = page
     .locator('.webs-map')
     .getByRole('button', { name: 'Durham' })
   await marker.hover()
+
+  // How far in the map starts depends on which webs there are, so zoom out first
+  await pinch(100)
   await expect(marker.getByText('Durham')).toBeHidden()
 
-  // Browsers report a trackpad pinch as ctrl+wheel
-  await page.keyboard.down('Control')
-  await page.mouse.wheel(0, -150)
-  await page.keyboard.up('Control')
-
+  await pinch(-200)
   await expect(marker.getByText('Durham')).toBeVisible()
 })
