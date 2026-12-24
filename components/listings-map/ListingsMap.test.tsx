@@ -14,6 +14,8 @@ const ITEMS = [
   },
 ]
 
+const MARKUP = '#"><img alt="injected" src="x">'
+
 describe('ListingsMap', () => {
   afterEach(() => {
     // @ts-expect-error -- removes the own property a test defined, restoring jsdom's
@@ -86,5 +88,31 @@ describe('ListingsMap', () => {
       container.querySelector<HTMLElement>('.custom-icon div')?.style
         .borderColor,
     ).toBe('rgb(242, 140, 40)')
+  })
+
+  // Leaflet takes markers and popups as HTML strings, so nothing escapes them.
+  it.each([
+    ['category colour', { category: { label: 'Food', color: MARKUP } }],
+    ['slug', { slug: MARKUP }],
+  ])('never turns a %s into markup', async (_field, overrides) => {
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(800)
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(600)
+
+    const { container, user } = renderPage(
+      <ListingsMap
+        webSlug="bristol"
+        items={[{ ...ITEMS[0], description: 'Food for all', ...overrides }]}
+        categories={[{ label: 'Food' }]}
+      />,
+    )
+
+    await expect
+      .poll(() => container.querySelector('.custom-icon'))
+      .not.toBeNull()
+    expect(screen.queryByAltText('injected')).not.toBeInTheDocument()
+
+    await user.click(container.querySelector('.custom-icon') as HTMLElement)
+    expect(await screen.findByText('View details')).toBeInTheDocument()
+    expect(screen.queryByAltText('injected')).not.toBeInTheDocument()
   })
 })

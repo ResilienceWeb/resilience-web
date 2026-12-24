@@ -3,6 +3,7 @@ import { requireWebEditor } from '@/lib/api-authorization'
 import { findListingPaths, revalidatePaths } from '@/lib/revalidate-pages'
 import * as Sentry from '@sentry/nextjs'
 import prisma from '@prisma-rw'
+import { isCategoryColor } from '@helpers/colors'
 
 async function findCategoryWebId(categoryId: number) {
   if (!Number.isInteger(categoryId)) {
@@ -30,6 +31,10 @@ export async function PATCH(
 
   const denied = await requireWebEditor(request, webId)
   if (denied) return denied
+
+  if (body.color !== undefined && !isCategoryColor(body.color)) {
+    return Response.json({ error: 'Invalid color' }, { status: 400 })
+  }
 
   try {
     const category = await prisma.category.update({

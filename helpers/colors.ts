@@ -14,6 +14,12 @@ function parseHex(hex: string): Rgb | null {
   return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16)) as Rgb
 }
 
+/** A category colour as it is stored: six hex digits, without a '#'. */
+export const isCategoryColor = (value: unknown): value is string =>
+  typeof value === 'string' && /^[0-9a-f]{6}$/i.test(value)
+
+export const isHexColor = (color: string) => parseHex(color) !== null
+
 /** The colour as a CSS `rgba()` value, or unchanged if it isn't a hex colour. */
 export function withAlpha(hex: string, alpha: number): string {
   const rgb = parseHex(hex)
