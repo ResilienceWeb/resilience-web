@@ -253,6 +253,49 @@ describe('PATCH /api/categories/[id]', () => {
   })
 })
 
+describe('category colours', () => {
+  const MARKUP = '"><img src=x onerror=alert(1)>'
+
+  async function signInAsEditor() {
+    const web = await createWeb({ slug: 'bristol' })
+    const { user } = await createUserWithWebAccess(web.id, WebRole.EDITOR)
+    signInAs({ id: user.id, email: user.email })
+    return web
+  }
+
+  it.each([MARKUP, 'red', '#7ed957', 123_456])(
+    'refuses to create a category coloured %s',
+    async (color) => {
+      const web = await signInAsEditor()
+
+      const response = await postCategory(
+        createRequest({ label: 'Housing', webId: web.id, color }),
+      )
+
+      expect(response.status).toBe(400)
+      expect(await prisma.category.count()).toBe(0)
+    },
+  )
+
+  it('refuses to change a colour to anything but a hex code', async () => {
+    const web = await signInAsEditor()
+    const category = await createCategory(web.id, { color: '7ed957' })
+
+    const response = await patchCategory(
+      request(`/api/categories/${category.id}`, {
+        method: 'PATCH',
+        body: { color: MARKUP },
+      }),
+      params({ id: String(category.id) }),
+    )
+
+    expect(response.status).toBe(400)
+    expect(
+      (await prisma.category.findUnique({ where: { id: category.id } }))?.color,
+    ).toBe('7ed957')
+  })
+})
+
 describe('DELETE /api/categories/[id]', () => {
   it('rejects an anonymous caller and keeps the category', async () => {
     const web = await createWeb({ slug: 'bristol' })

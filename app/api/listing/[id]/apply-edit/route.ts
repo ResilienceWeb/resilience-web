@@ -22,7 +22,7 @@ export async function POST(
       return new Response('Not authorized', { status: 401 })
     }
 
-    const listingId = params.id
+    const listingId = Number(params.id)
     const { listingEditId } = await request.json()
 
     const listingEdit = await prisma.listingEdit.findUnique({
@@ -41,7 +41,9 @@ export async function POST(
       },
     })
 
-    if (!listingEdit) {
+    // The permission check below covers the edit's web, so the listing written
+    // to has to be the one the edit was proposed for.
+    if (!listingEdit || listingEdit.listingId !== listingId) {
       return new Response('Listing edit not found', { status: 404 })
     }
 
@@ -73,7 +75,7 @@ export async function POST(
 
     const currentListing = await prisma.listing.findUniqueOrThrow({
       where: {
-        id: parseInt(listingId),
+        id: listingId,
       },
       include: {
         location: true,
@@ -143,7 +145,7 @@ export async function POST(
 
     const [updatedListing] = await prisma.$transaction([
       prisma.listing.update({
-        where: { id: parseInt(listingId) },
+        where: { id: listingId },
         data: newData,
       }),
       prisma.listingPlacement.update({

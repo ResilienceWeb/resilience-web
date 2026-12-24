@@ -28,6 +28,7 @@ import {
   createClusterIcon,
   createRelatedWebIcon,
   escapeHtml,
+  markerColorOrDefault,
 } from '@helpers/map'
 import Item from '@components/main-list/item'
 import { Button } from '@components/ui/button'
@@ -74,6 +75,7 @@ function popupContent(
   webSlug: string,
 ): string {
   const excerpt = description ? descriptionExcerpt(description) : ''
+  const color = markerColorOrDefault(item.category?.color)
 
   return `
     <div class="flex flex-col gap-2 p-2">
@@ -81,12 +83,12 @@ function popupContent(
       ${excerpt ? `<p class="m-0 text-sm text-gray-600">${escapeHtml(excerpt)}</p>` : ''}
       ${
         item.category
-          ? `<div class="size-fit inline-flex items-center rounded-full px-2 py-1 text-xs font-medium" style="background-color: ${item.category.color}20; color: ${item.category.color}">
+          ? `<div class="size-fit inline-flex items-center rounded-full px-2 py-1 text-xs font-medium" style="background-color: ${color}20; color: ${color}">
           ${escapeHtml(item.category.label)}
         </div>`
           : ''
       }
-      <a href="${getWebUrl(webSlug)}/${item.slug}" class="text-sm text-blue-600 hover:underline">View details</a>
+      <a href="${escapeHtml(`${getWebUrl(webSlug)}/${item.slug}`)}" class="text-sm text-blue-600 hover:underline">View details</a>
     </div>
   `
 }

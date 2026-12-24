@@ -1,10 +1,18 @@
 import L from 'leaflet'
+import { isHexColor } from '@helpers/colors'
 import { renderIconSvg } from '@helpers/icon-render'
 
 const DEFAULT_MARKER_COLOR = '#3388ff'
 
+/**
+ * Leaflet takes markers and popups as HTML strings, so a colour that isn't one
+ * could carry markup into the page.
+ */
+export const markerColorOrDefault = (color: string | undefined) =>
+  color && isHexColor(color) ? color : DEFAULT_MARKER_COLOR
+
 export function createCustomIcon(iconName: string, color: string) {
-  const markerColor = color || DEFAULT_MARKER_COLOR
+  const markerColor = markerColorOrDefault(color)
   // Fall back to the default map-marker icon if the name is not found
   const iconSvg =
     renderIconSvg(iconName, markerColor, 16) ??
@@ -132,7 +140,7 @@ export function createClusterIcon(cluster: any) {
     seen.add(key)
     categories.push({
       icon: category?.icon,
-      color: category?.color || DEFAULT_MARKER_COLOR,
+      color: markerColorOrDefault(category?.color),
     })
     if (categories.length >= 3) break
   }
