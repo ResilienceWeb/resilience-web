@@ -299,7 +299,8 @@
 
   .web-marker img,
   .web-cluster img {
-    width: 100%;
+    /* leaflet.css sets marker images to auto width unlayered, so it beats this layer otherwise */
+    width: 100% !important;
     height: 100%;
     object-fit: cover;
   }
@@ -319,7 +320,7 @@
   .web-cluster img {
     position: absolute;
     top: 0;
-    width: 44px;
+    width: 44px !important;
     height: 44px;
     border-radius: 9999px;
     border: 3px solid white;
