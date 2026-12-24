@@ -133,7 +133,10 @@ const SectionLabel = ({
 
 export default function SidebarContent({ closeMenu, ...rest }) {
   const { data: session } = useSession()
-  const canEditWeb = useCanEditWeb()
+  const { canEdit, isPending: isCheckingAccess } = useCanEditWeb()
+  // Nearly everyone here can edit, so the links show until the check says
+  // otherwise rather than appearing late and shifting the menu.
+  const canEditWeb = canEdit || isCheckingAccess
   const { isOwner } = useIsOwnerOfWeb()
   const { selectedWebId, selectedWebSlug } = useAppContext()
   const { web } = useWeb({ webSlug: selectedWebSlug, withAdminInfo: true })
