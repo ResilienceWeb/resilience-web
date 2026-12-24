@@ -10,16 +10,18 @@ import type {
 } from 'leaflet.markercluster'
 import 'leaflet.markercluster/dist/MarkerCluster.Default.css'
 import 'leaflet/dist/leaflet.css'
-import { Maximize } from 'lucide-react'
 import { getWebUrl } from '@helpers/config'
 import { escapeHtml } from '@helpers/map'
 import { captureEvent } from '@helpers/posthog'
 import { type HomepageWeb, isNewWeb, shortPlaceName } from '../webs'
+import PinchZoom from './PinchZoom'
 
 const UK_CENTER: [number, number] = [54.5, -2.5]
 const UK_ZOOM = 6
 const FIT_PADDING: [number, number] = [48, 48]
 const MARKER_IMAGE_WIDTH = 96
+// Any further out, the names would cover each other and the map
+const LABEL_MIN_ZOOM = 7
 
 interface WebsMapProps {
   webs: HomepageWeb[]
@@ -53,7 +55,7 @@ function listingCountLabel(web: HomepageWeb) {
 
 function webIcon(web: HomepageWeb, active: boolean) {
   return L.divIcon({
-    html: `<div class="web-marker${active ? ' web-marker--active' : ''}"><img src="${escapeHtml(imageUrl(web.image, MARKER_IMAGE_WIDTH))}" alt="" /></div>`,
+    html: `<div class="web-marker${active ? ' web-marker--active' : ''}"><img src="${escapeHtml(imageUrl(web.image, MARKER_IMAGE_WIDTH))}" alt="" /></div><span class="web-marker__label">${escapeHtml(web.title)}</span>`,
     className: 'web-marker-icon',
     iconSize: [44, 44],
     iconAnchor: [22, 22],
@@ -116,7 +118,6 @@ function WebMarkers({
   const map = useMap()
   const markersRef = useRef(new Map<string, WebMarker>())
   const groupRef = useRef<ReturnType<typeof asLeafletGroup> | null>(null)
-  const resetRef = useRef<HTMLButtonElement>(null)
   const [ready, setReady] = useState(false)
 
   // Markers are built once per set of webs, so the handlers read the latest
@@ -210,12 +211,6 @@ function WebMarkers({
   }, [selectedSlug, ready])
 
   useEffect(() => {
-    if (resetRef.current) {
-      L.DomEvent.disableClickPropagation(resetRef.current)
-    }
-  }, [])
-
-  useEffect(() => {
     const container = map.getContainer()
     const trackExplore = (event: MouseEvent) => {
       const link = (event.target as HTMLElement).closest<HTMLElement>(
@@ -229,25 +224,25 @@ function WebMarkers({
     return () => container.removeEventListener('click', trackExplore)
   }, [map])
 
-  return (
-    <button
-      ref={resetRef}
-      type="button"
-      onClick={() => {
-        map.closePopup()
-        if (groupRef.current && webs.length > 0) {
-          map.flyToBounds(groupRef.current.getBounds(), {
-            padding: FIT_PADDING,
-            maxZoom: 9,
-          })
-        }
-      }}
-      className="absolute top-3 right-3 z-1000 flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 shadow-sm transition-colors hover:bg-gray-50"
-    >
-      <Maximize className="h-3.5 w-3.5" />
-      Show all webs
-    </button>
-  )
+  return null
+}
+
+function LabelsWhenZoomedIn() {
+  const map = useMap()
+
+  useEffect(() => {
+    const update = () =>
+      map
+        .getContainer()
+        .classList.toggle('webs-map--labels', map.getZoom() >= LABEL_MIN_ZOOM)
+    update()
+    map.on('zoomend', update)
+    return () => {
+      map.off('zoomend', update)
+    }
+  }, [map])
+
+  return null
 }
 
 // Scrolling the page past the map shouldn't zoom it, so the wheel only
@@ -285,6 +280,8 @@ export default function WebsMap(props: WebsMapProps) {
       />
       <ZoomControl position="bottomright" />
       <ScrollWheelZoomOnFocus />
+      <PinchZoom />
+      <LabelsWhenZoomedIn />
       <WebMarkers {...props} />
     </MapContainer>
   )

@@ -312,6 +312,35 @@
     box-shadow: 0 0 0 4px hsl(var(--primary) / 0.25), 0 4px 12px rgba(0, 0, 0, 0.3);
   }
 
+  .web-marker__label {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    width: max-content;
+    max-width: 130px;
+    margin-top: 6px;
+    padding: 2px 8px;
+    border-radius: 8px;
+    background: white;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    color: #111827;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 16px;
+    text-align: center;
+    transform: translateX(-50%);
+  }
+
+  .webs-map--labels .web-marker__label {
+    display: block;
+  }
+
+  /* The label already shows the name */
+  .webs-map--labels .web-marker-tooltip {
+    display: none;
+  }
+
   .web-cluster {
     position: relative;
     height: 44px;
