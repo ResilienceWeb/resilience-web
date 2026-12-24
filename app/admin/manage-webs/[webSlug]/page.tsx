@@ -27,8 +27,11 @@ import useUnpublishWeb from '@hooks/webs/useUnpublishWeb'
 import useWeb from '@hooks/webs/useWeb'
 import { useAppContext } from '@store/hooks'
 
-export default function WebDashboardPage({ params }) {
-  // @ts-ignore
+export default function WebDashboardPage({
+  params,
+}: {
+  params: Promise<{ webSlug: string }>
+}) {
   const { webSlug } = use(params)
   const router = useRouter()
   const { setSelectedWebSlug } = useAppContext()
@@ -70,14 +73,8 @@ export default function WebDashboardPage({ params }) {
       return []
     }
 
-    // Extract unique emails from listings
-    const emails = web.listings
-      .map((listing) => listing.email)
-      .filter(Boolean) // Remove null/undefined values
-      .filter((email, index, self) => self.indexOf(email) === index) // Remove duplicates
-      .toSorted((a, b) => a.localeCompare(b)) // Sort alphabetically
-
-    return emails
+    const emails = web.listings.flatMap(({ email }) => (email ? [email] : []))
+    return [...new Set(emails)].toSorted((a, b) => a.localeCompare(b))
   })()
 
   const listingStats = (() => {
@@ -124,7 +121,7 @@ export default function WebDashboardPage({ params }) {
     setIsDeleteDialogOpen(false)
   }
 
-  if (isLoadingWeb) {
+  if (isLoadingWeb || !web) {
     return <Spinner />
   }
 

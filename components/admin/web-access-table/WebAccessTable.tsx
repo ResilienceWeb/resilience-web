@@ -51,6 +51,7 @@ const WebAccessTable = ({
     canManageTeam && webAccess.some((p) => p.role !== 'OWNER')
 
   const handleRemove = () => {
+    if (!isRemoveConfirmationDialogOpenWithUserEmail) return
     const { userEmail } = isRemoveConfirmationDialogOpenWithUserEmail
     removeWebAccess({ userEmail, webId })
   }
@@ -168,7 +169,9 @@ const WebAccessTable = ({
       </div>
       <DeleteConfirmationDialog
         isOpen={!!isRemoveConfirmationDialogOpenWithUserEmail}
-        onClose={() => setIsRemoveConfirmationDialogOpenWithUserEmail(null)}
+        onClose={() =>
+          setIsRemoveConfirmationDialogOpenWithUserEmail(undefined)
+        }
         handleRemove={handleRemove}
         description="Are you sure you want to remove this person from your team? They will lose access to your web."
         buttonLabel="Yes, remove them"

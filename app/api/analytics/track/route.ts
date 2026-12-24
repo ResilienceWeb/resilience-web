@@ -55,7 +55,9 @@ export async function POST(request: NextRequest) {
     const body = await request.json()
 
     // The batched shape, or the single event a cached older bundle still posts.
-    const rawEvents = Array.isArray(body?.events) ? body.events : [body]
+    const rawEvents: unknown[] = Array.isArray(body?.events)
+      ? body.events
+      : [body]
 
     if (rawEvents.length > MAX_EVENTS_PER_REQUEST) {
       return Response.json({ error: 'Too many events' }, { status: 400 })

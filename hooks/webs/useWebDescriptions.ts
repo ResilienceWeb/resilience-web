@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { skipToken, useQuery } from '@tanstack/react-query'
 import { apiFetch } from '@helpers/api'
 
 async function fetchWebDescriptions(
@@ -18,8 +18,8 @@ export default function useWebDescriptions(
 ) {
   const { data, isLoading } = useQuery({
     queryKey: ['web-descriptions', webSlug],
-    queryFn: () => fetchWebDescriptions(webSlug),
-    enabled: enabled && Boolean(webSlug),
+    queryFn: webSlug ? () => fetchWebDescriptions(webSlug) : skipToken,
+    enabled,
     staleTime: Infinity,
     refetchOnWindowFocus: false,
   })

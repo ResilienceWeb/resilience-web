@@ -1,16 +1,16 @@
 import { useEffect, useState } from 'react'
 
-type ColorMap = { [key: string]: number }
+type ColorMap = Map<string, { rgba: Rgba; count: number }>
 type SortBy = 'vibrance' | 'dominance'
 type Format = 'hex' | 'rgb' | 'hsl' | 'hsv' | 'rgba'
+
+type Rgba = [r: number, g: number, b: number, a: number]
 
 interface Color {
   r: number
   g: number
   b: number
   a: number
-  count?: number
-  saturation?: number
 }
 
 interface Options {
@@ -121,12 +121,11 @@ async function extractDominantColors(
         sortBy,
       )
 
-      const colors: Color[] = Object.keys(colorMap)
-        .map((color) => {
-          const [r, g, b, a] = color.split(',').map(Number)
+      const colors = [...colorMap.values()]
+        .map(({ rgba: [r, g, b, a], count }) => {
           const hsvToString = formatToHsv({ r, g, b, a })
           const { s, v } = parseHsvString(hsvToString)
-          return { r, g, b, a, count: colorMap[color], saturation: s * v }
+          return { r, g, b, a, count, saturation: s * v }
         })
         .toSorted((a, b) =>
           sortBy === 'dominance'
@@ -134,15 +133,7 @@ async function extractDominantColors(
             : b.saturation - a.saturation,
         )
 
-      let dominantColor: Color | null = null
-
-      if (colors.length > 0) {
-        dominantColor = colors[0]
-      }
-
-      resolve({
-        dominantColor: dominantColor,
-      })
+      resolve({ dominantColor: colors[0] ?? null })
     }
 
     img.onerror = function (error) {
@@ -205,10 +196,7 @@ const formatToRgba = (color: Color | null): string => {
   return `rgba(${r},${g},${b},${a})`
 }
 
-const colorDistance = (
-  color1: [number, number, number, number],
-  color2: [number, number, number, number],
-): number => {
+const colorDistance = (color1: Rgba, color2: Rgba): number => {
   const [r1, g1, b1] = color1
   const [r2, g2, b2] = color2
   return Math.sqrt((r1 - r2) ** 2 + (g1 - g2) ** 2 + (b1 - b2) ** 2)
@@ -224,11 +212,13 @@ const parseHsvString = (
     throw new Error('Invalid HSV string format')
   }
 
-  const h = parseInt(match[1], 10) / 360
-  const s = parseInt(match[2], 10) / 100
-  const v = parseInt(match[3], 10) / 100
+  const [, h = '', s = '', v = ''] = match
 
-  return { h, s, v }
+  return {
+    h: parseInt(h, 10) / 360,
+    s: parseInt(s, 10) / 100,
+    v: parseInt(v, 10) / 100,
+  }
 }
 
 function countColors(
@@ -236,24 +226,19 @@ function countColors(
   colorSimilarityThreshold: number,
   sortBy: 'vibrance' | 'dominance',
 ): ColorMap {
-  const colorMap: ColorMap = {}
-  const uniqueColors: { [key: string]: [number, number, number, number] } = {}
+  const colorMap: ColorMap = new Map()
 
   for (let i = 0; i < pixels.length; i += 4) {
-    const r = pixels[i]
-    const g = pixels[i + 1]
-    const b = pixels[i + 2]
-    const a = pixels[i + 3]
+    const [r = 0, g = 0, b = 0, a = 0] = pixels.subarray(i, i + 4)
 
     if (a >= 125) {
-      const newColor: [number, number, number, number] = [r, g, b, a]
+      const newColor: Rgba = [r, g, b, a]
       let foundSimilar = false
 
-      for (const key in uniqueColors) {
-        const existingColor = uniqueColors[key]
-        if (colorDistance(newColor, existingColor) < colorSimilarityThreshold) {
+      for (const existing of colorMap.values()) {
+        if (colorDistance(newColor, existing.rgba) < colorSimilarityThreshold) {
           if (sortBy === 'dominance') {
-            colorMap[key]++
+            existing.count++
           }
           foundSimilar = true
           break
@@ -261,9 +246,7 @@ function countColors(
       }
 
       if (!foundSimilar) {
-        const colorKey = `${r},${g},${b},${a}`
-        uniqueColors[colorKey] = newColor
-        colorMap[colorKey] = 1
+        colorMap.set(newColor.join(','), { rgba: newColor, count: 1 })
       }
     }
   }

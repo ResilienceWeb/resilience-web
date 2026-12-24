@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Suspense } from 'react'
 import type { Metadata } from 'next'
 import { headers } from 'next/headers'
@@ -28,7 +29,7 @@ async function getMyWebAccess(email: string) {
   return JSON.parse(JSON.stringify(webAccess))
 }
 
-export default async function Layout({ children }) {
+export default async function Layout({ children }: { children: ReactNode }) {
   const session = await getSessionSafe(await headers())
   if (!session) {
     redirect('/auth/signin')

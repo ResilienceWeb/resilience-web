@@ -39,8 +39,20 @@ const ListingMap = dynamic(() => import('@components/listing-map'), {
   ),
 })
 
+interface ListingWeb {
+  id?: number
+  slug?: string
+  title?: string
+  categories?: { label: string }[]
+}
+
+export interface ListingProps {
+  listing: Listing & { web?: ListingWeb }
+  categories?: { label: string }[]
+}
+
 /** `categories` is every category in this listing's web, label-sorted. */
-function Listing({ listing, categories }) {
+function Listing({ listing, categories }: ListingProps) {
   useEffect(() => {
     if (listing.web?.id) {
       trackListingEvent(listing.id, listing.web.id, 'view')
@@ -50,7 +62,7 @@ function Listing({ listing, categories }) {
   const websiteSanitized = sanitizeLink(listing.website)
   const editUrl = `${REMOTE_URL}/edit/${listing.web?.slug}/${listing.slug}`
 
-  const categoriesIndexesObj = {}
+  const categoriesIndexesObj: Record<string, number> = {}
   categories?.map((c, i) => (categoriesIndexesObj[c.label] = i))
   const categoriesIndexes = categoriesIndexesObj
 
@@ -114,7 +126,7 @@ function Listing({ listing, categories }) {
                     (p) => p.id === social.platform.toLowerCase(),
                   )?.icon
 
-                  if (!Icon) {
+                  if (!Icon || !config) {
                     return null
                   }
 
@@ -164,7 +176,7 @@ function Listing({ listing, categories }) {
 
             {listing.website && (
               <a
-                href={listingWebsite}
+                href={listingWebsite ?? undefined}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 rounded-full border border-transparent bg-gray-100 px-2.5 py-0.5 text-xs text-gray-700 transition-colors hover:bg-gray-200 md:gap-1.5 md:px-3"
@@ -222,7 +234,7 @@ function Listing({ listing, categories }) {
                     (p) => p.id === social.platform.toLowerCase(),
                   )?.icon
 
-                  if (!Icon) {
+                  if (!Icon || !config) {
                     return null
                   }
 
@@ -260,7 +272,7 @@ function Listing({ listing, categories }) {
                   (a) => a.id === action.type.toLowerCase(),
                 )
 
-                if (!actionConfig) {
+                if (!actionConfig || !config) {
                   return null
                 }
 
@@ -325,7 +337,7 @@ function Listing({ listing, categories }) {
             </div>
           )}
 
-        {listing.relations?.length > 0 && (
+        {listing.relations && listing.relations.length > 0 && (
           <div className="mt-8">
             <h3 className="mb-4 text-sm font-semibold uppercase tracking-wider text-gray-400">
               Related Listings
@@ -343,7 +355,7 @@ function Listing({ listing, categories }) {
           </div>
         )}
 
-        {listing.tags?.length > 0 && (
+        {listing.tags && listing.tags.length > 0 && (
           <div className="mt-8 flex flex-wrap gap-2">
             {listing.tags.map((tag) => {
               const urlEncodedTag = encodeURIComponent(tag.label).replace(

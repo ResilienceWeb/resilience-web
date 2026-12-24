@@ -19,7 +19,8 @@ export default function SignIn() {
   const errorCode = searchParams.get('error')
 
   const errorFromParams = errorCode
-    ? ERROR_MESSAGES[errorCode] || 'An error occurred. Please try again.'
+    ? ERROR_MESSAGES[errorCode as keyof typeof ERROR_MESSAGES] ||
+      'An error occurred. Please try again.'
     : ''
   const displayError = error || errorFromParams
 
@@ -66,7 +67,11 @@ export default function SignIn() {
                 // The browser's email check lets through addresses Better
                 // Auth rejects, such as `name@domain` without a TLD.
                 if (error?.code === 'INVALID_EMAIL') {
-                  setError(error.message || ERROR_MESSAGES.INVALID_EMAIL)
+                  setError(
+                    error.message ||
+                      ERROR_MESSAGES.INVALID_EMAIL ||
+                      'The email address is invalid.',
+                  )
                   return
                 }
 

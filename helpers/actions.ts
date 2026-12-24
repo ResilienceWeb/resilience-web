@@ -6,6 +6,7 @@ import {
   FaBook,
   FaBriefcase,
 } from 'react-icons/fa'
+import type { IconStyle } from './socials'
 
 export const actionTypes = [
   {
@@ -46,7 +47,7 @@ export const actionTypes = [
   },
 ]
 
-export const actionIconStyles = {
+export const actionIconStyles: Record<string, IconStyle> = {
   donate: {
     bgClass: 'bg-green-50',
     textClass: 'text-green-600/70',

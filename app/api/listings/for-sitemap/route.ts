@@ -36,13 +36,11 @@ export async function GET() {
     })
 
     const byListing = Map.groupBy(placements, (p) => p.listingId)
-    const listings = [...byListing.values()].map((listingPlacements) => {
+    const listings = [...byListing.values()].flatMap((listingPlacements) => {
       const p = canonicalPlacement(listingPlacements)
-      return {
-        slug: p.slug,
-        updatedAt: p.listing.updatedAt,
-        web: p.web,
-      }
+      return p
+        ? [{ slug: p.slug, updatedAt: p.listing.updatedAt, web: p.web }]
+        : []
     })
 
     return Response.json({

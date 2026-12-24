@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { apiFetch } from '@helpers/api'
 import { useAppContext } from '@store/hooks'
 
-async function deleteTagRequest({ id }) {
+async function deleteTagRequest({ id }: { id: number }) {
   const { tag } = await apiFetch(`/api/tags/${id}`, { method: 'DELETE' })
   return tag
 }

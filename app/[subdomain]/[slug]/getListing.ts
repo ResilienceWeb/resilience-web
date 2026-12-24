@@ -148,7 +148,7 @@ const getListing = cache(async function getListing({
     relations: relations
       .map((r) => {
         const placementForCurrentWeb = r.placements[0]
-        if (!placementForCurrentWeb) return null
+        if (!placementForCurrentWeb?.category) return null
         return {
           id: r.id,
           title: r.title,

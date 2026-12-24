@@ -24,7 +24,7 @@ import { signOut } from '../session.ts'
 // directly rather than served. Uncached, each test sees fresh data.
 vi.mock('next/cache', () => ({
   revalidatePath: vi.fn(),
-  unstable_cache: (fn) => fn,
+  unstable_cache: <T>(fn: T) => fn,
 }))
 
 // `after` needs that same request store. Only the scheduling is replaced —

@@ -93,7 +93,10 @@ export async function GET(
   })
 }
 
-export async function PUT(request, props) {
+export async function PUT(
+  request: NextRequest,
+  props: { params: Promise<{ slug: string }> },
+) {
   const params = await props.params
   const session = await getSessionSafe(request.headers)
 
@@ -124,14 +127,16 @@ export async function PUT(request, props) {
   try {
     const slug = params.slug
     const formData = await request.formData()
-    const relatedWebIds = formData.get('relatedWebIds')
-    const relationsArray = relatedWebIds !== '' ? relatedWebIds.split(',') : []
-    const relationsToConnect = relationsArray.map((relationId) => ({
-      id: Number(relationId),
-    }))
-    const latitude = formData.get('latitude')
-    const longitude = formData.get('longitude')
-    const locationDescription = formData.get('locationDescription')
+    // A field that wasn't sent comes back undefined, which leaves it unchanged
+    const text = (field: string) => {
+      const value = formData.get(field)
+      return typeof value === 'string' ? value : undefined
+    }
+    const relatedWebIds = text('relatedWebIds')
+    const published = text('published')
+    const latitude = text('latitude')
+    const longitude = text('longitude')
+    const locationDescription = text('locationDescription')
 
     const locationData = {
       ...(latitude && longitude && locationDescription
@@ -153,23 +158,32 @@ export async function PUT(request, props) {
     }
 
     const newData: Prisma.WebUpdateInput = {
-      title: formData.get('title'),
-      published: stringToBoolean(formData.get('published')),
-      contactEmail: formData.get('contactEmail'),
-      description: sanitizeRichText(formData.get('description')),
-      relations: {
-        set: relationsToConnect,
-      },
+      title: text('title'),
+      published:
+        published === undefined ? undefined : stringToBoolean(published),
+      contactEmail: text('contactEmail'),
+      description: sanitizeRichText(text('description')),
+      relations:
+        relatedWebIds === undefined
+          ? undefined
+          : {
+              set: relatedWebIds
+                .split(',')
+                .filter(Boolean)
+                .map((id) => ({ id: Number(id) })),
+            },
       location: locationData,
     }
 
     const image = formData.get('image')
     let imageUrl: string | null = null
-    if (image && image !== 'undefined' && image !== 'null') {
-      const { image: oldImageKey } = await prisma.web.findFirst({
+    if (image instanceof File) {
+      const { image: oldImageKey } = await prisma.web.findFirstOrThrow({
         where: { slug, deletedAt: null },
       })
-      imageUrl = await uploadImage(image, oldImageKey, { resize: false })
+      imageUrl = await uploadImage(image, oldImageKey, {
+        resize: false,
+      })
       if (imageUrl) {
         newData.image = imageUrl
       }
@@ -208,7 +222,10 @@ export async function PUT(request, props) {
   }
 }
 
-export async function PATCH(request, props) {
+export async function PATCH(
+  request: NextRequest,
+  props: { params: Promise<{ slug: string }> },
+) {
   const params = await props.params
   const session = await getSessionSafe(request.headers)
 

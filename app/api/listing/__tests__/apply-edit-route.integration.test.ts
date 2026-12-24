@@ -153,7 +153,7 @@ describe('POST /api/listing/[id]/apply-edit', () => {
       where: { listingId: listing.id },
     })
     await prisma.listingPlacement.update({
-      where: { id: placement.id },
+      where: { id: placement?.id },
       data: { tags: { connect: { id: oldTag.id } } },
     })
 
@@ -163,7 +163,7 @@ describe('POST /api/listing/[id]/apply-edit', () => {
     await apply(listing.id, edit.id)
 
     const updated = await prisma.listingPlacement.findUnique({
-      where: { id: placement.id },
+      where: { id: placement?.id },
       include: { tags: true },
     })
     expect(updated?.tags.map((t) => t.label)).toEqual(['New'])
@@ -199,7 +199,7 @@ describe('POST /api/listing/[id]/apply-edit', () => {
       where: { listingId: listing.id },
     })
     await prisma.listingPlacement.update({
-      where: { id: placement.id },
+      where: { id: placement?.id },
       data: { tags: { connect: { id: tag.id } } },
     })
 
@@ -207,7 +207,7 @@ describe('POST /api/listing/[id]/apply-edit', () => {
     await apply(listing.id, edit.id)
 
     const updated = await prisma.listingPlacement.findUnique({
-      where: { id: placement.id },
+      where: { id: placement?.id },
       include: { tags: true },
     })
     expect(updated?.tags.map((t) => t.label)).toEqual(['Volunteer-run'])

@@ -24,13 +24,6 @@ export async function GET(request: NextRequest) {
     const webId = searchParams.get('webId')
     const checkType = searchParams.get('check') // 'owner', 'edit', 'access'
 
-    if (!webSlug && !webId) {
-      return Response.json(
-        { error: 'Missing required parameter: web or webId' },
-        { status: 400 },
-      )
-    }
-
     // Get web ID if slug provided
     let targetWebId = webId ? parseInt(webId) : null
     if (webSlug && !targetWebId) {
@@ -39,6 +32,13 @@ export async function GET(request: NextRequest) {
         return Response.json({ error: 'Web not found' }, { status: 404 })
       }
       targetWebId = web.id
+    }
+
+    if (targetWebId === null) {
+      return Response.json(
+        { error: 'Missing required parameter: web or webId' },
+        { status: 400 },
+      )
     }
 
     const userEmail = session.user.email

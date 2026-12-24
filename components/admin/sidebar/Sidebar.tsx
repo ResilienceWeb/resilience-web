@@ -4,7 +4,13 @@ const SidebarContent = dynamic(() => import('./SidebarContent'), {
   ssr: false,
 })
 
-export default function Sidebar({ isOpen, onClose }) {
+export default function Sidebar({
+  isOpen,
+  onClose,
+}: {
+  isOpen: boolean
+  onClose: () => void
+}) {
   return (
     <div className="relative h-screen w-0 shrink-0 lg:w-60">
       <div className="hidden lg:block">

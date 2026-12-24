@@ -1,5 +1,6 @@
 import { recordRequests } from '@/test/msw/handlers'
 import { server } from '@/test/msw/server'
+import { present } from '@/test/present'
 import { renderPage } from '@/test/render'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
@@ -38,7 +39,7 @@ function renderWizard() {
   const fileInput = () =>
     rendered.container.querySelector<HTMLInputElement>('input[type="file"]')
 
-  const dropZone = () => fileInput().parentElement
+  const dropZone = () => fileInput()?.parentElement
 
   return { ...rendered, fileInput, dropZone }
 }
@@ -51,7 +52,7 @@ async function upload(
   { user, fileInput }: ReturnType<typeof renderWizard>,
   file: File,
 ) {
-  await user.upload(fileInput(), file)
+  await user.upload(present(fileInput()), file)
   await screen.findByText(file.name)
   await waitFor(() =>
     expect(screen.getByRole('button', { name: /next/i })).toBeEnabled(),
@@ -80,7 +81,7 @@ describe('the CSV import wizard', () => {
   it('takes a file dropped onto the upload zone', async () => {
     const { dropZone } = renderWizard()
 
-    fireEvent.drop(dropZone(), {
+    fireEvent.drop(present(dropZone()), {
       dataTransfer: { files: [TWO_GOOD_ROWS] },
     })
 
@@ -93,7 +94,7 @@ describe('the CSV import wizard', () => {
   it('ignores a dropped file that is not a CSV', () => {
     const { dropZone } = renderWizard()
 
-    fireEvent.drop(dropZone(), {
+    fireEvent.drop(present(dropZone()), {
       dataTransfer: {
         files: [new File(['nope'], 'groups.txt', { type: 'text/plain' })],
       },
@@ -240,8 +241,8 @@ describe('running the import', () => {
     )
 
     await waitFor(() => expect(imported.calls).toHaveLength(1))
-    expect(imported.calls[0].url.searchParams.get('web')).toBe('bristol')
-    expect(imported.calls[0].body).toMatchObject({
+    expect(imported.calls[0]?.url.searchParams.get('web')).toBe('bristol')
+    expect(imported.calls[0]?.body).toMatchObject({
       webId: 3,
       columnMapping: {
         Name: 'name',
@@ -250,7 +251,7 @@ describe('running the import', () => {
         Website: 'website',
       },
     })
-    expect(imported.calls[0].body.rows).toHaveLength(2)
+    expect(imported.calls[0]?.body.rows).toHaveLength(2)
   })
 
   it('reports the outcome once it is done', async () => {

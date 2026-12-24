@@ -23,7 +23,7 @@ const WORLD_REGION_COLORS = {
   'Rest of the world': '#a3a3a3',
 }
 
-export const CATEGORY_COLOR_MAPPING = {
+export const CATEGORY_COLOR_MAPPING: Record<string, string> = {
   ...UK_REGION_COLORS,
   ...WORLD_REGION_COLORS,
 }
@@ -107,7 +107,7 @@ export function getRegionFromCountries(countries: string): string {
   return worldRegion ?? 'Rest of the world'
 }
 
-export const TAG_COLOR_MAPPING = {
+export const TAG_COLOR_MAPPING: Record<string, string> = {
   'Transition Group': '#737373',
   'Community Growing': '#2cb868',
   'Other food projects': '#ff5757',
@@ -140,6 +140,16 @@ export type TransitionInitiative = {
   tags: string[]
 }
 
+/** As the API sends it: any of the nested fields can be missing. */
+type RawInitiative = Omit<
+  TransitionInitiative,
+  'location' | 'contact' | 'tags'
+> & {
+  location?: Partial<TransitionInitiative['location']>
+  contact?: Partial<TransitionInitiative['contact']>
+  tags?: string[]
+}
+
 // The raw international response is ~1.7MB, which Next stores base64-encoded
 // and so overflows the 2MB data cache limit (it throws in dev, and in
 // production every listing page would refetch it). Caching only the fields we
@@ -150,7 +160,7 @@ export const getTransitionInitiatives = unstable_cache(
     if (!response.ok) throw new Error(`Upstream responded ${response.status}`)
     const { body } = await response.json()
 
-    return body.map((item) => ({
+    return body.map((item: RawInitiative) => ({
       id: item.id,
       title: item.title,
       url: item.url,

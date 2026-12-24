@@ -1,11 +1,11 @@
 'use client'
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import DeletionScheduledBanner from '@components/admin/deletion-scheduled-banner'
 import Nav from '@components/admin/nav'
 import Sidebar from '@components/admin/sidebar'
 import Footer from '@components/footer'
 
-const LayoutContainer = ({ children }) => {
+const LayoutContainer = ({ children }: { children: ReactNode }) => {
   const [isOpen, setIsOpen] = useState(false)
   const onOpen = () => setIsOpen(true)
   const onClose = () => setIsOpen(false)

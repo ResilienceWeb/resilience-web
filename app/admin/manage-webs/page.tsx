@@ -39,7 +39,7 @@ const columns = [
   },
 ]
 
-const formatDate = (date) => {
+const formatDate = (date: Date) => {
   return Intl.DateTimeFormat('en-GB', {
     dateStyle: 'long',
   }).format(date)
@@ -144,8 +144,9 @@ export default function DashboardPage() {
               </TableRow>
             ) : (
               filteredWebs.map((web) => {
-                const teamMembersCount = web.webAccess.length
+                const teamMembersCount = web.webAccess?.length ?? 0
 
+                const lastActivity = getLastActivityDate(web)
                 const hasNoImage = !web.image
                 const noDescription = !web.description
 
@@ -195,15 +196,18 @@ export default function DashboardPage() {
                         {!isWebActive(web) ? (
                           <div className="flex flex-col items-start gap-1">
                             <Badge variant="secondary">Inactive</Badge>
-                            <div className="text-muted-foreground text-xs">
-                              Last activity:{' '}
-                              {formatDate(getLastActivityDate(web))}
-                            </div>
+                            {lastActivity && (
+                              <div className="text-muted-foreground text-xs">
+                                Last activity: {formatDate(lastActivity)}
+                              </div>
+                            )}
                           </div>
                         ) : (
-                          <div className="text-muted-foreground text-xs">
-                            Last activity {formatDate(getLastActivityDate(web))}
-                          </div>
+                          lastActivity && (
+                            <div className="text-muted-foreground text-xs">
+                              Last activity {formatDate(lastActivity)}
+                            </div>
+                          )
                         )}
                       </div>
                     </TableCell>

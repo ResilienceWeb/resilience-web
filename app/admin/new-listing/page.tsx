@@ -1,6 +1,7 @@
 'use client'
 import { HiArrowLeft } from 'react-icons/hi'
 import { useRouter } from 'next/navigation'
+import type { ListingFormData } from '@/lib/listing-form/schema'
 import ListingForm from '@components/admin/listing-form'
 import { Button } from '@components/ui/button'
 import { Spinner } from '@components/ui/spinner'
@@ -18,7 +19,7 @@ export default function NewListingPage() {
     router.back()
   }
 
-  const handleSubmit = (data) => {
+  const handleSubmit = (data: ListingFormData) => {
     data.webId = selectedWebId
     data.pending = false
     createListing(data)

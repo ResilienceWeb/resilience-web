@@ -13,7 +13,7 @@ import 'leaflet/dist/leaflet.css'
 import { getWebUrl } from '@helpers/config'
 import { escapeHtml } from '@helpers/map'
 import { captureEvent } from '@helpers/posthog'
-import { type HomepageWeb, isNewWeb, shortPlaceName } from '../webs'
+import { type MappedWeb, isNewWeb, shortPlaceName } from '../webs'
 import PinchZoom from './PinchZoom'
 
 const UK_CENTER: [number, number] = [54.5, -2.5]
@@ -24,14 +24,14 @@ const MARKER_IMAGE_WIDTH = 96
 const LABEL_MIN_ZOOM = 7
 
 interface WebsMapProps {
-  webs: HomepageWeb[]
+  webs: MappedWeb[]
   activeSlug: string | null
   selectedSlug: string | null
   onSelect: (slug: string) => void
   onDeselect: (slug: string) => void
 }
 
-type WebMarker = L.Marker & { web: HomepageWeb }
+type WebMarker = L.Marker & { web: MappedWeb }
 
 // leaflet.markercluster 2 ships types written for Leaflet 2, which don't line
 // up with @types/leaflet for 1.9; the runtime classes work with both.
@@ -46,12 +46,12 @@ function imageUrl(src: string, size: number) {
     .props.src
 }
 
-function listingCountLabel(web: HomepageWeb) {
+function listingCountLabel(web: MappedWeb) {
   const count = web._count?.listings ?? 0
   return `${count.toLocaleString('en-GB')} listing${count === 1 ? '' : 's'}`
 }
 
-function webIcon(web: HomepageWeb) {
+function webIcon(web: MappedWeb) {
   return L.divIcon({
     html: `<div class="web-marker"><img src="${escapeHtml(imageUrl(web.image, MARKER_IMAGE_WIDTH))}" alt="" /></div><span class="web-marker__label">${escapeHtml(web.title)}</span>`,
     className: 'web-marker-icon',
@@ -93,7 +93,7 @@ function clusterIcon(cluster: MarkerCluster) {
   })
 }
 
-function popupContent(web: HomepageWeb) {
+function popupContent(web: MappedWeb) {
   const placeName = shortPlaceName(web.location?.description)
   const place = placeName
     ? `<p class="web-popup__place">${escapeHtml(placeName)}</p>`
@@ -143,7 +143,7 @@ function WebMarkers({
       const { MarkerClusterGroup } = await import('leaflet.markercluster')
       if (cancelled) return
 
-      group = asLeafletGroup(
+      const clusters = asLeafletGroup(
         new MarkerClusterGroup({
           showCoverageOnHover: false,
           spiderfyOnMaxZoom: true,
@@ -151,6 +151,7 @@ function WebMarkers({
           iconCreateFunction: clusterIcon,
         }),
       )
+      group = clusters
 
       webs.forEach((web) => {
         const marker = L.marker(
@@ -185,12 +186,15 @@ function WebMarkers({
           .on('popupclose', () => handlersRef.current.onDeselect(web.slug))
 
         markers.set(web.slug, marker)
-        group.addLayer(marker)
+        clusters.addLayer(marker)
       })
 
-      map.addLayer(group)
+      map.addLayer(clusters)
       if (webs.length > 0) {
-        map.fitBounds(group.getBounds(), { padding: FIT_PADDING, maxZoom: 9 })
+        map.fitBounds(clusters.getBounds(), {
+          padding: FIT_PADDING,
+          maxZoom: 9,
+        })
       }
     }
 
@@ -209,10 +213,11 @@ function WebMarkers({
     highlightedRef.current = next
 
     previous.forEach((slug) => {
-      if (!next.has(slug)) setHighlighted(markersRef.current.get(slug), false)
+      if (slug && !next.has(slug))
+        setHighlighted(markersRef.current.get(slug), false)
     })
     next.forEach((slug) => {
-      if (!previous.has(slug))
+      if (slug && !previous.has(slug))
         setHighlighted(markersRef.current.get(slug), true)
     })
   }, [activeSlug, selectedSlug])

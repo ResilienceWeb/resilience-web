@@ -30,7 +30,11 @@ const columns = [
 ]
 
 /** The same size as a tag's icon in the tags table, but in the category's colour. */
-const CategoryIcon = ({ category }) => {
+const CategoryIcon = ({
+  category,
+}: {
+  category: Pick<CategoryWithListings, 'icon' | 'color'>
+}) => {
   const Icon = getIcon(category.icon)?.icon
   if (!Icon) return null
   return (
@@ -42,25 +46,32 @@ const CategoryIcon = ({ category }) => {
   )
 }
 
-const List = ({ categories }) => {
+const List = ({ categories }: { categories?: CategoryWithListings[] }) => {
   const [isOpen, setIsOpen] = useState(false)
   const { mutate: updateCategory } = useUpdateCategory()
   const { mutate: deleteCategory } = useDeleteCategory()
 
-  const [selectedCategoryId, setSelectedCategoryId] = useState(null)
-  const selectedCategory = categories.find(
+  const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(
+    null,
+  )
+  const selectedCategory = categories?.find(
     (cat) => cat.id === selectedCategoryId,
   )
 
-  const handleOpen = (categoryId) => {
+  const handleOpen = (categoryId: number) => {
     setSelectedCategoryId(categoryId)
     setIsOpen(true)
   }
 
   const handleClose = () => setIsOpen(false)
 
-  const handleSubmit = (data) => {
+  const handleSubmit = (data: {
+    label: string
+    color: string
+    icon: string
+  }) => {
     handleClose()
+    if (selectedCategoryId === null) return
     updateCategory({
       ...data,
       id: selectedCategoryId,
@@ -69,6 +80,7 @@ const List = ({ categories }) => {
 
   const handleDelete = () => {
     handleClose()
+    if (selectedCategoryId === null) return
     deleteCategory({ id: selectedCategoryId })
   }
 
@@ -94,8 +106,6 @@ const List = ({ categories }) => {
             {categories.map((row) => (
               <TableRow key={row.id}>
                 {columns.map((column, index) => {
-                  const cell = row[column.accessor]
-
                   if (column.accessor === 'listings') {
                     return (
                       <TableCell key={index}>
@@ -107,7 +117,9 @@ const List = ({ categories }) => {
                   if (column.accessor === 'color') {
                     return (
                       <TableCell key={index} className="w-[100px]">
-                        <CategoryTag colorHex={cell}>{`#${cell}`}</CategoryTag>
+                        <CategoryTag
+                          colorHex={row.color}
+                        >{`#${row.color}`}</CategoryTag>
                       </TableCell>
                     )
                   }
@@ -116,7 +128,7 @@ const List = ({ categories }) => {
                     <TableCell key={index} className="max-w-[100px]">
                       <span className="flex items-center">
                         <CategoryIcon category={row} />
-                        {cell}
+                        {row.label}
                       </span>
                     </TableCell>
                   )

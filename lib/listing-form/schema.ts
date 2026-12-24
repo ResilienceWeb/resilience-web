@@ -51,3 +51,9 @@ export const adminListingFormSchema = listingFormSchema.extend({
   inactive: z.boolean(),
   relations: z.array(option),
 })
+
+/**
+ * What the listing forms submit: the schema's fields plus the ones each form
+ * adds. FormData turns whatever it is given into a string or a file.
+ */
+export type ListingFormData = { slug: string; [field: string]: unknown }

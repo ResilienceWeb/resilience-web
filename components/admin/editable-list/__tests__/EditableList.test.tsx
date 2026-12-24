@@ -6,6 +6,7 @@ import {
   stubWeb,
 } from '@/test/msw/handlers'
 import { server } from '@/test/msw/server'
+import { present } from '@/test/present'
 import { renderPage } from '@/test/render'
 import { signInAs } from '@/test/session'
 import { screen, waitFor, within } from '@testing-library/react'
@@ -92,9 +93,13 @@ describe('the admin listings table', () => {
     })
 
     expect(
-      await within(row('Food Hub')).findByText('Also on Bath, Cardiff'),
+      await within(present(row('Food Hub'))).findByText(
+        'Also on Bath, Cardiff',
+      ),
     ).toBeInTheDocument()
-    expect(within(row('Bike Kitchen')).queryByText(/also on/i)).toBeNull()
+    expect(
+      within(present(row('Bike Kitchen'))).queryByText(/also on/i),
+    ).toBeNull()
   })
 
   it('narrows the table as the editor types', async () => {
@@ -226,8 +231,8 @@ describe('featuring a listing', () => {
     )
 
     await waitFor(() => expect(featured.calls).toHaveLength(1))
-    expect(featured.calls[0].url.pathname).toBe('/api/listing/7/feature')
-    expect(featured.calls[0].body).toMatchObject({ webId: 3 })
+    expect(featured.calls[0]?.url.pathname).toBe('/api/listing/7/feature')
+    expect(featured.calls[0]?.body).toMatchObject({ webId: 3 })
   })
 
   it('takes an already-featured listing back down', async () => {
@@ -243,7 +248,7 @@ describe('featuring a listing', () => {
     )
 
     await waitFor(() => expect(unfeatured.calls).toHaveLength(1))
-    expect(unfeatured.calls[0].url.pathname).toBe('/api/listing/7/unfeature')
+    expect(unfeatured.calls[0]?.url.pathname).toBe('/api/listing/7/unfeature')
   })
 
   it('treats a listing whose spell in the spotlight has passed as not featured', async () => {

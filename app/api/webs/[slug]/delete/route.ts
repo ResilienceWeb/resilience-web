@@ -42,7 +42,10 @@ export async function DELETE(
     console.error(`[RW] Unable to delete web - ${e}`)
     Sentry.captureException(e)
     return Response.json(
-      { message: `Unable to delete web - ${e.message}` },
+      {
+        message:
+          "We couldn't delete this web right now. Please try again in a moment.",
+      },
       { status: 500 },
     )
   }

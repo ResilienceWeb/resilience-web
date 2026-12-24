@@ -1,7 +1,12 @@
 import type { Metadata } from 'next'
 import { FEATURES } from '@helpers/features'
 import { generateSlug } from '@helpers/utils'
-import Web, { CENTRAL_NODE_ID, type NetworkEdge } from '../[subdomain]/Web'
+import Web, {
+  CENTRAL_NODE_ID,
+  type NetworkEdge,
+  type WebCategory,
+  type WebTag,
+} from '../[subdomain]/Web'
 import {
   CATEGORY_COLOR_MAPPING,
   TAG_COLOR_MAPPING,
@@ -37,6 +42,8 @@ export default async function TransitionPage() {
   )
 }
 
+type TransitionTag = WebTag & { color?: string }
+
 async function getData() {
   try {
     return transformData(await getTransitionInitiatives())
@@ -62,10 +69,10 @@ async function getData() {
 }
 
 function transformData(data: TransitionInitiative[]) {
-  const nodes = []
+  const nodes: any[] = []
   const edges: NetworkEdge[] = []
-  const categories = []
-  const tags = []
+  const categories: WebCategory[] = []
+  const tags: TransitionTag[] = []
 
   data.forEach((item) => {
     const categoryLabel = getRegionFromCountries(item.countries)
@@ -76,22 +83,18 @@ function transformData(data: TransitionInitiative[]) {
       })
     }
 
-    const itemTags = []
+    const itemTags: TransitionTag[] = []
     item.tags?.forEach((tagLabel) => {
-      const tagId = tags.length + 1
-      if (tags.every((t) => t.label !== tagLabel)) {
-        tags.push({
-          id: tagId,
+      let tag = tags.find((t) => t.label === tagLabel)
+      if (!tag) {
+        tag = {
+          id: tags.length + 1,
           label: tagLabel,
           color: TAG_COLOR_MAPPING[tagLabel],
-          itemIds: [],
-        })
+        }
+        tags.push(tag)
       }
-      // Add item ID to tag
-      // tags.find((t) => t.label === tagLabel).itemIds.push(item.id)
-
-      const newTag = tags.find((t) => t.label === tagLabel)
-      itemTags.push(newTag)
+      itemTags.push(tag)
     })
 
     nodes.push({
@@ -146,7 +149,7 @@ function transformData(data: TransitionInitiative[]) {
     edges.push({ from: CENTRAL_NODE_ID, to: categoryId })
 
     // From category node to all subitems
-    nodesGroupedByCategory[category].forEach((item) => {
+    nodesGroupedByCategory[category]?.forEach((item) => {
       edges.push({
         from: categoryId,
         to: item.id,

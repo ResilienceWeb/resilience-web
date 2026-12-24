@@ -184,23 +184,21 @@ export async function getListingAnalyticsForWeb(
     const listing = listingMap.get(row.listingId)
     if (!listing) continue
 
-    if (!grouped[row.listingId]) {
-      grouped[row.listingId] = {
-        listingId: row.listingId,
-        title: listing.title,
-        slug: listing.slug,
-        views: 0,
-        actionClicks: 0,
-        actions: {},
-      }
-    }
+    const entry = (grouped[row.listingId] ??= {
+      listingId: row.listingId,
+      title: listing.title,
+      slug: listing.slug,
+      views: 0,
+      actionClicks: 0,
+      actions: {},
+    })
 
     const total = row._sum.count ?? 0
     if (row.eventType === 'view') {
-      grouped[row.listingId].views = total
+      entry.views = total
     } else {
-      grouped[row.listingId].actionClicks += total
-      grouped[row.listingId].actions[row.eventType] = total
+      entry.actionClicks += total
+      entry.actions[row.eventType] = total
     }
   }
 

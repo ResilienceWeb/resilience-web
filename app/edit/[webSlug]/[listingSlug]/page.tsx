@@ -9,7 +9,9 @@ export const metadata: Metadata = {
   },
 }
 
-export default async function EditListingPage(props) {
+type PageProps = { params: Promise<{ webSlug: string; listingSlug: string }> }
+
+export default async function EditListingPage(props: PageProps) {
   const params = await props.params
   const listing = await getListing({
     webSlug: params.webSlug,

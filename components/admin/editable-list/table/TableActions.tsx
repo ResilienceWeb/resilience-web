@@ -1,9 +1,13 @@
+import type { ChangeEvent } from 'react'
 import { memo } from 'react'
 import { HiOutlineSearch, HiPlus } from 'react-icons/hi'
 import { getIcon } from '@helpers/icons'
 import { Button } from '@components/ui/button'
 import { Input } from '@components/ui/input'
-import { MultiSelect } from '@components/ui/multi-select'
+import {
+  MultiSelect,
+  type MultiSelectOption,
+} from '@components/ui/multi-select'
 import useCategories from '@hooks/categories/useCategories'
 import useCanEditWeb from '@hooks/web-access/useCanEditWeb'
 
@@ -13,6 +17,12 @@ const TableActions = ({
   handleSelectedCategoriesChange,
   selectedCategoryLabels,
   goToCreateListing,
+}: {
+  searchTerm: string
+  handleSearchTermChange: (event: ChangeEvent<HTMLInputElement>) => void
+  handleSelectedCategoriesChange: (value: MultiSelectOption[]) => void
+  selectedCategoryLabels?: string[]
+  goToCreateListing: () => void
 }) => {
   const { canEdit: canEditWeb } = useCanEditWeb()
 

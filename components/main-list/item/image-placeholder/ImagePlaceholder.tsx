@@ -1,6 +1,12 @@
 import { memo } from 'react'
 
-const ImagePlaceholder = ({ backgroundColor, categoryIndex }) => {
+const ImagePlaceholder = ({
+  backgroundColor,
+  categoryIndex,
+}: {
+  backgroundColor: string
+  categoryIndex: number
+}) => {
   let pattern
   switch (categoryIndex) {
     case 0:

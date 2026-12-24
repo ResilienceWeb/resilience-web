@@ -14,7 +14,7 @@ type Feature = {
 }
 
 type WebFeaturesProps = {
-  web: Web & {
+  web: Pick<Web, 'id' | 'slug'> & {
     features: Feature[]
   }
 }

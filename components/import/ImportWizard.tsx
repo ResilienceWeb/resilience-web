@@ -28,7 +28,7 @@ interface ImportWizardProps {
 
 export function ImportWizard({ webSlug, webId }: ImportWizardProps) {
   const [currentStep, setCurrentStep] = useState(1)
-  const [importSummary, setImportSummary] = useState<ImportSummary>(null)
+  const [importSummary, setImportSummary] = useState<ImportSummary | null>(null)
 
   // Step 1: File parsing
   const {

@@ -24,7 +24,7 @@ const MainList = ({
   categories,
   eagerImages = true,
 }: MainListProps) => {
-  const categoriesIndexesObj = {}
+  const categoriesIndexesObj: Record<string, number> = {}
   categories?.map((c, i) => (categoriesIndexesObj[c.label] = i))
   const categoriesIndexes = categoriesIndexesObj
 

@@ -9,12 +9,18 @@ import {
   DialogDescription,
   DialogFooter,
 } from '@components/ui/dialog'
+import type { ListingListItem } from '@hooks/listings/useListings'
 
 export default function AddTagToListingsDialog({
   tag,
   listings,
   onClose,
   onSubmit,
+}: {
+  tag: Pick<TagWithListings, 'id'>
+  listings: ListingListItem[]
+  onClose: () => void
+  onSubmit: (addedListingIds: number[], removedListingIds: number[]) => void
 }) {
   // The tag hangs off each listing's placement in this web, which is what the
   // listings come back with as `placements[0]`.

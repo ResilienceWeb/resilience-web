@@ -1,10 +1,20 @@
-import { useQuery } from '@tanstack/react-query'
+import { skipToken, useQuery } from '@tanstack/react-query'
 import { apiFetch } from '@helpers/api'
 import { useAppContext } from '@store/hooks'
 
-async function fetchListingsRequest({ queryKey }) {
-  const [_key1, _key2, { webSlug }] = queryKey
-  const { listings } = await apiFetch(`/api/listings?web=${webSlug}`)
+export type ListingListItem = Listing & {
+  createdAt: string
+  updatedAt: string
+  /** The listing's place in the web being asked about, and only that one. */
+  placements?: { id: number }[]
+  /** The other webs the listing is in. */
+  sharedWith?: { web: { slug: string; title: string } }[]
+}
+
+async function fetchListingsRequest(webSlug: string) {
+  const { listings } = await apiFetch<{ listings: ListingListItem[] }>(
+    `/api/listings?web=${webSlug}`,
+  )
   return listings
 }
 
@@ -16,8 +26,7 @@ export default function useListings() {
     isError,
   } = useQuery({
     queryKey: ['listings', 'list', { webSlug }],
-    queryFn: fetchListingsRequest,
-    enabled: webSlug !== null && webSlug !== undefined,
+    queryFn: webSlug ? () => fetchListingsRequest(webSlug) : skipToken,
   })
 
   return {

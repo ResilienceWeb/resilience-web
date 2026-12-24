@@ -108,7 +108,7 @@ export async function GET(request: NextRequest) {
  * `pending=false`, so every field that decides whether a listing goes live comes
  * from the caller's rights over `webId`, never from the body.
  */
-export async function POST(request) {
+export async function POST(request: NextRequest) {
   try {
     const formData = await request.formData()
     const { data: form, error } = parseListingForm(formData)
@@ -268,7 +268,7 @@ export async function POST(request) {
 
       const listingProposedEmailComponent = ListingProposedAdminEmail({
         proposedListingTitle: listing.title,
-        proposerEmail: proposer?.email,
+        proposerEmail: proposer?.email ?? 'unknown',
         webTitle: `${selectedWeb.title}`,
         url: `${PROTOCOL}://${REMOTE_HOSTNAME}/admin`,
       })

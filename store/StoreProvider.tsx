@@ -1,12 +1,12 @@
+import type { ReactNode } from 'react'
 import { useLocalStorage } from 'usehooks-ts'
 import useAllowedWebs from '@hooks/webs/useAllowedWebs'
 import { AppContext } from './AppContext'
 
-const StoreProvider = ({ children }) => {
-  const [selectedWebSlug, setSelectedWebSlug] = useLocalStorage<any>(
-    'selected-web-slug',
-    undefined,
-  )
+const StoreProvider = ({ children }: { children: ReactNode }) => {
+  const [selectedWebSlug, setSelectedWebSlug] = useLocalStorage<
+    string | undefined
+  >('selected-web-slug', undefined)
 
   const { allowedWebs, myWebs } = useAllowedWebs()
 

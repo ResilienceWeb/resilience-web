@@ -8,7 +8,7 @@ import { cn } from '@components/lib/utils'
 interface ListingMapProps {
   latitude: number
   longitude: number
-  locationDescription: string
+  locationDescription?: string | null
   hideDescription?: boolean
   /** Off when the map fills a card that already clips it to its own corners. */
   rounded?: boolean

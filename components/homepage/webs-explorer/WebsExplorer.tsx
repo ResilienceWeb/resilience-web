@@ -21,9 +21,9 @@ const WebsMap = dynamic(() => import('./WebsMap'), {
 })
 
 const matches = (web: HomepageWeb, query: string) =>
-  [web.title, web.location?.description]
-    .filter(Boolean)
-    .some((text) => text.toLowerCase().includes(query))
+  [web.title, web.location?.description].some((text) =>
+    text?.toLowerCase().includes(query),
+  )
 
 export default function WebsExplorer({ webs }: { webs: HomepageWeb[] }) {
   const [query, setQuery] = useState('')

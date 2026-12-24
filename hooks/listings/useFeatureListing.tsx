@@ -8,7 +8,7 @@ const featureListingRequest = async ({
   webId,
 }: {
   id: number
-  webId: number
+  webId: number | undefined
 }) => {
   const { listing } = await apiFetch(`api/listing/${id}/feature`, {
     method: 'PATCH',
@@ -22,7 +22,7 @@ export const unfeatureListingRequest = async ({
   webId,
 }: {
   id: number
-  webId: number
+  webId: number | undefined
 }) => {
   const { listing } = await apiFetch(`api/listing/${id}/unfeature`, {
     method: 'PATCH',

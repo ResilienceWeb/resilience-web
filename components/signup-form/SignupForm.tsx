@@ -39,7 +39,7 @@ const SignupForm = ({ formRef }: Props) => {
   const [isSuccess, setIsSuccess] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string>()
 
-  const onSubmit = async (data) => {
+  const onSubmit = async (data: FormValues) => {
     // Rejects when Google's script is blocked or hasn't finished loading.
     const recaptchaToken = await executeRecaptcha('form_submit').catch(
       () => null,

@@ -31,7 +31,7 @@ export default function Diff({
   if (!str1 && !str2) return null
   if (str1 === str2) return null
 
-  let groups = []
+  let groups: diff.Change[] = []
 
   if (mode === 'characters') groups = diff.diffChars(str1, str2)
   if (mode === 'words') groups = diff.diffWords(str1, str2)

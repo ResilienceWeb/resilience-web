@@ -59,7 +59,10 @@ export async function POST(
     console.error(`[RW] Unable to unpublish web - ${e}`)
     Sentry.captureException(e)
     return Response.json(
-      { message: `Unable to unpublish web - ${e.message}` },
+      {
+        message:
+          "We couldn't unpublish this web right now. Please try again in a moment.",
+      },
       { status: 500 },
     )
   }

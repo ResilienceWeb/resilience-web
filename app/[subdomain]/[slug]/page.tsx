@@ -36,7 +36,7 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
   })
 
   if (!listing) {
-    return null
+    return {}
   }
 
   const truncatedDescription = metaDescription(listing.description)
@@ -47,7 +47,7 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
     openGraph: {
       title: `${listing.title} | Resilience Web`,
       description: truncatedDescription,
-      images: [{ url: listing.image }],
+      images: listing.image ? [{ url: listing.image }] : undefined,
     },
     alternates: {
       canonical: listing.canonicalUrl,

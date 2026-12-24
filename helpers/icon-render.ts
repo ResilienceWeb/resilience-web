@@ -39,6 +39,7 @@ function tint(img: HTMLImageElement, color: string): HTMLCanvasElement {
   canvas.width = CANVAS_ICON_SIZE
   canvas.height = CANVAS_ICON_SIZE
   const ctx = canvas.getContext('2d')
+  if (!ctx) return canvas
   ctx.drawImage(img, 0, 0, CANVAS_ICON_SIZE, CANVAS_ICON_SIZE)
   ctx.globalCompositeOperation = 'source-in'
   ctx.fillStyle = color
@@ -77,11 +78,11 @@ export function getIconImage(
     entry.image = tinted ? tint(source, color) : source
   })
   if (onLoad) source.addEventListener('load', onLoad, { once: true })
+  const file = tinted ? (icon.monoSrc ?? icon.src) : icon.src
   // Load the file itself: an SVG loaded as an image never fetches the
   // external <image> an image-backed icon wraps, so its data URI draws blank.
-  source.src = tinted
-    ? (icon.monoSrc ?? icon.src)
-    : (icon.src ??
-      `data:image/svg+xml;charset=utf-8,${encodeURIComponent(renderIconSvg(name, color))}`)
+  source.src =
+    file ??
+    `data:image/svg+xml;charset=utf-8,${encodeURIComponent(renderIconSvg(name, color) ?? '')}`
   return null
 }

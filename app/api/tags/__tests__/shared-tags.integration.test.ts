@@ -130,8 +130,11 @@ describe('GET /api/tags', () => {
 
     expect(
       tags
-        .map((t) => [t.label, t._count.listings])
-        .toSorted((a, b) => a[0].localeCompare(b[0])),
+        .map((t: { label: string; _count: { listings: number } }) => [
+          t.label,
+          t._count.listings,
+        ])
+        .toSorted(([a]: [string], [b]: [string]) => a.localeCompare(b)),
     ).toEqual([
       ['Bristol only', 0],
       ['Cycling', 0],
@@ -156,7 +159,7 @@ describe('GET /api/tags', () => {
 
     const labels = async (web: string) =>
       (await (await getTags(request(`/api/tags?web=${web}`))).json()).data.map(
-        (t) => t.label,
+        (t: { label: string }) => t.label,
       )
 
     expect(await labels('bristol')).toEqual(['Added'])
@@ -179,7 +182,9 @@ describe('GET /api/tags/shared', () => {
     )
     const tags = (await response.json()).data
 
-    expect(tags.map((t) => [t.label, t.added])).toEqual([
+    expect(
+      tags.map((t: { label: string; added: boolean }) => [t.label, t.added]),
+    ).toEqual([
       ['Cycling', false],
       ['Free', true],
     ])

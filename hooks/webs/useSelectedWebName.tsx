@@ -8,6 +8,6 @@ export default function useSelectedWebName() {
   if (isPending) {
     return ''
   } else {
-    return webs.find((s) => s.id === selectedWebId)?.title
+    return webs?.find((s) => s.id === selectedWebId)?.title
   }
 }

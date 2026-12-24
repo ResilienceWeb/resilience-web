@@ -19,9 +19,9 @@ type UploadOptions = {
 
 export default async function uploadImage(
   image: File,
-  oldImageKey?: string,
+  oldImageKey?: string | null,
   options: UploadOptions = { resize: true },
-): Promise<string> {
+): Promise<string | null> {
   const imageBuffer = Buffer.from(await image.arrayBuffer())
   const uniqueFileId = generateUniqueId()
   const baseName = path.parse(image.name).name
@@ -51,7 +51,7 @@ export default async function uploadImage(
 
   if (error) {
     console.error('[RW] Error uploading image', error)
-    return
+    return null
   }
 
   const imageUrl = getPublicUrl(fileName)

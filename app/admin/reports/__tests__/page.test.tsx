@@ -72,8 +72,8 @@ describe('the reports screen', () => {
     )
 
     await waitFor(() => expect(closed.calls).toHaveLength(1))
-    expect(closed.calls[0].url.pathname).toBe('/api/webs/bristol/reports/7')
-    expect(closed.calls[0].body).toEqual({
+    expect(closed.calls[0]?.url.pathname).toBe('/api/webs/bristol/reports/7')
+    expect(closed.calls[0]?.body).toEqual({
       status: 'RESOLVED',
       note: 'Fixed the website',
     })

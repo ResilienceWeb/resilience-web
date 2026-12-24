@@ -14,18 +14,7 @@ export const authClient = createAuthClient({
   ],
 })
 
-/**
- * The session as the browser sees it.
- *
- * Better Auth types its client by walking the server's route table, and each
- * step of that walk tests an endpoint's `options.metadata` against shapes like
- * `{ isAction: false }`. With `strictNullChecks` off (see tsconfig.json) an
- * absent `metadata` satisfies every one of those shapes, so all the endpoints
- * are discarded as non-callable and `authClient.useSession().data` collapses
- * to `never`. The server instance infers the same session — plugin fields and
- * all — without going through the route table, so take the shape from there.
- */
-export type Session = typeof auth.$Infer.Session
+export type Session = typeof authClient.$Infer.Session
 
 export type AUTH_ERROR_CODE = keyof typeof authClient.$ERROR_CODES
 
@@ -78,9 +67,4 @@ export const ERROR_MESSAGES: Partial<Record<AUTH_ERROR_CODE, string>> = {
   TOO_MANY_ATTEMPTS: 'Too many incorrect attempts. Please request a new code.',
 }
 
-export const { signIn, signOut } = authClient
-
-export const useSession: () => Omit<
-  ReturnType<typeof authClient.useSession>,
-  'data'
-> & { data: Session | null } = authClient.useSession
+export const { signIn, signOut, useSession } = authClient

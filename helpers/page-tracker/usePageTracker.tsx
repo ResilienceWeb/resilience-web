@@ -50,8 +50,10 @@ export const getPageTrackerStore = () => {
   return pageTrackerStore.getState()
 }
 
-export const usePageTracker = (selector) => {
-  const lastSelectedRef = useRef(undefined)
+export const usePageTracker = <T,>(
+  selector: (state: PageTrackerState) => T,
+): T => {
+  const lastSelectedRef = useRef<{ value: T } | null>(null)
 
   return useSyncExternalStore(
     pageTrackerStore.subscribe,
@@ -59,11 +61,13 @@ export const usePageTracker = (selector) => {
       const selected = selector(pageTrackerStore.getState())
 
       if (
-        JSON.stringify(lastSelectedRef.current) !== JSON.stringify(selected)
+        !lastSelectedRef.current ||
+        JSON.stringify(lastSelectedRef.current.value) !==
+          JSON.stringify(selected)
       ) {
-        lastSelectedRef.current = selected
+        lastSelectedRef.current = { value: selected }
       }
-      return lastSelectedRef.current
+      return lastSelectedRef.current.value
     },
     () => selector(pageTrackerStore.getState()),
   )

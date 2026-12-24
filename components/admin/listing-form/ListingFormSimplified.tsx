@@ -49,7 +49,7 @@ const SetLocationMap = dynamic(
   },
 )
 
-const SlugField = ({ webSlug }) => {
+const SlugField = ({ webSlug }: { webSlug: string }) => {
   const { control, setValue } = useFormContext()
 
   // `useWatch` subscribes this component to the title, where `watch()` only
@@ -127,7 +127,8 @@ const ListingFormSimplified = ({
           ? {
               latitude: listing.location.latitude,
               longitude: listing.location.longitude,
-              description: listing.location.description,
+              // As in ListingForm: older locations have no description.
+              description: listing.location.description ?? '',
             }
           : undefined,
     },
@@ -159,8 +160,8 @@ const ListingFormSimplified = ({
 
     const formData = {
       ...data,
-      tags: data.tags?.map((t) => t.value),
-      relations: data.relations?.map((l) => l.value),
+      tags: data.tags?.map((t: MultiSelectOption) => t.value),
+      relations: data.relations?.map((l: MultiSelectOption) => l.value),
       image: data.image === null ? null : data.image,
     }
     onSubmit(formData)

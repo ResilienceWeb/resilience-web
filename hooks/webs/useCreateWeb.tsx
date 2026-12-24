@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { apiFetch } from '@helpers/api'
 import { captureEvent } from '@helpers/posthog'
 
-function createWebRequest(webData) {
+function createWebRequest(webData: { slug: string; [field: string]: unknown }) {
   return apiFetch<{ web: Web }>('/api/webs', { method: 'POST', json: webData })
 }
 

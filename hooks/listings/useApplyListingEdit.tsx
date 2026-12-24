@@ -1,7 +1,13 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { apiFetch } from '@helpers/api'
 
-async function applyListingEditRequest({ listingId, listingEditId }) {
+async function applyListingEditRequest({
+  listingId,
+  listingEditId,
+}: {
+  listingId: number
+  listingEditId: number
+}) {
   const { listing } = await apiFetch(`/api/listing/${listingId}/apply-edit`, {
     method: 'POST',
     json: { listingEditId },
@@ -9,7 +15,13 @@ async function applyListingEditRequest({ listingId, listingEditId }) {
   return listing
 }
 
-export default function useApplyListingEdit({ webSlug, listingSlug }) {
+export default function useApplyListingEdit({
+  webSlug,
+  listingSlug,
+}: {
+  webSlug: string | undefined
+  listingSlug: string
+}) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: applyListingEditRequest,

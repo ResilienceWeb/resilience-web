@@ -17,7 +17,7 @@ export function reactCompiler(): Plugin {
     name: 'test:react-compiler',
     enforce: 'pre',
     async transform(code, id) {
-      const file = id.split('?')[0]
+      const [file = id] = id.split('?')
       if (file.includes('/node_modules/') || !/\.[jt]sx$/.test(file)) return
 
       // Only the compiler runs here; TypeScript and JSX are parsed and printed

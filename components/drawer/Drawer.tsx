@@ -27,8 +27,8 @@ interface DrawerProps {
   handleVolunteerSwitchChange: (checked: boolean) => void
   isVolunteer: boolean
   searchTerm: string
-  webDescription?: string
-  webContactEmail?: string
+  webDescription?: string | null
+  webContactEmail?: string | null
   webSlug: string
   isTransitionMode?: boolean
 }

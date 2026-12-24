@@ -10,7 +10,7 @@ const Header = () => {
   const { mutate: createTag } = useCreateTag()
   const { selectedWebId } = useAppContext()
 
-  const handleSubmit = (data) => {
+  const handleSubmit = (data: { label: string; icon: string | null }) => {
     setIsOpen(false)
     createTag({
       ...data,

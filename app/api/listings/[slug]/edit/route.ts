@@ -27,7 +27,7 @@ export async function GET(
     const searchParams = request.nextUrl.searchParams
     const webSlug = searchParams.get('web')
 
-    const listingEdits = await getListingEdits(slug, webSlug)
+    const listingEdits = await getListingEdits(slug, webSlug ?? undefined)
 
     return Response.json({
       listingEdits,
@@ -49,7 +49,10 @@ export async function GET(
  * nothing. It lands in `ListingEdit` and reaches the listing only once an editor
  * approves it, which is where the web-scoped check lives.
  */
-export async function POST(request, props) {
+export async function POST(
+  request: NextRequest,
+  props: { params: Promise<{ slug: string }> },
+) {
   const params = await props.params
   try {
     const session = await getSessionSafe(request.headers)
@@ -215,7 +218,10 @@ export async function POST(request, props) {
 }
 
 /** Rejecting an edit is the mirror of approving it, so it takes the same rights. */
-export async function DELETE(request, props) {
+export async function DELETE(
+  request: NextRequest,
+  props: { params: Promise<{ slug: string }> },
+) {
   const params = await props.params
   try {
     const session = await getSessionSafe(request.headers)
@@ -273,11 +279,12 @@ export async function DELETE(request, props) {
   } catch (error) {
     console.error('[RW] Error deleting listing edit:', error)
     Sentry.captureException(error)
-    return new Response(JSON.stringify({ error: error.message }), {
-      status: 500,
-      headers: {
-        'Content-Type': 'application/json',
+    return Response.json(
+      {
+        error:
+          "We couldn't reject this edit right now. Please try again in a moment.",
       },
-    })
+      { status: 500 },
+    )
   }
 }

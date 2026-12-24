@@ -11,7 +11,9 @@ import Web, { type NetworkEdge } from './Web'
 
 const CENTRAL_NODE_ID = 999
 
-export default async function WebPage(props) {
+type PageProps = { params: Promise<{ subdomain: string }> }
+
+export default async function WebPage(props: PageProps) {
   const params = await props.params
   const { subdomain: webSlug } = params
   // Not awaited: only a handful of webs have a PlaceCal neighbourhood, and a
@@ -41,7 +43,20 @@ export default async function WebPage(props) {
       webIsPublished={webData.published}
       webContactEmail={webData.contactEmail}
       webSlug={webSlug}
-      relatedWebs={webData.relations?.filter((w) => w.published && w.location)}
+      relatedWebs={webData.relations.flatMap(
+        ({ published, location, ...web }) =>
+          published && location?.latitude != null && location.longitude != null
+            ? [
+                {
+                  ...web,
+                  location: {
+                    latitude: location.latitude,
+                    longitude: location.longitude,
+                  },
+                },
+              ]
+            : [],
+      )}
     />
   )
 }
@@ -81,13 +96,13 @@ const getWebForPage = cache(async (webSlug: string) => {
   })
 })
 
-export async function generateMetadata(props): Promise<Metadata> {
+export async function generateMetadata(props: PageProps): Promise<Metadata> {
   const params = await props.params
   const { subdomain: webSlug } = params
   const webData = await getWebForPage(webSlug)
 
   if (!webData) {
-    return null
+    return {}
   }
 
   const description =
@@ -99,7 +114,7 @@ export async function generateMetadata(props): Promise<Metadata> {
     description,
     openGraph: {
       title: `${webData.title} | Resilience Web`,
-      images: [{ url: webData.image }],
+      images: webData.image ? [{ url: webData.image }] : undefined,
       description,
     },
     alternates: {
@@ -125,22 +140,26 @@ type DataType = {
   webData: {
     id: number
     title: string
-    description: string
+    description: string | null
     published: boolean
-    image: string
+    image: string | null
     slug: string
-    features: Record<string, any>
-    contactEmail: string
-    relations?: Array<{
+    features: Array<{ feature: string; enabled: boolean }>
+    contactEmail: string | null
+    relations: Array<{
       slug: string
       title: string
       published: boolean
-      location: { latitude: number; longitude: number } | null
+      location: { latitude: number | null; longitude: number | null } | null
     }>
   }
 }
 
-async function getData({ webSlug }): Promise<DataType> {
+async function getData({
+  webSlug,
+}: {
+  webSlug: string
+}): Promise<DataType | null> {
   if (!isSlug(webSlug)) {
     return null
   }
@@ -392,7 +411,6 @@ async function getData({ webSlug }): Promise<DataType> {
     data: transformedData,
     categories: publicCategories,
     tags: publicTags,
-    // @ts-ignore
     webData,
   }
 }

@@ -75,7 +75,12 @@ const WebHome = ({ webData, listingsCount, categoriesCount }: WebHomeProps) => {
             </p>
           )}
 
-          <RichText className="prose max-w-[68ch]" html={webData.description} />
+          {webData.description && (
+            <RichText
+              className="prose max-w-[68ch]"
+              html={webData.description}
+            />
+          )}
 
           <div className="mt-8">
             <Button asChild size="lg" className="group">

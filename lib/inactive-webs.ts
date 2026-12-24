@@ -52,7 +52,9 @@ async function apply(web: WebActivity, action: InactiveWebAction, now: Date) {
       return
     }
     case 'remind':
-      await warnTeam(web, web.deletionScheduledAt, true)
+      if (web.deletionScheduledAt) {
+        await warnTeam(web, web.deletionScheduledAt, true)
+      }
       return
     case 'cancel':
       await setDeletionScheduledAt(web.id, null)

@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { PiInfoBold } from 'react-icons/pi'
 import Link from 'next/link'
+import type { ListingFormData } from '@/lib/listing-form/schema'
 import { useSession } from '@auth-client'
 import { getWebUrl } from '@helpers/config'
 import ListingFormSimplified from '@components/admin/listing-form/ListingFormSimplified'
@@ -22,7 +23,7 @@ export default function NewListing({ webSlug }: { webSlug: string }) {
   const { mutate: createListing } = useCreateListing()
   const [isSubmitted, setIsSubmitted] = useState(false)
 
-  const handleSubmit = (data) => {
+  const handleSubmit = (data: ListingFormData) => {
     data.webId = web?.id
     data.pending = true
     data.inactive = false
@@ -82,7 +83,7 @@ export default function NewListing({ webSlug }: { webSlug: string }) {
               </div>
               <div className="bg-white">
                 <ListingFormSimplified
-                  categories={categories}
+                  categories={categories ?? []}
                   handleSubmit={handleSubmit}
                   isEditMode={false}
                   webSlug={webSlug}

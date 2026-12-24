@@ -2,9 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useSession } from '@auth-client'
 import { apiFetch } from '@helpers/api'
 
-async function fetchWebAccessRequest({ queryKey }) {
-  const [_key, { webSlug, userEmail }] = queryKey
-
+async function fetchWebAccessRequest(webSlug?: string, userEmail?: string) {
   const params = new URLSearchParams()
   if (webSlug) params.set('web', webSlug)
   if (userEmail) params.set('email', userEmail)
@@ -30,7 +28,7 @@ export default function useWebAccess({
     error,
   } = useQuery({
     queryKey: ['web-access', { webSlug, userEmail }],
-    queryFn: fetchWebAccessRequest,
+    queryFn: () => fetchWebAccessRequest(webSlug, userEmail),
     enabled: Boolean(session),
     refetchOnWindowFocus: false,
   })

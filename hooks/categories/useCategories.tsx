@@ -1,10 +1,8 @@
-import type { Category } from '@prisma-client'
-import { useQuery } from '@tanstack/react-query'
+import { skipToken, useQuery } from '@tanstack/react-query'
 import { apiFetch } from '@helpers/api'
 import { useAppContext } from '@store/hooks'
 
-async function fetchCategoriesRequest({ queryKey }) {
-  const [_key, { webSlug }] = queryKey
+async function fetchCategoriesRequest(webSlug: string) {
   const { data } = await apiFetch(`/api/categories?web=${webSlug}`)
   return data
 }
@@ -19,11 +17,10 @@ export default function useCategories({
     data: categories,
     isPending,
     isError,
-  } = useQuery<Category[]>({
+  } = useQuery<CategoryWithListings[]>({
     queryKey: ['categories', { webSlug }],
-    queryFn: fetchCategoriesRequest,
+    queryFn: webSlug ? () => fetchCategoriesRequest(webSlug) : skipToken,
     refetchOnWindowFocus: false,
-    enabled: Boolean(webSlug),
   })
 
   return {

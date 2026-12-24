@@ -28,7 +28,7 @@ export async function PATCH(
     select: { id: true },
   })
   const caller = await getCaller(request)
-  if (!web || !(await callerCanEditWeb(caller, web.id))) {
+  if (!web || !caller || !(await callerCanEditWeb(caller, web.id))) {
     return Response.json(
       { error: "You don't have enough permissions to perform this action." },
       { status: 403 },
@@ -59,7 +59,7 @@ export async function PATCH(
     )
   }
 
-  if (shouldTellReporter(report)) {
+  if (report.reporterEmail && shouldTellReporter(report)) {
     try {
       await sendEmail({
         to: report.reporterEmail,

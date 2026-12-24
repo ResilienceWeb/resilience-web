@@ -1,5 +1,6 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { present } from '@/test/present'
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -42,12 +43,14 @@ describe('which icons can be saved', () => {
 })
 
 describe('the Green Map set', () => {
-  const greenMap = iconSets.find((set) => set.id === 'gm')
+  const greenMap = present(iconSets.find((set) => set.id === 'gm'))
 
   it('has every icon Green Map publishes, each with its file committed', () => {
     expect(greenMap.icons).toHaveLength(169)
     for (const icon of greenMap.icons) {
-      expect(existsSync(path.join('public', icon.src)), icon.src).toBe(true)
+      expect(existsSync(path.join('public', present(icon.src))), icon.src).toBe(
+        true,
+      )
     }
   })
 
@@ -62,7 +65,9 @@ describe('the Green Map set', () => {
 describe('a Green Map icon in one colour', () => {
   it('takes the colour asked for', () => {
     const svg = renderToStaticMarkup(
-      createElement(getIcon('gm:food-bank').monochrome, { color: '#123456' }),
+      createElement(present(getIcon('gm:food-bank')).monochrome, {
+        color: '#123456',
+      }),
     )
 
     expect(svg).toContain('fill="#123456"')
@@ -71,9 +76,9 @@ describe('a Green Map icon in one colour', () => {
 
   it('uses a cut-out version for the icons that use white, which would mask as solid', () => {
     const maskOf = (name: string) =>
-      renderToStaticMarkup(createElement(getIcon(name).monochrome)).match(
-        /href="([^"]+)"/,
-      )?.[1]
+      renderToStaticMarkup(
+        createElement(present(getIcon(name)).monochrome),
+      ).match(/href="([^"]+)"/)?.[1]
 
     expect(maskOf('gm:green-store')).toBe(
       '/icons/green-map/mono/green-store.svg',
@@ -84,8 +89,8 @@ describe('a Green Map icon in one colour', () => {
     expect(maskOf('gm:future-redevelopment-space')).toBe(
       '/icons/green-map/mono/future-redevelopment-space.png',
     )
-    for (const icon of iconSets.find((set) => set.id === 'gm').icons) {
-      const mask = maskOf(icon.name)
+    for (const icon of present(iconSets.find((set) => set.id === 'gm')).icons) {
+      const mask = present(maskOf(icon.name))
       expect(existsSync(path.join('public', mask)), mask).toBe(true)
     }
   })

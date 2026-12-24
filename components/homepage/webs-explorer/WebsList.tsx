@@ -9,10 +9,10 @@ import { captureEvent } from '@helpers/posthog'
 import { cn } from '@components/lib/utils'
 import { Badge } from '@components/ui/badge'
 import { Input } from '@components/ui/input'
-import { type HomepageWeb, isNewWeb, shortPlaceName } from '../webs'
+import { type DisplayedWeb, isNewWeb, shortPlaceName } from '../webs'
 
 interface WebsListProps {
-  webs: HomepageWeb[]
+  webs: DisplayedWeb[]
   query: string
   onQueryChange: (query: string) => void
   activeSlug: string | null
@@ -114,7 +114,7 @@ function WebItem({
   highlighted,
   onHover,
 }: {
-  web: HomepageWeb
+  web: DisplayedWeb
   highlighted: boolean
   onHover: (slug: string | null) => void
 }) {
