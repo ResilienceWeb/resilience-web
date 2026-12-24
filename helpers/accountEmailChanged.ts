@@ -1,6 +1,7 @@
 import * as Sentry from '@sentry/nextjs'
 import { sendEmail } from '@helpers/email'
 import { isSubscribed, subscribe, unsubscribe } from '@helpers/mailingList'
+import { acceptWebInvites } from '@helpers/webInvites'
 import { syncWebMaintainersSegment } from '@helpers/webMaintainersSegment'
 import EmailChangedEmail from '@components/emails/EmailChangedEmail'
 
@@ -21,6 +22,9 @@ export async function onAccountEmailChanged({
   newEmail: string
   name?: string | null
 }) {
+  // They stay signed in, so there is no new session to accept these.
+  await acceptWebInvites(newEmail)
+
   try {
     if (await isSubscribed(previousEmail)) {
       await subscribe(newEmail, name)

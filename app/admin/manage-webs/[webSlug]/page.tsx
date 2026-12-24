@@ -21,6 +21,7 @@ import { Badge } from '@components/ui/badge'
 import { Button } from '@components/ui/button'
 import { Spinner } from '@components/ui/spinner'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@components/ui/tabs'
+import useWebAccessForWeb from '@hooks/web-access/useWebAccessForWeb'
 import useDeleteWeb from '@hooks/webs/useDeleteWeb'
 import usePublishWeb from '@hooks/webs/usePublishWeb'
 import useUnpublishWeb from '@hooks/webs/useUnpublishWeb'
@@ -39,6 +40,7 @@ export default function WebDashboardPage({
     webSlug,
     withAdminInfo: true,
   })
+  const { invites } = useWebAccessForWeb(webSlug)
   const { mutate: publishWeb, isPending: isPublishingWeb } =
     usePublishWeb(webSlug)
   const { mutate: unpublishWeb, isPending: isUnpublishingWeb } =
@@ -250,11 +252,12 @@ export default function WebDashboardPage({
             <WebFeatures key={web.id} web={web} />
           </div>
 
-          {web.webAccess?.length > 0 && (
+          {(!!web.webAccess?.length || invites?.length > 0) && (
             <div className="mt-4 flex flex-col gap-2">
               <h2 className="text-lg font-bold">Team</h2>
               <WebAccessTable
-                webAccess={web.webAccess}
+                webAccess={web.webAccess ?? []}
+                invites={invites}
                 webId={web.id}
                 isInAdminSection
               />

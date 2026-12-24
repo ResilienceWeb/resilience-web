@@ -1,4 +1,5 @@
 import type { NextRequest } from 'next/server'
+import { getCaller } from '@/lib/api-authorization'
 import { sanitizeRichText } from '@/lib/sanitize-rich-text'
 import { Prisma } from '@prisma-client'
 import * as Sentry from '@sentry/nextjs'
@@ -67,10 +68,14 @@ export async function GET(request: NextRequest) {
       ? stringToBoolean(onlyPublishedParam)
       : false
 
+    const isAdmin =
+      withAdminInfo && (await getCaller(request))?.role === 'admin'
+
     const include = {
       listings: {},
       features: {},
-      webAccess: {},
+      // Not `{}`, which Prisma reads as "include every column"
+      webAccess: isAdmin,
     } satisfies Prisma.WebInclude
 
     if (withListings) {
@@ -85,7 +90,6 @@ export async function GET(request: NextRequest) {
 
     if (withAdminInfo) {
       include.features = true
-      include.webAccess = true
     }
 
     const webs = await prisma.web.findMany({

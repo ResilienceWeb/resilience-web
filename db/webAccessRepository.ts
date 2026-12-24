@@ -4,6 +4,9 @@ import { CAPABILITIES, type Capability } from '@helpers/capabilities'
 import { FEATURES } from '@helpers/features'
 import { getWebBySlug } from './webRepository'
 
+/** What teammates may see of each other, besides the email on the access row. */
+export const TEAM_MEMBER_SELECT = { id: true, name: true, role: true } as const
+
 /**
  * Get a user's access level for a specific web
  */
@@ -71,8 +74,7 @@ export async function getWebAllUserAccessBySlug(webSlug: string) {
       web: { slug: webSlug, deletedAt: null },
     },
     include: {
-      user: true,
-      web: true,
+      user: { select: TEAM_MEMBER_SELECT },
     },
     orderBy: [
       // OWNER first, then EDITOR: the WebRole enum declares OWNER first, so
@@ -84,19 +86,14 @@ export async function getWebAllUserAccessBySlug(webSlug: string) {
 }
 
 /**
- * Add a user to a web with a specific role
+ * Add someone who already has an account to a web with a specific role. Anyone
+ * else is invited instead: see `webInviteRepository`.
  */
 export async function addUserToWeb(
   email: string,
   webId: number,
   role: WebRole,
 ) {
-  await prisma.user.upsert({
-    where: { email },
-    create: { email, emailVerified: false },
-    update: {},
-  })
-
   const webAccess = await prisma.webAccess.create({
     data: {
       email,

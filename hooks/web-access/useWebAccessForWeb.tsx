@@ -4,8 +4,7 @@ import { apiFetch } from '@helpers/api'
 import { useAppContext } from '@store/hooks'
 
 async function fetchWebAccessRequest(webSlug: string) {
-  const { webAccess } = await apiFetch(`/api/web-access?web=${webSlug}`)
-  return webAccess
+  return apiFetch(`/api/web-access?web=${webSlug}`)
 }
 
 export default function useWebAccess(webSlug?: string) {
@@ -13,13 +12,7 @@ export default function useWebAccess(webSlug?: string) {
   const { selectedWebSlug } = useAppContext()
   const targetWebSlug = webSlug || selectedWebSlug
 
-  const {
-    data: webAccess,
-    isPending,
-    isFetching,
-    isError,
-    error,
-  } = useQuery({
+  const { data, isPending, isFetching, isError, error } = useQuery({
     queryKey: ['web-access-for-web', { webSlug: targetWebSlug }],
     queryFn: targetWebSlug
       ? () => fetchWebAccessRequest(targetWebSlug)
@@ -29,7 +22,8 @@ export default function useWebAccess(webSlug?: string) {
   })
 
   return {
-    webAccess,
+    webAccess: data?.webAccess,
+    invites: data?.invites,
     isPending,
     isFetching,
     isError,

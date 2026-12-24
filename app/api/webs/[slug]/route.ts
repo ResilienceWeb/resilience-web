@@ -1,5 +1,6 @@
 import { revalidatePath } from 'next/cache'
 import type { NextRequest } from 'next/server'
+import { callerCanEditWeb, getCaller } from '@/lib/api-authorization'
 import { findWebPaths, revalidatePaths } from '@/lib/revalidate-pages'
 import { sanitizeRichText } from '@/lib/sanitize-rich-text'
 import { Prisma } from '@prisma-client'
@@ -9,6 +10,7 @@ import prisma from '@prisma-rw'
 import { getSessionSafe } from '@auth'
 import uploadImage from '@helpers/uploadImage'
 import { stringToBoolean } from '@helpers/utils'
+import { TEAM_MEMBER_SELECT } from '@db/webAccessRepository'
 
 type Data = {
   web: Web
@@ -36,7 +38,6 @@ export async function GET(
     features: {},
     relations: {},
     location: {},
-    webAccess: {},
   } satisfies Prisma.WebInclude
 
   if (withListings) {
@@ -52,11 +53,6 @@ export async function GET(
   }
 
   if (withAdminInfo) {
-    include.webAccess = {
-      include: {
-        user: true,
-      },
-    }
     include.features = true
     include.relations = true
     include.location = true
@@ -74,6 +70,17 @@ export async function GET(
     return Response.json({ message: 'Web not found' }, { status: 404 })
   }
 
+  const canSeeTeam =
+    withAdminInfo && (await callerCanEditWeb(await getCaller(request), web.id))
+  const team = canSeeTeam
+    ? {
+        webAccess: await prisma.webAccess.findMany({
+          where: { webId: web.id },
+          include: { user: { select: TEAM_MEMBER_SELECT } },
+        }),
+      }
+    : {}
+
   // Flatten placements to listing-shaped objects so admin consumers keep working unchanged.
   const flattened = withListings
     ? {
@@ -89,7 +96,7 @@ export async function GET(
     : web
 
   return Response.json({
-    web: flattened,
+    web: { ...flattened, ...team },
   })
 }
 

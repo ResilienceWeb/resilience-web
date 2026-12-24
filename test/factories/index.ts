@@ -142,6 +142,15 @@ export async function grantWebAccess(
   return prisma.webAccess.create({ data: { email, webId, role } })
 }
 
+/** An invite to someone who has no account yet. */
+export async function createWebInvite(
+  email: string,
+  webId: number,
+  role: WebRole = WebRole.EDITOR,
+) {
+  return prisma.webInvite.create({ data: { email, webId, role } })
+}
+
 /** A user plus their access to `webId`, which is what most permission tests need. */
 export async function createUserWithWebAccess(
   webId: number,

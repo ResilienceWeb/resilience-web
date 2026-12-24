@@ -86,6 +86,7 @@ Uses **Better Auth** with email OTP (one-time passcode) authentication:
 - `Category` - Per-web categories with colors and icons
 - `Tag` - Per-web tags for listings
 - `WebAccess` - Role-based team member access (OWNER, EDITOR)
+- `WebInvite` - Invites to people without an account; turned into `WebAccess` when they first sign in ([helpers/webInvites.ts](helpers/webInvites.ts))
 - `User` - User accounts with email OTP auth
 
 ### TypeScript Path Aliases

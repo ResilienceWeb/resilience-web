@@ -58,6 +58,7 @@ model User {
   notificationReceipts NotificationReceipt[]
   capabilities         UserCapability[]
   closedReports        ListingReport[]
+  sentInvites          WebInvite[]
 
   @@map("users")
 }
@@ -118,6 +119,7 @@ model Web {
   location              WebLocation?            @relation(fields: [locationId], references: [id])
   locationId            Int?                    @unique
   webAccess             WebAccess[]
+  invites               WebInvite[]
   deletedAt             DateTime?               @map("deleted_at")
   // Set when an inactive web's team is warned; kept once the web is deleted,
   // which marks the deletion as automatic rather than an admin's
@@ -376,6 +378,29 @@ model WebAccess {
 
   @@unique([email, webId], name: "user_web_access")
   @@map("web_access")
+}
+
+/// Someone without an account asked to join a web's team. Becomes a WebAccess,
+/// and is deleted, when they first sign in.
+model WebInvite {
+  id        Int      @id @default(autoincrement())
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  email String
+
+  webId Int @map("web_id")
+  web   Web @relation(fields: [webId], references: [id], onDelete: Cascade)
+
+  role WebRole @default(EDITOR)
+
+  // Null for invites from before this was recorded
+  invitedById String? @map("invited_by_id")
+  invitedBy   User?   @relation(fields: [invitedById], references: [id], onDelete: SetNull)
+
+  @@unique([email, webId], name: "email_web_invite")
+  @@index([webId])
+  @@map("web_invites")
 }
 
 enum WebRole {

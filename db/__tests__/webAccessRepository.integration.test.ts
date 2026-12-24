@@ -26,17 +26,6 @@ import {
 } from '../webAccessRepository.ts'
 
 describe('addUserToWeb', () => {
-  it('creates the user record if they have never signed in', async () => {
-    const web = await createWeb()
-
-    await addUserToWeb('invitee@example.com', web.id, WebRole.EDITOR)
-
-    const user = await prisma.user.findUnique({
-      where: { email: 'invitee@example.com' },
-    })
-    expect(user?.emailVerified).toBe(false)
-  })
-
   it('does not clobber an existing user', async () => {
     const web = await createWeb()
     const existing = await createUser({ name: 'Existing Person' })

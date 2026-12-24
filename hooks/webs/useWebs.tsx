@@ -15,6 +15,7 @@ export type WebListItem = WebJson & {
   listings: { id: number; webId: number; updatedAt: string }[]
   /** Only sent with `withAdminInfo`. */
   features?: WebFeature[]
+  /** Only sent with `withAdminInfo`, to site admins. */
   webAccess?: WebAccess[]
 }
 

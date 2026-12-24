@@ -20,9 +20,10 @@ async function signInAsOwnerOf(webId: number) {
 }
 
 describe('the web maintainers mailing list segment', () => {
-  it('takes in someone invited to a web', async () => {
+  it('takes in an existing user added to a web', async () => {
     const web = await createWeb({ slug: 'bristol' })
     await signInAsOwnerOf(web.id)
+    await createUser({ email: 'new@example.com' })
 
     await invite(
       request('/api/users/invite', {
@@ -88,6 +89,7 @@ describe('the web maintainers mailing list segment', () => {
   it('does not fail the change when Resend is down', async () => {
     const web = await createWeb({ slug: 'bristol' })
     await signInAsOwnerOf(web.id)
+    await createUser({ email: 'new@example.com' })
     vi.mocked(setWebMaintainerMembership).mockRejectedValueOnce(
       new Error('Resend down'),
     )

@@ -292,6 +292,7 @@ export type WebWhereInput = {
   relationOf?: Prisma.WebListRelationFilter
   location?: Prisma.XOR<Prisma.WebLocationNullableScalarRelationFilter, Prisma.WebLocationWhereInput> | null
   webAccess?: Prisma.WebAccessListRelationFilter
+  invites?: Prisma.WebInviteListRelationFilter
   analyticsDaily?: Prisma.WebAnalyticsDailyListRelationFilter
   listingEdits?: Prisma.ListingEditListRelationFilter
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyListRelationFilter
@@ -322,6 +323,7 @@ export type WebOrderByWithRelationInput = {
   relationOf?: Prisma.WebOrderByRelationAggregateInput
   location?: Prisma.WebLocationOrderByWithRelationInput
   webAccess?: Prisma.WebAccessOrderByRelationAggregateInput
+  invites?: Prisma.WebInviteOrderByRelationAggregateInput
   analyticsDaily?: Prisma.WebAnalyticsDailyOrderByRelationAggregateInput
   listingEdits?: Prisma.ListingEditOrderByRelationAggregateInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyOrderByRelationAggregateInput
@@ -355,6 +357,7 @@ export type WebWhereUniqueInput = Prisma.AtLeast<{
   relationOf?: Prisma.WebListRelationFilter
   location?: Prisma.XOR<Prisma.WebLocationNullableScalarRelationFilter, Prisma.WebLocationWhereInput> | null
   webAccess?: Prisma.WebAccessListRelationFilter
+  invites?: Prisma.WebInviteListRelationFilter
   analyticsDaily?: Prisma.WebAnalyticsDailyListRelationFilter
   listingEdits?: Prisma.ListingEditListRelationFilter
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyListRelationFilter
@@ -423,6 +426,7 @@ export type WebCreateInput = {
   relationOf?: Prisma.WebCreateNestedManyWithoutRelationsInput
   location?: Prisma.WebLocationCreateNestedOneWithoutWebInput
   webAccess?: Prisma.WebAccessCreateNestedManyWithoutWebInput
+  invites?: Prisma.WebInviteCreateNestedManyWithoutWebInput
   analyticsDaily?: Prisma.WebAnalyticsDailyCreateNestedManyWithoutWebInput
   listingEdits?: Prisma.ListingEditCreateNestedManyWithoutWebInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyCreateNestedManyWithoutWebInput
@@ -452,6 +456,7 @@ export type WebUncheckedCreateInput = {
   relations?: Prisma.WebUncheckedCreateNestedManyWithoutRelationOfInput
   relationOf?: Prisma.WebUncheckedCreateNestedManyWithoutRelationsInput
   webAccess?: Prisma.WebAccessUncheckedCreateNestedManyWithoutWebInput
+  invites?: Prisma.WebInviteUncheckedCreateNestedManyWithoutWebInput
   analyticsDaily?: Prisma.WebAnalyticsDailyUncheckedCreateNestedManyWithoutWebInput
   listingEdits?: Prisma.ListingEditUncheckedCreateNestedManyWithoutWebInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyUncheckedCreateNestedManyWithoutWebInput
@@ -480,6 +485,7 @@ export type WebUpdateInput = {
   relationOf?: Prisma.WebUpdateManyWithoutRelationsNestedInput
   location?: Prisma.WebLocationUpdateOneWithoutWebNestedInput
   webAccess?: Prisma.WebAccessUpdateManyWithoutWebNestedInput
+  invites?: Prisma.WebInviteUpdateManyWithoutWebNestedInput
   analyticsDaily?: Prisma.WebAnalyticsDailyUpdateManyWithoutWebNestedInput
   listingEdits?: Prisma.ListingEditUpdateManyWithoutWebNestedInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyUpdateManyWithoutWebNestedInput
@@ -509,6 +515,7 @@ export type WebUncheckedUpdateInput = {
   relations?: Prisma.WebUncheckedUpdateManyWithoutRelationOfNestedInput
   relationOf?: Prisma.WebUncheckedUpdateManyWithoutRelationsNestedInput
   webAccess?: Prisma.WebAccessUncheckedUpdateManyWithoutWebNestedInput
+  invites?: Prisma.WebInviteUncheckedUpdateManyWithoutWebNestedInput
   analyticsDaily?: Prisma.WebAnalyticsDailyUncheckedUpdateManyWithoutWebNestedInput
   listingEdits?: Prisma.ListingEditUncheckedUpdateManyWithoutWebNestedInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyUncheckedUpdateManyWithoutWebNestedInput
@@ -859,6 +866,20 @@ export type WebUpdateOneRequiredWithoutWebAccessNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.WebUpdateToOneWithWhereWithoutWebAccessInput, Prisma.WebUpdateWithoutWebAccessInput>, Prisma.WebUncheckedUpdateWithoutWebAccessInput>
 }
 
+export type WebCreateNestedOneWithoutInvitesInput = {
+  create?: Prisma.XOR<Prisma.WebCreateWithoutInvitesInput, Prisma.WebUncheckedCreateWithoutInvitesInput>
+  connectOrCreate?: Prisma.WebCreateOrConnectWithoutInvitesInput
+  connect?: Prisma.WebWhereUniqueInput
+}
+
+export type WebUpdateOneRequiredWithoutInvitesNestedInput = {
+  create?: Prisma.XOR<Prisma.WebCreateWithoutInvitesInput, Prisma.WebUncheckedCreateWithoutInvitesInput>
+  connectOrCreate?: Prisma.WebCreateOrConnectWithoutInvitesInput
+  upsert?: Prisma.WebUpsertWithoutInvitesInput
+  connect?: Prisma.WebWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.WebUpdateToOneWithWhereWithoutInvitesInput, Prisma.WebUpdateWithoutInvitesInput>, Prisma.WebUncheckedUpdateWithoutInvitesInput>
+}
+
 export type WebCreateNestedOneWithoutFeaturesInput = {
   create?: Prisma.XOR<Prisma.WebCreateWithoutFeaturesInput, Prisma.WebUncheckedCreateWithoutFeaturesInput>
   connectOrCreate?: Prisma.WebCreateOrConnectWithoutFeaturesInput
@@ -934,6 +955,7 @@ export type WebCreateWithoutRelationOfInput = {
   relations?: Prisma.WebCreateNestedManyWithoutRelationOfInput
   location?: Prisma.WebLocationCreateNestedOneWithoutWebInput
   webAccess?: Prisma.WebAccessCreateNestedManyWithoutWebInput
+  invites?: Prisma.WebInviteCreateNestedManyWithoutWebInput
   analyticsDaily?: Prisma.WebAnalyticsDailyCreateNestedManyWithoutWebInput
   listingEdits?: Prisma.ListingEditCreateNestedManyWithoutWebInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyCreateNestedManyWithoutWebInput
@@ -962,6 +984,7 @@ export type WebUncheckedCreateWithoutRelationOfInput = {
   features?: Prisma.WebFeatureUncheckedCreateNestedManyWithoutWebInput
   relations?: Prisma.WebUncheckedCreateNestedManyWithoutRelationOfInput
   webAccess?: Prisma.WebAccessUncheckedCreateNestedManyWithoutWebInput
+  invites?: Prisma.WebInviteUncheckedCreateNestedManyWithoutWebInput
   analyticsDaily?: Prisma.WebAnalyticsDailyUncheckedCreateNestedManyWithoutWebInput
   listingEdits?: Prisma.ListingEditUncheckedCreateNestedManyWithoutWebInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyUncheckedCreateNestedManyWithoutWebInput
@@ -994,6 +1017,7 @@ export type WebCreateWithoutRelationsInput = {
   relationOf?: Prisma.WebCreateNestedManyWithoutRelationsInput
   location?: Prisma.WebLocationCreateNestedOneWithoutWebInput
   webAccess?: Prisma.WebAccessCreateNestedManyWithoutWebInput
+  invites?: Prisma.WebInviteCreateNestedManyWithoutWebInput
   analyticsDaily?: Prisma.WebAnalyticsDailyCreateNestedManyWithoutWebInput
   listingEdits?: Prisma.ListingEditCreateNestedManyWithoutWebInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyCreateNestedManyWithoutWebInput
@@ -1022,6 +1046,7 @@ export type WebUncheckedCreateWithoutRelationsInput = {
   features?: Prisma.WebFeatureUncheckedCreateNestedManyWithoutWebInput
   relationOf?: Prisma.WebUncheckedCreateNestedManyWithoutRelationsInput
   webAccess?: Prisma.WebAccessUncheckedCreateNestedManyWithoutWebInput
+  invites?: Prisma.WebInviteUncheckedCreateNestedManyWithoutWebInput
   analyticsDaily?: Prisma.WebAnalyticsDailyUncheckedCreateNestedManyWithoutWebInput
   listingEdits?: Prisma.ListingEditUncheckedCreateNestedManyWithoutWebInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyUncheckedCreateNestedManyWithoutWebInput
@@ -1105,6 +1130,7 @@ export type WebCreateWithoutCategoriesInput = {
   relationOf?: Prisma.WebCreateNestedManyWithoutRelationsInput
   location?: Prisma.WebLocationCreateNestedOneWithoutWebInput
   webAccess?: Prisma.WebAccessCreateNestedManyWithoutWebInput
+  invites?: Prisma.WebInviteCreateNestedManyWithoutWebInput
   analyticsDaily?: Prisma.WebAnalyticsDailyCreateNestedManyWithoutWebInput
   listingEdits?: Prisma.ListingEditCreateNestedManyWithoutWebInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyCreateNestedManyWithoutWebInput
@@ -1133,6 +1159,7 @@ export type WebUncheckedCreateWithoutCategoriesInput = {
   relations?: Prisma.WebUncheckedCreateNestedManyWithoutRelationOfInput
   relationOf?: Prisma.WebUncheckedCreateNestedManyWithoutRelationsInput
   webAccess?: Prisma.WebAccessUncheckedCreateNestedManyWithoutWebInput
+  invites?: Prisma.WebInviteUncheckedCreateNestedManyWithoutWebInput
   analyticsDaily?: Prisma.WebAnalyticsDailyUncheckedCreateNestedManyWithoutWebInput
   listingEdits?: Prisma.ListingEditUncheckedCreateNestedManyWithoutWebInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyUncheckedCreateNestedManyWithoutWebInput
@@ -1176,6 +1203,7 @@ export type WebUpdateWithoutCategoriesInput = {
   relationOf?: Prisma.WebUpdateManyWithoutRelationsNestedInput
   location?: Prisma.WebLocationUpdateOneWithoutWebNestedInput
   webAccess?: Prisma.WebAccessUpdateManyWithoutWebNestedInput
+  invites?: Prisma.WebInviteUpdateManyWithoutWebNestedInput
   analyticsDaily?: Prisma.WebAnalyticsDailyUpdateManyWithoutWebNestedInput
   listingEdits?: Prisma.ListingEditUpdateManyWithoutWebNestedInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyUpdateManyWithoutWebNestedInput
@@ -1204,6 +1232,7 @@ export type WebUncheckedUpdateWithoutCategoriesInput = {
   relations?: Prisma.WebUncheckedUpdateManyWithoutRelationOfNestedInput
   relationOf?: Prisma.WebUncheckedUpdateManyWithoutRelationsNestedInput
   webAccess?: Prisma.WebAccessUncheckedUpdateManyWithoutWebNestedInput
+  invites?: Prisma.WebInviteUncheckedUpdateManyWithoutWebNestedInput
   analyticsDaily?: Prisma.WebAnalyticsDailyUncheckedUpdateManyWithoutWebNestedInput
   listingEdits?: Prisma.ListingEditUncheckedUpdateManyWithoutWebNestedInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyUncheckedUpdateManyWithoutWebNestedInput
@@ -1231,6 +1260,7 @@ export type WebCreateWithoutTagsInput = {
   relationOf?: Prisma.WebCreateNestedManyWithoutRelationsInput
   location?: Prisma.WebLocationCreateNestedOneWithoutWebInput
   webAccess?: Prisma.WebAccessCreateNestedManyWithoutWebInput
+  invites?: Prisma.WebInviteCreateNestedManyWithoutWebInput
   analyticsDaily?: Prisma.WebAnalyticsDailyCreateNestedManyWithoutWebInput
   listingEdits?: Prisma.ListingEditCreateNestedManyWithoutWebInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyCreateNestedManyWithoutWebInput
@@ -1259,6 +1289,7 @@ export type WebUncheckedCreateWithoutTagsInput = {
   relations?: Prisma.WebUncheckedCreateNestedManyWithoutRelationOfInput
   relationOf?: Prisma.WebUncheckedCreateNestedManyWithoutRelationsInput
   webAccess?: Prisma.WebAccessUncheckedCreateNestedManyWithoutWebInput
+  invites?: Prisma.WebInviteUncheckedCreateNestedManyWithoutWebInput
   analyticsDaily?: Prisma.WebAnalyticsDailyUncheckedCreateNestedManyWithoutWebInput
   listingEdits?: Prisma.ListingEditUncheckedCreateNestedManyWithoutWebInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyUncheckedCreateNestedManyWithoutWebInput
@@ -1302,6 +1333,7 @@ export type WebUpdateWithoutTagsInput = {
   relationOf?: Prisma.WebUpdateManyWithoutRelationsNestedInput
   location?: Prisma.WebLocationUpdateOneWithoutWebNestedInput
   webAccess?: Prisma.WebAccessUpdateManyWithoutWebNestedInput
+  invites?: Prisma.WebInviteUpdateManyWithoutWebNestedInput
   analyticsDaily?: Prisma.WebAnalyticsDailyUpdateManyWithoutWebNestedInput
   listingEdits?: Prisma.ListingEditUpdateManyWithoutWebNestedInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyUpdateManyWithoutWebNestedInput
@@ -1330,6 +1362,7 @@ export type WebUncheckedUpdateWithoutTagsInput = {
   relations?: Prisma.WebUncheckedUpdateManyWithoutRelationOfNestedInput
   relationOf?: Prisma.WebUncheckedUpdateManyWithoutRelationsNestedInput
   webAccess?: Prisma.WebAccessUncheckedUpdateManyWithoutWebNestedInput
+  invites?: Prisma.WebInviteUncheckedUpdateManyWithoutWebNestedInput
   analyticsDaily?: Prisma.WebAnalyticsDailyUncheckedUpdateManyWithoutWebNestedInput
   listingEdits?: Prisma.ListingEditUncheckedUpdateManyWithoutWebNestedInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyUncheckedUpdateManyWithoutWebNestedInput
@@ -1358,6 +1391,7 @@ export type WebCreateWithoutSharedTagsInput = {
   relationOf?: Prisma.WebCreateNestedManyWithoutRelationsInput
   location?: Prisma.WebLocationCreateNestedOneWithoutWebInput
   webAccess?: Prisma.WebAccessCreateNestedManyWithoutWebInput
+  invites?: Prisma.WebInviteCreateNestedManyWithoutWebInput
   analyticsDaily?: Prisma.WebAnalyticsDailyCreateNestedManyWithoutWebInput
   listingEdits?: Prisma.ListingEditCreateNestedManyWithoutWebInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyCreateNestedManyWithoutWebInput
@@ -1386,6 +1420,7 @@ export type WebUncheckedCreateWithoutSharedTagsInput = {
   relations?: Prisma.WebUncheckedCreateNestedManyWithoutRelationOfInput
   relationOf?: Prisma.WebUncheckedCreateNestedManyWithoutRelationsInput
   webAccess?: Prisma.WebAccessUncheckedCreateNestedManyWithoutWebInput
+  invites?: Prisma.WebInviteUncheckedCreateNestedManyWithoutWebInput
   analyticsDaily?: Prisma.WebAnalyticsDailyUncheckedCreateNestedManyWithoutWebInput
   listingEdits?: Prisma.ListingEditUncheckedCreateNestedManyWithoutWebInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyUncheckedCreateNestedManyWithoutWebInput
@@ -1429,6 +1464,7 @@ export type WebUpdateWithoutSharedTagsInput = {
   relationOf?: Prisma.WebUpdateManyWithoutRelationsNestedInput
   location?: Prisma.WebLocationUpdateOneWithoutWebNestedInput
   webAccess?: Prisma.WebAccessUpdateManyWithoutWebNestedInput
+  invites?: Prisma.WebInviteUpdateManyWithoutWebNestedInput
   analyticsDaily?: Prisma.WebAnalyticsDailyUpdateManyWithoutWebNestedInput
   listingEdits?: Prisma.ListingEditUpdateManyWithoutWebNestedInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyUpdateManyWithoutWebNestedInput
@@ -1457,6 +1493,7 @@ export type WebUncheckedUpdateWithoutSharedTagsInput = {
   relations?: Prisma.WebUncheckedUpdateManyWithoutRelationOfNestedInput
   relationOf?: Prisma.WebUncheckedUpdateManyWithoutRelationsNestedInput
   webAccess?: Prisma.WebAccessUncheckedUpdateManyWithoutWebNestedInput
+  invites?: Prisma.WebInviteUncheckedUpdateManyWithoutWebNestedInput
   analyticsDaily?: Prisma.WebAnalyticsDailyUncheckedUpdateManyWithoutWebNestedInput
   listingEdits?: Prisma.ListingEditUncheckedUpdateManyWithoutWebNestedInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyUncheckedUpdateManyWithoutWebNestedInput
@@ -1483,6 +1520,7 @@ export type WebCreateWithoutListingsInput = {
   relationOf?: Prisma.WebCreateNestedManyWithoutRelationsInput
   location?: Prisma.WebLocationCreateNestedOneWithoutWebInput
   webAccess?: Prisma.WebAccessCreateNestedManyWithoutWebInput
+  invites?: Prisma.WebInviteCreateNestedManyWithoutWebInput
   analyticsDaily?: Prisma.WebAnalyticsDailyCreateNestedManyWithoutWebInput
   listingEdits?: Prisma.ListingEditCreateNestedManyWithoutWebInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyCreateNestedManyWithoutWebInput
@@ -1511,6 +1549,7 @@ export type WebUncheckedCreateWithoutListingsInput = {
   relations?: Prisma.WebUncheckedCreateNestedManyWithoutRelationOfInput
   relationOf?: Prisma.WebUncheckedCreateNestedManyWithoutRelationsInput
   webAccess?: Prisma.WebAccessUncheckedCreateNestedManyWithoutWebInput
+  invites?: Prisma.WebInviteUncheckedCreateNestedManyWithoutWebInput
   analyticsDaily?: Prisma.WebAnalyticsDailyUncheckedCreateNestedManyWithoutWebInput
   listingEdits?: Prisma.ListingEditUncheckedCreateNestedManyWithoutWebInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyUncheckedCreateNestedManyWithoutWebInput
@@ -1554,6 +1593,7 @@ export type WebUpdateWithoutListingsInput = {
   relationOf?: Prisma.WebUpdateManyWithoutRelationsNestedInput
   location?: Prisma.WebLocationUpdateOneWithoutWebNestedInput
   webAccess?: Prisma.WebAccessUpdateManyWithoutWebNestedInput
+  invites?: Prisma.WebInviteUpdateManyWithoutWebNestedInput
   analyticsDaily?: Prisma.WebAnalyticsDailyUpdateManyWithoutWebNestedInput
   listingEdits?: Prisma.ListingEditUpdateManyWithoutWebNestedInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyUpdateManyWithoutWebNestedInput
@@ -1582,6 +1622,7 @@ export type WebUncheckedUpdateWithoutListingsInput = {
   relations?: Prisma.WebUncheckedUpdateManyWithoutRelationOfNestedInput
   relationOf?: Prisma.WebUncheckedUpdateManyWithoutRelationsNestedInput
   webAccess?: Prisma.WebAccessUncheckedUpdateManyWithoutWebNestedInput
+  invites?: Prisma.WebInviteUncheckedUpdateManyWithoutWebNestedInput
   analyticsDaily?: Prisma.WebAnalyticsDailyUncheckedUpdateManyWithoutWebNestedInput
   listingEdits?: Prisma.ListingEditUncheckedUpdateManyWithoutWebNestedInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyUncheckedUpdateManyWithoutWebNestedInput
@@ -1610,6 +1651,7 @@ export type WebCreateWithoutListingEditsInput = {
   relationOf?: Prisma.WebCreateNestedManyWithoutRelationsInput
   location?: Prisma.WebLocationCreateNestedOneWithoutWebInput
   webAccess?: Prisma.WebAccessCreateNestedManyWithoutWebInput
+  invites?: Prisma.WebInviteCreateNestedManyWithoutWebInput
   analyticsDaily?: Prisma.WebAnalyticsDailyCreateNestedManyWithoutWebInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyCreateNestedManyWithoutWebInput
   notificationTargets?: Prisma.NotificationWebCreateNestedManyWithoutWebInput
@@ -1638,6 +1680,7 @@ export type WebUncheckedCreateWithoutListingEditsInput = {
   relations?: Prisma.WebUncheckedCreateNestedManyWithoutRelationOfInput
   relationOf?: Prisma.WebUncheckedCreateNestedManyWithoutRelationsInput
   webAccess?: Prisma.WebAccessUncheckedCreateNestedManyWithoutWebInput
+  invites?: Prisma.WebInviteUncheckedCreateNestedManyWithoutWebInput
   analyticsDaily?: Prisma.WebAnalyticsDailyUncheckedCreateNestedManyWithoutWebInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyUncheckedCreateNestedManyWithoutWebInput
   notificationTargets?: Prisma.NotificationWebUncheckedCreateNestedManyWithoutWebInput
@@ -1681,6 +1724,7 @@ export type WebUpdateWithoutListingEditsInput = {
   relationOf?: Prisma.WebUpdateManyWithoutRelationsNestedInput
   location?: Prisma.WebLocationUpdateOneWithoutWebNestedInput
   webAccess?: Prisma.WebAccessUpdateManyWithoutWebNestedInput
+  invites?: Prisma.WebInviteUpdateManyWithoutWebNestedInput
   analyticsDaily?: Prisma.WebAnalyticsDailyUpdateManyWithoutWebNestedInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyUpdateManyWithoutWebNestedInput
   notificationTargets?: Prisma.NotificationWebUpdateManyWithoutWebNestedInput
@@ -1709,6 +1753,7 @@ export type WebUncheckedUpdateWithoutListingEditsInput = {
   relations?: Prisma.WebUncheckedUpdateManyWithoutRelationOfNestedInput
   relationOf?: Prisma.WebUncheckedUpdateManyWithoutRelationsNestedInput
   webAccess?: Prisma.WebAccessUncheckedUpdateManyWithoutWebNestedInput
+  invites?: Prisma.WebInviteUncheckedUpdateManyWithoutWebNestedInput
   analyticsDaily?: Prisma.WebAnalyticsDailyUncheckedUpdateManyWithoutWebNestedInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyUncheckedUpdateManyWithoutWebNestedInput
   notificationTargets?: Prisma.NotificationWebUncheckedUpdateManyWithoutWebNestedInput
@@ -1736,6 +1781,7 @@ export type WebCreateWithoutListingReportsInput = {
   relationOf?: Prisma.WebCreateNestedManyWithoutRelationsInput
   location?: Prisma.WebLocationCreateNestedOneWithoutWebInput
   webAccess?: Prisma.WebAccessCreateNestedManyWithoutWebInput
+  invites?: Prisma.WebInviteCreateNestedManyWithoutWebInput
   analyticsDaily?: Prisma.WebAnalyticsDailyCreateNestedManyWithoutWebInput
   listingEdits?: Prisma.ListingEditCreateNestedManyWithoutWebInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyCreateNestedManyWithoutWebInput
@@ -1764,6 +1810,7 @@ export type WebUncheckedCreateWithoutListingReportsInput = {
   relations?: Prisma.WebUncheckedCreateNestedManyWithoutRelationOfInput
   relationOf?: Prisma.WebUncheckedCreateNestedManyWithoutRelationsInput
   webAccess?: Prisma.WebAccessUncheckedCreateNestedManyWithoutWebInput
+  invites?: Prisma.WebInviteUncheckedCreateNestedManyWithoutWebInput
   analyticsDaily?: Prisma.WebAnalyticsDailyUncheckedCreateNestedManyWithoutWebInput
   listingEdits?: Prisma.ListingEditUncheckedCreateNestedManyWithoutWebInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyUncheckedCreateNestedManyWithoutWebInput
@@ -1807,6 +1854,7 @@ export type WebUpdateWithoutListingReportsInput = {
   relationOf?: Prisma.WebUpdateManyWithoutRelationsNestedInput
   location?: Prisma.WebLocationUpdateOneWithoutWebNestedInput
   webAccess?: Prisma.WebAccessUpdateManyWithoutWebNestedInput
+  invites?: Prisma.WebInviteUpdateManyWithoutWebNestedInput
   analyticsDaily?: Prisma.WebAnalyticsDailyUpdateManyWithoutWebNestedInput
   listingEdits?: Prisma.ListingEditUpdateManyWithoutWebNestedInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyUpdateManyWithoutWebNestedInput
@@ -1835,6 +1883,7 @@ export type WebUncheckedUpdateWithoutListingReportsInput = {
   relations?: Prisma.WebUncheckedUpdateManyWithoutRelationOfNestedInput
   relationOf?: Prisma.WebUncheckedUpdateManyWithoutRelationsNestedInput
   webAccess?: Prisma.WebAccessUncheckedUpdateManyWithoutWebNestedInput
+  invites?: Prisma.WebInviteUncheckedUpdateManyWithoutWebNestedInput
   analyticsDaily?: Prisma.WebAnalyticsDailyUncheckedUpdateManyWithoutWebNestedInput
   listingEdits?: Prisma.ListingEditUncheckedUpdateManyWithoutWebNestedInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyUncheckedUpdateManyWithoutWebNestedInput
@@ -1861,6 +1910,7 @@ export type WebCreateWithoutLocationInput = {
   relations?: Prisma.WebCreateNestedManyWithoutRelationOfInput
   relationOf?: Prisma.WebCreateNestedManyWithoutRelationsInput
   webAccess?: Prisma.WebAccessCreateNestedManyWithoutWebInput
+  invites?: Prisma.WebInviteCreateNestedManyWithoutWebInput
   analyticsDaily?: Prisma.WebAnalyticsDailyCreateNestedManyWithoutWebInput
   listingEdits?: Prisma.ListingEditCreateNestedManyWithoutWebInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyCreateNestedManyWithoutWebInput
@@ -1889,6 +1939,7 @@ export type WebUncheckedCreateWithoutLocationInput = {
   relations?: Prisma.WebUncheckedCreateNestedManyWithoutRelationOfInput
   relationOf?: Prisma.WebUncheckedCreateNestedManyWithoutRelationsInput
   webAccess?: Prisma.WebAccessUncheckedCreateNestedManyWithoutWebInput
+  invites?: Prisma.WebInviteUncheckedCreateNestedManyWithoutWebInput
   analyticsDaily?: Prisma.WebAnalyticsDailyUncheckedCreateNestedManyWithoutWebInput
   listingEdits?: Prisma.ListingEditUncheckedCreateNestedManyWithoutWebInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyUncheckedCreateNestedManyWithoutWebInput
@@ -1932,6 +1983,7 @@ export type WebUpdateWithoutLocationInput = {
   relations?: Prisma.WebUpdateManyWithoutRelationOfNestedInput
   relationOf?: Prisma.WebUpdateManyWithoutRelationsNestedInput
   webAccess?: Prisma.WebAccessUpdateManyWithoutWebNestedInput
+  invites?: Prisma.WebInviteUpdateManyWithoutWebNestedInput
   analyticsDaily?: Prisma.WebAnalyticsDailyUpdateManyWithoutWebNestedInput
   listingEdits?: Prisma.ListingEditUpdateManyWithoutWebNestedInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyUpdateManyWithoutWebNestedInput
@@ -1960,6 +2012,7 @@ export type WebUncheckedUpdateWithoutLocationInput = {
   relations?: Prisma.WebUncheckedUpdateManyWithoutRelationOfNestedInput
   relationOf?: Prisma.WebUncheckedUpdateManyWithoutRelationsNestedInput
   webAccess?: Prisma.WebAccessUncheckedUpdateManyWithoutWebNestedInput
+  invites?: Prisma.WebInviteUncheckedUpdateManyWithoutWebNestedInput
   analyticsDaily?: Prisma.WebAnalyticsDailyUncheckedUpdateManyWithoutWebNestedInput
   listingEdits?: Prisma.ListingEditUncheckedUpdateManyWithoutWebNestedInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyUncheckedUpdateManyWithoutWebNestedInput
@@ -1987,6 +2040,7 @@ export type WebCreateWithoutWebAccessInput = {
   relations?: Prisma.WebCreateNestedManyWithoutRelationOfInput
   relationOf?: Prisma.WebCreateNestedManyWithoutRelationsInput
   location?: Prisma.WebLocationCreateNestedOneWithoutWebInput
+  invites?: Prisma.WebInviteCreateNestedManyWithoutWebInput
   analyticsDaily?: Prisma.WebAnalyticsDailyCreateNestedManyWithoutWebInput
   listingEdits?: Prisma.ListingEditCreateNestedManyWithoutWebInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyCreateNestedManyWithoutWebInput
@@ -2015,6 +2069,7 @@ export type WebUncheckedCreateWithoutWebAccessInput = {
   features?: Prisma.WebFeatureUncheckedCreateNestedManyWithoutWebInput
   relations?: Prisma.WebUncheckedCreateNestedManyWithoutRelationOfInput
   relationOf?: Prisma.WebUncheckedCreateNestedManyWithoutRelationsInput
+  invites?: Prisma.WebInviteUncheckedCreateNestedManyWithoutWebInput
   analyticsDaily?: Prisma.WebAnalyticsDailyUncheckedCreateNestedManyWithoutWebInput
   listingEdits?: Prisma.ListingEditUncheckedCreateNestedManyWithoutWebInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyUncheckedCreateNestedManyWithoutWebInput
@@ -2058,6 +2113,7 @@ export type WebUpdateWithoutWebAccessInput = {
   relations?: Prisma.WebUpdateManyWithoutRelationOfNestedInput
   relationOf?: Prisma.WebUpdateManyWithoutRelationsNestedInput
   location?: Prisma.WebLocationUpdateOneWithoutWebNestedInput
+  invites?: Prisma.WebInviteUpdateManyWithoutWebNestedInput
   analyticsDaily?: Prisma.WebAnalyticsDailyUpdateManyWithoutWebNestedInput
   listingEdits?: Prisma.ListingEditUpdateManyWithoutWebNestedInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyUpdateManyWithoutWebNestedInput
@@ -2086,6 +2142,137 @@ export type WebUncheckedUpdateWithoutWebAccessInput = {
   features?: Prisma.WebFeatureUncheckedUpdateManyWithoutWebNestedInput
   relations?: Prisma.WebUncheckedUpdateManyWithoutRelationOfNestedInput
   relationOf?: Prisma.WebUncheckedUpdateManyWithoutRelationsNestedInput
+  invites?: Prisma.WebInviteUncheckedUpdateManyWithoutWebNestedInput
+  analyticsDaily?: Prisma.WebAnalyticsDailyUncheckedUpdateManyWithoutWebNestedInput
+  listingEdits?: Prisma.ListingEditUncheckedUpdateManyWithoutWebNestedInput
+  listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyUncheckedUpdateManyWithoutWebNestedInput
+  notificationTargets?: Prisma.NotificationWebUncheckedUpdateManyWithoutWebNestedInput
+  sharedTags?: Prisma.WebSharedTagUncheckedUpdateManyWithoutWebNestedInput
+  listingReports?: Prisma.ListingReportUncheckedUpdateManyWithoutWebNestedInput
+}
+
+export type WebCreateWithoutInvitesInput = {
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  title: string
+  slug: string
+  description?: string | null
+  contactEmail?: string | null
+  published?: boolean
+  publishedAt?: Date | string | null
+  image?: string | null
+  deletedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  categories?: Prisma.CategoryCreateNestedManyWithoutWebInput
+  listings?: Prisma.ListingPlacementCreateNestedManyWithoutWebInput
+  tags?: Prisma.TagCreateNestedManyWithoutWebInput
+  features?: Prisma.WebFeatureCreateNestedManyWithoutWebInput
+  relations?: Prisma.WebCreateNestedManyWithoutRelationOfInput
+  relationOf?: Prisma.WebCreateNestedManyWithoutRelationsInput
+  location?: Prisma.WebLocationCreateNestedOneWithoutWebInput
+  webAccess?: Prisma.WebAccessCreateNestedManyWithoutWebInput
+  analyticsDaily?: Prisma.WebAnalyticsDailyCreateNestedManyWithoutWebInput
+  listingEdits?: Prisma.ListingEditCreateNestedManyWithoutWebInput
+  listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyCreateNestedManyWithoutWebInput
+  notificationTargets?: Prisma.NotificationWebCreateNestedManyWithoutWebInput
+  sharedTags?: Prisma.WebSharedTagCreateNestedManyWithoutWebInput
+  listingReports?: Prisma.ListingReportCreateNestedManyWithoutWebInput
+}
+
+export type WebUncheckedCreateWithoutInvitesInput = {
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  id?: number
+  title: string
+  slug: string
+  description?: string | null
+  contactEmail?: string | null
+  published?: boolean
+  publishedAt?: Date | string | null
+  image?: string | null
+  locationId?: number | null
+  deletedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutWebInput
+  listings?: Prisma.ListingPlacementUncheckedCreateNestedManyWithoutWebInput
+  tags?: Prisma.TagUncheckedCreateNestedManyWithoutWebInput
+  features?: Prisma.WebFeatureUncheckedCreateNestedManyWithoutWebInput
+  relations?: Prisma.WebUncheckedCreateNestedManyWithoutRelationOfInput
+  relationOf?: Prisma.WebUncheckedCreateNestedManyWithoutRelationsInput
+  webAccess?: Prisma.WebAccessUncheckedCreateNestedManyWithoutWebInput
+  analyticsDaily?: Prisma.WebAnalyticsDailyUncheckedCreateNestedManyWithoutWebInput
+  listingEdits?: Prisma.ListingEditUncheckedCreateNestedManyWithoutWebInput
+  listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyUncheckedCreateNestedManyWithoutWebInput
+  notificationTargets?: Prisma.NotificationWebUncheckedCreateNestedManyWithoutWebInput
+  sharedTags?: Prisma.WebSharedTagUncheckedCreateNestedManyWithoutWebInput
+  listingReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutWebInput
+}
+
+export type WebCreateOrConnectWithoutInvitesInput = {
+  where: Prisma.WebWhereUniqueInput
+  create: Prisma.XOR<Prisma.WebCreateWithoutInvitesInput, Prisma.WebUncheckedCreateWithoutInvitesInput>
+}
+
+export type WebUpsertWithoutInvitesInput = {
+  update: Prisma.XOR<Prisma.WebUpdateWithoutInvitesInput, Prisma.WebUncheckedUpdateWithoutInvitesInput>
+  create: Prisma.XOR<Prisma.WebCreateWithoutInvitesInput, Prisma.WebUncheckedCreateWithoutInvitesInput>
+  where?: Prisma.WebWhereInput
+}
+
+export type WebUpdateToOneWithWhereWithoutInvitesInput = {
+  where?: Prisma.WebWhereInput
+  data: Prisma.XOR<Prisma.WebUpdateWithoutInvitesInput, Prisma.WebUncheckedUpdateWithoutInvitesInput>
+}
+
+export type WebUpdateWithoutInvitesInput = {
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  published?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  categories?: Prisma.CategoryUpdateManyWithoutWebNestedInput
+  listings?: Prisma.ListingPlacementUpdateManyWithoutWebNestedInput
+  tags?: Prisma.TagUpdateManyWithoutWebNestedInput
+  features?: Prisma.WebFeatureUpdateManyWithoutWebNestedInput
+  relations?: Prisma.WebUpdateManyWithoutRelationOfNestedInput
+  relationOf?: Prisma.WebUpdateManyWithoutRelationsNestedInput
+  location?: Prisma.WebLocationUpdateOneWithoutWebNestedInput
+  webAccess?: Prisma.WebAccessUpdateManyWithoutWebNestedInput
+  analyticsDaily?: Prisma.WebAnalyticsDailyUpdateManyWithoutWebNestedInput
+  listingEdits?: Prisma.ListingEditUpdateManyWithoutWebNestedInput
+  listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyUpdateManyWithoutWebNestedInput
+  notificationTargets?: Prisma.NotificationWebUpdateManyWithoutWebNestedInput
+  sharedTags?: Prisma.WebSharedTagUpdateManyWithoutWebNestedInput
+  listingReports?: Prisma.ListingReportUpdateManyWithoutWebNestedInput
+}
+
+export type WebUncheckedUpdateWithoutInvitesInput = {
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  published?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locationId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  categories?: Prisma.CategoryUncheckedUpdateManyWithoutWebNestedInput
+  listings?: Prisma.ListingPlacementUncheckedUpdateManyWithoutWebNestedInput
+  tags?: Prisma.TagUncheckedUpdateManyWithoutWebNestedInput
+  features?: Prisma.WebFeatureUncheckedUpdateManyWithoutWebNestedInput
+  relations?: Prisma.WebUncheckedUpdateManyWithoutRelationOfNestedInput
+  relationOf?: Prisma.WebUncheckedUpdateManyWithoutRelationsNestedInput
+  webAccess?: Prisma.WebAccessUncheckedUpdateManyWithoutWebNestedInput
   analyticsDaily?: Prisma.WebAnalyticsDailyUncheckedUpdateManyWithoutWebNestedInput
   listingEdits?: Prisma.ListingEditUncheckedUpdateManyWithoutWebNestedInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyUncheckedUpdateManyWithoutWebNestedInput
@@ -2113,6 +2300,7 @@ export type WebCreateWithoutFeaturesInput = {
   relationOf?: Prisma.WebCreateNestedManyWithoutRelationsInput
   location?: Prisma.WebLocationCreateNestedOneWithoutWebInput
   webAccess?: Prisma.WebAccessCreateNestedManyWithoutWebInput
+  invites?: Prisma.WebInviteCreateNestedManyWithoutWebInput
   analyticsDaily?: Prisma.WebAnalyticsDailyCreateNestedManyWithoutWebInput
   listingEdits?: Prisma.ListingEditCreateNestedManyWithoutWebInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyCreateNestedManyWithoutWebInput
@@ -2141,6 +2329,7 @@ export type WebUncheckedCreateWithoutFeaturesInput = {
   relations?: Prisma.WebUncheckedCreateNestedManyWithoutRelationOfInput
   relationOf?: Prisma.WebUncheckedCreateNestedManyWithoutRelationsInput
   webAccess?: Prisma.WebAccessUncheckedCreateNestedManyWithoutWebInput
+  invites?: Prisma.WebInviteUncheckedCreateNestedManyWithoutWebInput
   analyticsDaily?: Prisma.WebAnalyticsDailyUncheckedCreateNestedManyWithoutWebInput
   listingEdits?: Prisma.ListingEditUncheckedCreateNestedManyWithoutWebInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyUncheckedCreateNestedManyWithoutWebInput
@@ -2184,6 +2373,7 @@ export type WebUpdateWithoutFeaturesInput = {
   relationOf?: Prisma.WebUpdateManyWithoutRelationsNestedInput
   location?: Prisma.WebLocationUpdateOneWithoutWebNestedInput
   webAccess?: Prisma.WebAccessUpdateManyWithoutWebNestedInput
+  invites?: Prisma.WebInviteUpdateManyWithoutWebNestedInput
   analyticsDaily?: Prisma.WebAnalyticsDailyUpdateManyWithoutWebNestedInput
   listingEdits?: Prisma.ListingEditUpdateManyWithoutWebNestedInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyUpdateManyWithoutWebNestedInput
@@ -2212,6 +2402,7 @@ export type WebUncheckedUpdateWithoutFeaturesInput = {
   relations?: Prisma.WebUncheckedUpdateManyWithoutRelationOfNestedInput
   relationOf?: Prisma.WebUncheckedUpdateManyWithoutRelationsNestedInput
   webAccess?: Prisma.WebAccessUncheckedUpdateManyWithoutWebNestedInput
+  invites?: Prisma.WebInviteUncheckedUpdateManyWithoutWebNestedInput
   analyticsDaily?: Prisma.WebAnalyticsDailyUncheckedUpdateManyWithoutWebNestedInput
   listingEdits?: Prisma.ListingEditUncheckedUpdateManyWithoutWebNestedInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyUncheckedUpdateManyWithoutWebNestedInput
@@ -2240,6 +2431,7 @@ export type WebCreateWithoutListingAnalyticsDailyInput = {
   relationOf?: Prisma.WebCreateNestedManyWithoutRelationsInput
   location?: Prisma.WebLocationCreateNestedOneWithoutWebInput
   webAccess?: Prisma.WebAccessCreateNestedManyWithoutWebInput
+  invites?: Prisma.WebInviteCreateNestedManyWithoutWebInput
   analyticsDaily?: Prisma.WebAnalyticsDailyCreateNestedManyWithoutWebInput
   listingEdits?: Prisma.ListingEditCreateNestedManyWithoutWebInput
   notificationTargets?: Prisma.NotificationWebCreateNestedManyWithoutWebInput
@@ -2268,6 +2460,7 @@ export type WebUncheckedCreateWithoutListingAnalyticsDailyInput = {
   relations?: Prisma.WebUncheckedCreateNestedManyWithoutRelationOfInput
   relationOf?: Prisma.WebUncheckedCreateNestedManyWithoutRelationsInput
   webAccess?: Prisma.WebAccessUncheckedCreateNestedManyWithoutWebInput
+  invites?: Prisma.WebInviteUncheckedCreateNestedManyWithoutWebInput
   analyticsDaily?: Prisma.WebAnalyticsDailyUncheckedCreateNestedManyWithoutWebInput
   listingEdits?: Prisma.ListingEditUncheckedCreateNestedManyWithoutWebInput
   notificationTargets?: Prisma.NotificationWebUncheckedCreateNestedManyWithoutWebInput
@@ -2311,6 +2504,7 @@ export type WebUpdateWithoutListingAnalyticsDailyInput = {
   relationOf?: Prisma.WebUpdateManyWithoutRelationsNestedInput
   location?: Prisma.WebLocationUpdateOneWithoutWebNestedInput
   webAccess?: Prisma.WebAccessUpdateManyWithoutWebNestedInput
+  invites?: Prisma.WebInviteUpdateManyWithoutWebNestedInput
   analyticsDaily?: Prisma.WebAnalyticsDailyUpdateManyWithoutWebNestedInput
   listingEdits?: Prisma.ListingEditUpdateManyWithoutWebNestedInput
   notificationTargets?: Prisma.NotificationWebUpdateManyWithoutWebNestedInput
@@ -2339,6 +2533,7 @@ export type WebUncheckedUpdateWithoutListingAnalyticsDailyInput = {
   relations?: Prisma.WebUncheckedUpdateManyWithoutRelationOfNestedInput
   relationOf?: Prisma.WebUncheckedUpdateManyWithoutRelationsNestedInput
   webAccess?: Prisma.WebAccessUncheckedUpdateManyWithoutWebNestedInput
+  invites?: Prisma.WebInviteUncheckedUpdateManyWithoutWebNestedInput
   analyticsDaily?: Prisma.WebAnalyticsDailyUncheckedUpdateManyWithoutWebNestedInput
   listingEdits?: Prisma.ListingEditUncheckedUpdateManyWithoutWebNestedInput
   notificationTargets?: Prisma.NotificationWebUncheckedUpdateManyWithoutWebNestedInput
@@ -2366,6 +2561,7 @@ export type WebCreateWithoutAnalyticsDailyInput = {
   relationOf?: Prisma.WebCreateNestedManyWithoutRelationsInput
   location?: Prisma.WebLocationCreateNestedOneWithoutWebInput
   webAccess?: Prisma.WebAccessCreateNestedManyWithoutWebInput
+  invites?: Prisma.WebInviteCreateNestedManyWithoutWebInput
   listingEdits?: Prisma.ListingEditCreateNestedManyWithoutWebInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyCreateNestedManyWithoutWebInput
   notificationTargets?: Prisma.NotificationWebCreateNestedManyWithoutWebInput
@@ -2394,6 +2590,7 @@ export type WebUncheckedCreateWithoutAnalyticsDailyInput = {
   relations?: Prisma.WebUncheckedCreateNestedManyWithoutRelationOfInput
   relationOf?: Prisma.WebUncheckedCreateNestedManyWithoutRelationsInput
   webAccess?: Prisma.WebAccessUncheckedCreateNestedManyWithoutWebInput
+  invites?: Prisma.WebInviteUncheckedCreateNestedManyWithoutWebInput
   listingEdits?: Prisma.ListingEditUncheckedCreateNestedManyWithoutWebInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyUncheckedCreateNestedManyWithoutWebInput
   notificationTargets?: Prisma.NotificationWebUncheckedCreateNestedManyWithoutWebInput
@@ -2437,6 +2634,7 @@ export type WebUpdateWithoutAnalyticsDailyInput = {
   relationOf?: Prisma.WebUpdateManyWithoutRelationsNestedInput
   location?: Prisma.WebLocationUpdateOneWithoutWebNestedInput
   webAccess?: Prisma.WebAccessUpdateManyWithoutWebNestedInput
+  invites?: Prisma.WebInviteUpdateManyWithoutWebNestedInput
   listingEdits?: Prisma.ListingEditUpdateManyWithoutWebNestedInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyUpdateManyWithoutWebNestedInput
   notificationTargets?: Prisma.NotificationWebUpdateManyWithoutWebNestedInput
@@ -2465,6 +2663,7 @@ export type WebUncheckedUpdateWithoutAnalyticsDailyInput = {
   relations?: Prisma.WebUncheckedUpdateManyWithoutRelationOfNestedInput
   relationOf?: Prisma.WebUncheckedUpdateManyWithoutRelationsNestedInput
   webAccess?: Prisma.WebAccessUncheckedUpdateManyWithoutWebNestedInput
+  invites?: Prisma.WebInviteUncheckedUpdateManyWithoutWebNestedInput
   listingEdits?: Prisma.ListingEditUncheckedUpdateManyWithoutWebNestedInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyUncheckedUpdateManyWithoutWebNestedInput
   notificationTargets?: Prisma.NotificationWebUncheckedUpdateManyWithoutWebNestedInput
@@ -2492,6 +2691,7 @@ export type WebCreateWithoutNotificationTargetsInput = {
   relationOf?: Prisma.WebCreateNestedManyWithoutRelationsInput
   location?: Prisma.WebLocationCreateNestedOneWithoutWebInput
   webAccess?: Prisma.WebAccessCreateNestedManyWithoutWebInput
+  invites?: Prisma.WebInviteCreateNestedManyWithoutWebInput
   analyticsDaily?: Prisma.WebAnalyticsDailyCreateNestedManyWithoutWebInput
   listingEdits?: Prisma.ListingEditCreateNestedManyWithoutWebInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyCreateNestedManyWithoutWebInput
@@ -2520,6 +2720,7 @@ export type WebUncheckedCreateWithoutNotificationTargetsInput = {
   relations?: Prisma.WebUncheckedCreateNestedManyWithoutRelationOfInput
   relationOf?: Prisma.WebUncheckedCreateNestedManyWithoutRelationsInput
   webAccess?: Prisma.WebAccessUncheckedCreateNestedManyWithoutWebInput
+  invites?: Prisma.WebInviteUncheckedCreateNestedManyWithoutWebInput
   analyticsDaily?: Prisma.WebAnalyticsDailyUncheckedCreateNestedManyWithoutWebInput
   listingEdits?: Prisma.ListingEditUncheckedCreateNestedManyWithoutWebInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyUncheckedCreateNestedManyWithoutWebInput
@@ -2563,6 +2764,7 @@ export type WebUpdateWithoutNotificationTargetsInput = {
   relationOf?: Prisma.WebUpdateManyWithoutRelationsNestedInput
   location?: Prisma.WebLocationUpdateOneWithoutWebNestedInput
   webAccess?: Prisma.WebAccessUpdateManyWithoutWebNestedInput
+  invites?: Prisma.WebInviteUpdateManyWithoutWebNestedInput
   analyticsDaily?: Prisma.WebAnalyticsDailyUpdateManyWithoutWebNestedInput
   listingEdits?: Prisma.ListingEditUpdateManyWithoutWebNestedInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyUpdateManyWithoutWebNestedInput
@@ -2591,6 +2793,7 @@ export type WebUncheckedUpdateWithoutNotificationTargetsInput = {
   relations?: Prisma.WebUncheckedUpdateManyWithoutRelationOfNestedInput
   relationOf?: Prisma.WebUncheckedUpdateManyWithoutRelationsNestedInput
   webAccess?: Prisma.WebAccessUncheckedUpdateManyWithoutWebNestedInput
+  invites?: Prisma.WebInviteUncheckedUpdateManyWithoutWebNestedInput
   analyticsDaily?: Prisma.WebAnalyticsDailyUncheckedUpdateManyWithoutWebNestedInput
   listingEdits?: Prisma.ListingEditUncheckedUpdateManyWithoutWebNestedInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyUncheckedUpdateManyWithoutWebNestedInput
@@ -2617,6 +2820,7 @@ export type WebUpdateWithoutRelationOfInput = {
   relations?: Prisma.WebUpdateManyWithoutRelationOfNestedInput
   location?: Prisma.WebLocationUpdateOneWithoutWebNestedInput
   webAccess?: Prisma.WebAccessUpdateManyWithoutWebNestedInput
+  invites?: Prisma.WebInviteUpdateManyWithoutWebNestedInput
   analyticsDaily?: Prisma.WebAnalyticsDailyUpdateManyWithoutWebNestedInput
   listingEdits?: Prisma.ListingEditUpdateManyWithoutWebNestedInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyUpdateManyWithoutWebNestedInput
@@ -2645,6 +2849,7 @@ export type WebUncheckedUpdateWithoutRelationOfInput = {
   features?: Prisma.WebFeatureUncheckedUpdateManyWithoutWebNestedInput
   relations?: Prisma.WebUncheckedUpdateManyWithoutRelationOfNestedInput
   webAccess?: Prisma.WebAccessUncheckedUpdateManyWithoutWebNestedInput
+  invites?: Prisma.WebInviteUncheckedUpdateManyWithoutWebNestedInput
   analyticsDaily?: Prisma.WebAnalyticsDailyUncheckedUpdateManyWithoutWebNestedInput
   listingEdits?: Prisma.ListingEditUncheckedUpdateManyWithoutWebNestedInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyUncheckedUpdateManyWithoutWebNestedInput
@@ -2688,6 +2893,7 @@ export type WebUpdateWithoutRelationsInput = {
   relationOf?: Prisma.WebUpdateManyWithoutRelationsNestedInput
   location?: Prisma.WebLocationUpdateOneWithoutWebNestedInput
   webAccess?: Prisma.WebAccessUpdateManyWithoutWebNestedInput
+  invites?: Prisma.WebInviteUpdateManyWithoutWebNestedInput
   analyticsDaily?: Prisma.WebAnalyticsDailyUpdateManyWithoutWebNestedInput
   listingEdits?: Prisma.ListingEditUpdateManyWithoutWebNestedInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyUpdateManyWithoutWebNestedInput
@@ -2716,6 +2922,7 @@ export type WebUncheckedUpdateWithoutRelationsInput = {
   features?: Prisma.WebFeatureUncheckedUpdateManyWithoutWebNestedInput
   relationOf?: Prisma.WebUncheckedUpdateManyWithoutRelationsNestedInput
   webAccess?: Prisma.WebAccessUncheckedUpdateManyWithoutWebNestedInput
+  invites?: Prisma.WebInviteUncheckedUpdateManyWithoutWebNestedInput
   analyticsDaily?: Prisma.WebAnalyticsDailyUncheckedUpdateManyWithoutWebNestedInput
   listingEdits?: Prisma.ListingEditUncheckedUpdateManyWithoutWebNestedInput
   listingAnalyticsDaily?: Prisma.ListingAnalyticsDailyUncheckedUpdateManyWithoutWebNestedInput
@@ -2753,6 +2960,7 @@ export type WebCountOutputType = {
   relations: number
   relationOf: number
   webAccess: number
+  invites: number
   analyticsDaily: number
   listingEdits: number
   listingAnalyticsDaily: number
@@ -2769,6 +2977,7 @@ export type WebCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.In
   relations?: boolean | WebCountOutputTypeCountRelationsArgs
   relationOf?: boolean | WebCountOutputTypeCountRelationOfArgs
   webAccess?: boolean | WebCountOutputTypeCountWebAccessArgs
+  invites?: boolean | WebCountOutputTypeCountInvitesArgs
   analyticsDaily?: boolean | WebCountOutputTypeCountAnalyticsDailyArgs
   listingEdits?: boolean | WebCountOutputTypeCountListingEditsArgs
   listingAnalyticsDaily?: boolean | WebCountOutputTypeCountListingAnalyticsDailyArgs
@@ -2839,6 +3048,13 @@ export type WebCountOutputTypeCountWebAccessArgs<ExtArgs extends runtime.Types.E
 /**
  * WebCountOutputType without action
  */
+export type WebCountOutputTypeCountInvitesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.WebInviteWhereInput
+}
+
+/**
+ * WebCountOutputType without action
+ */
 export type WebCountOutputTypeCountAnalyticsDailyArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.WebAnalyticsDailyWhereInput
 }
@@ -2901,6 +3117,7 @@ export type WebSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = ru
   relationOf?: boolean | Prisma.Web$relationOfArgs<ExtArgs>
   location?: boolean | Prisma.Web$locationArgs<ExtArgs>
   webAccess?: boolean | Prisma.Web$webAccessArgs<ExtArgs>
+  invites?: boolean | Prisma.Web$invitesArgs<ExtArgs>
   analyticsDaily?: boolean | Prisma.Web$analyticsDailyArgs<ExtArgs>
   listingEdits?: boolean | Prisma.Web$listingEditsArgs<ExtArgs>
   listingAnalyticsDaily?: boolean | Prisma.Web$listingAnalyticsDailyArgs<ExtArgs>
@@ -2970,6 +3187,7 @@ export type WebInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   relationOf?: boolean | Prisma.Web$relationOfArgs<ExtArgs>
   location?: boolean | Prisma.Web$locationArgs<ExtArgs>
   webAccess?: boolean | Prisma.Web$webAccessArgs<ExtArgs>
+  invites?: boolean | Prisma.Web$invitesArgs<ExtArgs>
   analyticsDaily?: boolean | Prisma.Web$analyticsDailyArgs<ExtArgs>
   listingEdits?: boolean | Prisma.Web$listingEditsArgs<ExtArgs>
   listingAnalyticsDaily?: boolean | Prisma.Web$listingAnalyticsDailyArgs<ExtArgs>
@@ -2996,6 +3214,7 @@ export type $WebPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
     relationOf: Prisma.$WebPayload<ExtArgs>[]
     location: Prisma.$WebLocationPayload<ExtArgs> | null
     webAccess: Prisma.$WebAccessPayload<ExtArgs>[]
+    invites: Prisma.$WebInvitePayload<ExtArgs>[]
     analyticsDaily: Prisma.$WebAnalyticsDailyPayload<ExtArgs>[]
     listingEdits: Prisma.$ListingEditPayload<ExtArgs>[]
     listingAnalyticsDaily: Prisma.$ListingAnalyticsDailyPayload<ExtArgs>[]
@@ -3419,6 +3638,7 @@ export interface Prisma__WebClient<T, Null = never, ExtArgs extends runtime.Type
   relationOf<T extends Prisma.Web$relationOfArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Web$relationOfArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WebPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   location<T extends Prisma.Web$locationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Web$locationArgs<ExtArgs>>): Prisma.Prisma__WebLocationClient<runtime.Types.Result.GetResult<Prisma.$WebLocationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   webAccess<T extends Prisma.Web$webAccessArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Web$webAccessArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WebAccessPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  invites<T extends Prisma.Web$invitesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Web$invitesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WebInvitePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   analyticsDaily<T extends Prisma.Web$analyticsDailyArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Web$analyticsDailyArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WebAnalyticsDailyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   listingEdits<T extends Prisma.Web$listingEditsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Web$listingEditsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ListingEditPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   listingAnalyticsDaily<T extends Prisma.Web$listingAnalyticsDailyArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Web$listingAnalyticsDailyArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ListingAnalyticsDailyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -4052,6 +4272,30 @@ export type Web$webAccessArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   take?: number
   skip?: number
   distinct?: Prisma.WebAccessScalarFieldEnum | Prisma.WebAccessScalarFieldEnum[]
+}
+
+/**
+ * Web.invites
+ */
+export type Web$invitesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WebInvite
+   */
+  select?: Prisma.WebInviteSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the WebInvite
+   */
+  omit?: Prisma.WebInviteOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WebInviteInclude<ExtArgs> | null
+  where?: Prisma.WebInviteWhereInput
+  orderBy?: Prisma.WebInviteOrderByWithRelationInput | Prisma.WebInviteOrderByWithRelationInput[]
+  cursor?: Prisma.WebInviteWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.WebInviteScalarFieldEnum | Prisma.WebInviteScalarFieldEnum[]
 }
 
 /**

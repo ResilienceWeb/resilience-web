@@ -7,6 +7,7 @@ import { z } from 'zod'
 import prisma from '@prisma-rw'
 import { onAccountEmailChanged } from '@helpers/accountEmailChanged'
 import { sendEmail } from '@helpers/email'
+import { acceptWebInvites } from '@helpers/webInvites'
 import OTPEmail from '@components/emails/OTPEmail'
 
 export const auth = betterAuth({
@@ -113,10 +114,11 @@ export const auth = betterAuth({
         // An admin impersonating someone isn't that person signing in.
         after: async (session) => {
           if ((session as { impersonatedBy?: string }).impersonatedBy) return
-          await prisma.user.update({
+          const { email } = await prisma.user.update({
             where: { id: session.userId },
             data: { lastSignedInAt: session.createdAt },
           })
+          if (email) await acceptWebInvites(email)
         },
       },
     },
