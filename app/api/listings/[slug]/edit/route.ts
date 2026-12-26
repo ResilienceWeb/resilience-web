@@ -1,5 +1,5 @@
 import type { NextRequest } from 'next/server'
-import { requireWebEditor } from '@/lib/api-authorization'
+import { callerCanEditWeb, requireWebEditor } from '@/lib/api-authorization'
 import { parseListingForm } from '@/lib/listing-form/parse'
 import { Prisma } from '@prisma-client'
 import * as Sentry from '@sentry/nextjs'
@@ -27,10 +27,19 @@ export async function GET(
     const searchParams = request.nextUrl.searchParams
     const webSlug = searchParams.get('web')
 
-    const listingEdits = await getListingEdits(slug, webSlug)
+    const listingEdits = await getListingEdits(slug, webSlug ?? undefined)
+
+    // Anyone signed in can ask whether an edit is waiting, but only the web's
+    // team may see what it says and who suggested it.
+    const [firstEdit] = listingEdits
+    const canSeeEdits =
+      firstEdit !== undefined &&
+      (await callerCanEditWeb(session.user, firstEdit.webId))
 
     return Response.json({
-      listingEdits,
+      listingEdits: canSeeEdits
+        ? listingEdits
+        : listingEdits.map(({ id }) => ({ id })),
     })
   } catch (e) {
     console.error(`[RW] Unable to get listing edits - ${e}`)
@@ -49,7 +58,10 @@ export async function GET(
  * nothing. It lands in `ListingEdit` and reaches the listing only once an editor
  * approves it, which is where the web-scoped check lives.
  */
-export async function POST(request, props) {
+export async function POST(
+  request: NextRequest,
+  props: { params: Promise<{ slug: string }> },
+) {
   const params = await props.params
   try {
     const session = await getSessionSafe(request.headers)
@@ -177,7 +189,8 @@ export async function POST(request, props) {
       },
     })
 
-    const web = listingEdit.web
+    // `web` carries the team's user records, so it stays out of the response.
+    const { web, ...createdEdit } = listingEdit
 
     const ownerAndEditorEmails = web.webAccess
       .filter((access) => access.user?.emailVerified)
@@ -194,7 +207,7 @@ export async function POST(request, props) {
 
     return Response.json(
       {
-        listingEdit,
+        listingEdit: createdEdit,
       },
       {
         status: 201,
@@ -215,7 +228,10 @@ export async function POST(request, props) {
 }
 
 /** Rejecting an edit is the mirror of approving it, so it takes the same rights. */
-export async function DELETE(request, props) {
+export async function DELETE(
+  request: NextRequest,
+  props: { params: Promise<{ slug: string }> },
+) {
   const params = await props.params
   try {
     const session = await getSessionSafe(request.headers)
@@ -242,8 +258,10 @@ export async function DELETE(request, props) {
     const denied = await requireWebEditor(request, placement.webId)
     if (denied) return denied
 
+    // Accepted edits are kept as history, so a listing can have several.
     const listingEdit = await prisma.listingEdit.findFirst({
       where: {
+        accepted: false,
         listingId: placement.listingId,
         webId: placement.webId,
       },
@@ -273,11 +291,12 @@ export async function DELETE(request, props) {
   } catch (error) {
     console.error('[RW] Error deleting listing edit:', error)
     Sentry.captureException(error)
-    return new Response(JSON.stringify({ error: error.message }), {
-      status: 500,
-      headers: {
-        'Content-Type': 'application/json',
+    return Response.json(
+      {
+        error:
+          "We couldn't reject this edit right now. Please try again in a moment.",
       },
-    })
+      { status: 500 },
+    )
   }
 }

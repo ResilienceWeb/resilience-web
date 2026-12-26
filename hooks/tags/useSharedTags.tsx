@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import * as Sentry from '@sentry/nextjs'
-import { useQuery } from '@tanstack/react-query'
+import { skipToken, useQuery } from '@tanstack/react-query'
 import { useAppContext } from '@store/hooks'
 
 export type SharedTagOption = {
@@ -12,8 +12,7 @@ export type SharedTagOption = {
   added: boolean
 }
 
-async function fetchSharedTagsRequest({ queryKey }) {
-  const [_key, { webSlug }] = queryKey
+async function fetchSharedTagsRequest(webSlug: string) {
   const response = await fetch(`/api/tags/shared?web=${webSlug}`)
   if (!response.ok) {
     throw new Error(
@@ -34,9 +33,8 @@ export default function useSharedTags() {
     error,
   } = useQuery<SharedTagOption[]>({
     queryKey: ['sharedTags', { webSlug }],
-    queryFn: fetchSharedTagsRequest,
+    queryFn: webSlug ? () => fetchSharedTagsRequest(webSlug) : skipToken,
     refetchOnWindowFocus: false,
-    enabled: webSlug !== undefined,
   })
 
   useEffect(() => {

@@ -12,6 +12,7 @@ import {
   TableHeader,
   TableRow,
 } from '@components/ui/table'
+import useCancelInvite from '@hooks/web-access/useCancelInvite'
 import useRemoveWebAccess from '@hooks/web-access/useRemoveWebAccess'
 
 const columns = [
@@ -25,8 +26,17 @@ const columns = [
   },
 ]
 
+export type PendingInvite = {
+  id: number
+  email: string
+  role: 'OWNER' | 'EDITOR'
+}
+
+const NO_INVITES: PendingInvite[] = []
+
 type Props = {
   webAccess: any[]
+  invites?: PendingInvite[]
   isOwner?: boolean
   webId?: number
   isInAdminSection?: boolean
@@ -34,6 +44,7 @@ type Props = {
 
 const WebAccessTable = ({
   webAccess,
+  invites = NO_INVITES,
   isOwner,
   webId,
   isInAdminSection = false,
@@ -45,12 +56,16 @@ const WebAccessTable = ({
     setIsRemoveConfirmationDialogOpenWithUserEmail,
   ] = useState<{ userEmail: string }>()
   const { mutate: removeWebAccess } = useRemoveWebAccess()
+  const { mutate: cancelInvite, isPending: isCancellingInvite } =
+    useCancelInvite()
 
   const canManageTeam = isOwner || session?.user?.role === 'admin'
   const showActionsColumn =
-    canManageTeam && webAccess.some((p) => p.role !== 'OWNER')
+    canManageTeam &&
+    (invites.length > 0 || webAccess.some((p) => p.role !== 'OWNER'))
 
   const handleRemove = () => {
+    if (!isRemoveConfirmationDialogOpenWithUserEmail) return
     const { userEmail } = isRemoveConfirmationDialogOpenWithUserEmail
     removeWebAccess({ userEmail, webId })
   }
@@ -111,11 +126,6 @@ const WebAccessTable = ({
                           <TableCell key={`1-${index}`}>
                             <div className="flex gap-2">
                               <Badge>Owner</Badge>
-                              {!webAccess.user.emailVerified && (
-                                <Badge variant="secondary">
-                                  Invite pending
-                                </Badge>
-                              )}
                               {webAccess.user.role === 'admin' && (
                                 <Badge variant="secondary">Admin</Badge>
                               )}
@@ -128,9 +138,6 @@ const WebAccessTable = ({
                         <TableCell key={`2-${index}`}>
                           <div className="flex gap-2">
                             <Badge variant="secondary">Editor</Badge>
-                            {!webAccess.user.emailVerified && (
-                              <Badge variant="secondary">Invite pending</Badge>
-                            )}
                             {webAccess.user.role === 'admin' && (
                               <Badge variant="secondary">Admin</Badge>
                             )}
@@ -163,12 +170,45 @@ const WebAccessTable = ({
                 </TableRow>
               )
             })}
+            {invites.map((invite) => (
+              <TableRow key={`invite-${invite.id}`}>
+                <TableCell>{invite.email}</TableCell>
+                <TableCell>
+                  <div className="flex gap-2">
+                    <Badge
+                      variant={
+                        invite.role === 'OWNER' ? 'default' : 'secondary'
+                      }
+                    >
+                      {invite.role === 'OWNER' ? 'Owner' : 'Editor'}
+                    </Badge>
+                    <Badge variant="secondary">Invite pending</Badge>
+                  </div>
+                </TableCell>
+                {showActionsColumn && (
+                  <TableCell>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={isCancellingInvite}
+                      onClick={() =>
+                        cancelInvite({ email: invite.email, webId })
+                      }
+                    >
+                      Cancel invite
+                    </Button>
+                  </TableCell>
+                )}
+              </TableRow>
+            ))}
           </TableBody>
         </Table>
       </div>
       <DeleteConfirmationDialog
         isOpen={!!isRemoveConfirmationDialogOpenWithUserEmail}
-        onClose={() => setIsRemoveConfirmationDialogOpenWithUserEmail(null)}
+        onClose={() =>
+          setIsRemoveConfirmationDialogOpenWithUserEmail(undefined)
+        }
         handleRemove={handleRemove}
         description="Are you sure you want to remove this person from your team? They will lose access to your web."
         buttonLabel="Yes, remove them"

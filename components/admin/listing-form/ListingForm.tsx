@@ -16,6 +16,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import type { Category } from '@prisma-client'
 import { toast } from 'sonner'
 import type { z } from 'zod'
+import { errorMessage } from '@helpers/errorMessage'
 import { scrollToFormError } from '@helpers/scrollToFormError'
 import { isPickableTag } from '@helpers/tags'
 import { generateSlug } from '@helpers/utils'
@@ -72,7 +73,7 @@ interface Props {
   isSubmitting?: boolean
 }
 
-const SlugField = ({ isEditMode }) => {
+const SlugField = ({ isEditMode }: { isEditMode: boolean }) => {
   const { selectedWebSlug } = useAppContext()
   const { register, setValue, control } = useFormContext<FormValues>()
   // `useWatch` subscribes this component to the title, where `watch()` only
@@ -139,7 +140,7 @@ const ListingForm = ({
     id: listing?.id || null,
     title: listing?.title || '',
     description: listing?.description || '',
-    category: listing?.categoryId ? String(listing.categoryId) : undefined,
+    category: listing?.categoryId ? String(listing.categoryId) : '',
     email: listing?.email || '',
     website: listing?.website || '',
     socials: listing?.socials || [],
@@ -211,8 +212,8 @@ const ListingForm = ({
     }
     data.removeLocation = !data.location && !data.noPhysicalLocation
     delete data.location
-    data.tags = data.tags?.map((t) => t.value)
-    data.relations = data.relations?.map((l) => l.value)
+    data.tags = data.tags?.map((t: MultiSelectOption) => t.value)
+    data.relations = data.relations?.map((l: MultiSelectOption) => l.value)
     if (listing) {
       const currentListingTagIds = listing?.tags?.map((t) => t.id)
       const removedTags = currentListingTagIds?.filter(
@@ -397,7 +398,7 @@ const ListingForm = ({
                     webId: web?.id,
                   })
                 } catch (error) {
-                  toast.error(error.message)
+                  toast.error(errorMessage(error))
                   return
                 }
                 setValue('tags', [

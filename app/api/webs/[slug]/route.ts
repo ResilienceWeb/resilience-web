@@ -1,5 +1,6 @@
 import { revalidatePath } from 'next/cache'
 import type { NextRequest } from 'next/server'
+import { callerCanEditWeb, getCaller } from '@/lib/api-authorization'
 import { findWebPaths, revalidatePaths } from '@/lib/revalidate-pages'
 import { sanitizeRichText } from '@/lib/sanitize-rich-text'
 import { Prisma } from '@prisma-client'
@@ -9,6 +10,7 @@ import prisma from '@prisma-rw'
 import { getSessionSafe } from '@auth'
 import uploadImage from '@helpers/uploadImage'
 import { stringToBoolean } from '@helpers/utils'
+import { TEAM_MEMBER_SELECT } from '@db/webAccessRepository'
 
 type Data = {
   web: Web
@@ -31,69 +33,81 @@ export async function GET(
     ? stringToBoolean(withAdminInfoParam)
     : false
 
-  const include = {
-    listings: {},
-    features: {},
-    relations: {},
-    location: {},
-    webAccess: {},
-  } satisfies Prisma.WebInclude
-
-  if (withListings) {
-    include.listings = {
-      include: {
-        listing: { include: { location: true } },
-        category: {
-          select: { id: true, color: true, label: true, icon: true },
-        },
-        tags: { select: { id: true, label: true, icon: true } },
-      },
-    }
-  }
-
-  if (withAdminInfo) {
-    include.webAccess = {
-      include: {
-        user: true,
-      },
-    }
-    include.features = true
-    include.relations = true
-    include.location = true
-  }
-
   const web = await prisma.web.findFirst({
     where: {
       slug,
       deletedAt: null,
     },
-    include,
+    include: {
+      features: true,
+      relations: { omit: { contactEmail: true } },
+      location: true,
+    },
   })
 
   if (!web) {
     return Response.json({ message: 'Web not found' }, { status: 404 })
   }
 
-  // Flatten placements to listing-shaped objects so admin consumers keep working unchanged.
-  const flattened = withListings
-    ? {
-        ...web,
-        listings: (web.listings as any[]).map((p) => ({
-          ...p.listing,
-          slug: p.slug,
-          featured: p.featured,
-          category: p.category,
-          tags: p.tags,
-        })),
-      }
-    : web
+  const canEdit = await callerCanEditWeb(await getCaller(request), web.id)
+
+  const team =
+    withAdminInfo && canEdit
+      ? {
+          webAccess: await prisma.webAccess.findMany({
+            where: { webId: web.id },
+            include: { user: { select: TEAM_MEMBER_SELECT } },
+          }),
+        }
+      : {}
 
   return Response.json({
-    web: flattened,
+    web: {
+      ...web,
+      // The public page shows it once the web is published.
+      contactEmail: canEdit || web.published ? web.contactEmail : null,
+      listings:
+        withListings && canEdit
+          ? await findListingsForTeam(web.id)
+          : await prisma.listingPlacement.findMany({
+              where: {
+                webId: web.id,
+                ...(canEdit
+                  ? {}
+                  : { listing: { inactive: false, pending: false } }),
+              },
+            }),
+      ...team,
+    },
   })
 }
 
-export async function PUT(request, props) {
+/** Placements flattened to listing-shaped objects, as admin pages expect. */
+async function findListingsForTeam(webId: number) {
+  const placements = await prisma.listingPlacement.findMany({
+    where: { webId },
+    include: {
+      listing: { include: { location: true } },
+      category: {
+        select: { id: true, color: true, label: true, icon: true },
+      },
+      tags: { select: { id: true, label: true, icon: true } },
+    },
+  })
+
+  return placements.map((p) => ({
+    ...p.listing,
+    slug: p.slug,
+    featured: p.featured,
+    category: p.category,
+    tags: p.tags,
+  }))
+}
+
+export async function PUT(
+  request: NextRequest,
+  props: { params: Promise<{ slug: string }> },
+) {
   const params = await props.params
   const session = await getSessionSafe(request.headers)
 
@@ -124,14 +138,16 @@ export async function PUT(request, props) {
   try {
     const slug = params.slug
     const formData = await request.formData()
-    const relatedWebIds = formData.get('relatedWebIds')
-    const relationsArray = relatedWebIds !== '' ? relatedWebIds.split(',') : []
-    const relationsToConnect = relationsArray.map((relationId) => ({
-      id: Number(relationId),
-    }))
-    const latitude = formData.get('latitude')
-    const longitude = formData.get('longitude')
-    const locationDescription = formData.get('locationDescription')
+    // A field that wasn't sent comes back undefined, which leaves it unchanged
+    const text = (field: string) => {
+      const value = formData.get(field)
+      return typeof value === 'string' ? value : undefined
+    }
+    const relatedWebIds = text('relatedWebIds')
+    const published = text('published')
+    const latitude = text('latitude')
+    const longitude = text('longitude')
+    const locationDescription = text('locationDescription')
 
     const locationData = {
       ...(latitude && longitude && locationDescription
@@ -153,23 +169,32 @@ export async function PUT(request, props) {
     }
 
     const newData: Prisma.WebUpdateInput = {
-      title: formData.get('title'),
-      published: stringToBoolean(formData.get('published')),
-      contactEmail: formData.get('contactEmail'),
-      description: sanitizeRichText(formData.get('description')),
-      relations: {
-        set: relationsToConnect,
-      },
+      title: text('title'),
+      published:
+        published === undefined ? undefined : stringToBoolean(published),
+      contactEmail: text('contactEmail'),
+      description: sanitizeRichText(text('description')),
+      relations:
+        relatedWebIds === undefined
+          ? undefined
+          : {
+              set: relatedWebIds
+                .split(',')
+                .filter(Boolean)
+                .map((id) => ({ id: Number(id) })),
+            },
       location: locationData,
     }
 
     const image = formData.get('image')
     let imageUrl: string | null = null
-    if (image && image !== 'undefined' && image !== 'null') {
-      const { image: oldImageKey } = await prisma.web.findFirst({
+    if (image instanceof File) {
+      const { image: oldImageKey } = await prisma.web.findFirstOrThrow({
         where: { slug, deletedAt: null },
       })
-      imageUrl = await uploadImage(image, oldImageKey, { resize: false })
+      imageUrl = await uploadImage(image, oldImageKey, {
+        resize: false,
+      })
       if (imageUrl) {
         newData.image = imageUrl
       }
@@ -208,7 +233,10 @@ export async function PUT(request, props) {
   }
 }
 
-export async function PATCH(request, props) {
+export async function PATCH(
+  request: NextRequest,
+  props: { params: Promise<{ slug: string }> },
+) {
   const params = await props.params
   const session = await getSessionSafe(request.headers)
 

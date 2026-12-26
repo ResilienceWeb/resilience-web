@@ -1,4 +1,8 @@
-import { createUserWithWebAccess, createWeb } from '@/test/factories'
+import {
+  createUserWithWebAccess,
+  createWeb,
+  createWebInvite,
+} from '@/test/factories'
 import { WebRole } from '@prisma-client'
 import { describe, expect, it, vi } from 'vitest'
 import prisma from '@prisma-rw'
@@ -27,6 +31,24 @@ describe('changing an account email address', () => {
     const access = await getUserAllWebAccess(NEW)
     expect(access.map((a) => [a.webId, a.role])).toEqual([
       [web.id, WebRole.OWNER],
+    ])
+  })
+
+  it('accepts invites sent to the new address', async () => {
+    const web = await createWeb({ slug: 'bristol' })
+    const invitedTo = await createWeb({ slug: 'cambridge' })
+    const { user } = await createUserWithWebAccess(web.id, WebRole.OWNER, {
+      email: OLD,
+    })
+    await createWebInvite(NEW, invitedTo.id)
+
+    await changeEmail(user.id, NEW)
+    await onAccountEmailChanged({ previousEmail: OLD, newEmail: NEW })
+
+    const access = await getUserAllWebAccess(NEW)
+    expect(access.map((a) => a.webId).toSorted((a, b) => a - b)).toEqual([
+      web.id,
+      invitedTo.id,
     ])
   })
 

@@ -33,6 +33,14 @@ const Actions = () => {
   // of `methods`, which never changes, so they would be read once and frozen.
   const actions = useWatch({ control: methods.control, name: 'actions' })
 
+  const addAction = () => {
+    const current: { type: string }[] = methods.getValues('actions') || []
+    const unused = actionTypes.find(({ id }) =>
+      current.every((item) => item.type !== id),
+    )
+    if (unused) append({ type: unused.id, url: '' })
+  }
+
   return (
     <div className="mt-4">
       <div className="pb-2">
@@ -96,7 +104,7 @@ const Actions = () => {
                               .filter((actionType) => {
                                 const currentTypes = methods
                                   .getValues('actions')
-                                  .map((item) => item.type)
+                                  .map((item: { type: string }) => item.type)
                                 return (
                                   actionType.id === field.value ||
                                   !currentTypes.includes(actionType.id)
@@ -190,9 +198,7 @@ const Actions = () => {
               variant="outline"
               size="sm"
               className="mt-2"
-              onClick={() => {
-                append({ type: actionTypes[0].id, url: '' })
-              }}
+              onClick={addAction}
             >
               <AiOutlinePlus className="mr-1" />
               Add Action Button
@@ -206,16 +212,7 @@ const Actions = () => {
             variant="outline"
             size="sm"
             className="mt-2 w-fit"
-            onClick={() => {
-              const currentActions = methods.getValues('actions') || []
-              const unusedTypes = actionTypes.filter((actionType) =>
-                currentActions.every((item) => item.type !== actionType.id),
-              )
-
-              if (unusedTypes.length > 0) {
-                append({ type: unusedTypes[0].id, url: '' })
-              }
-            }}
+            onClick={addAction}
             disabled={
               methods.getValues('actions')?.length >= actionTypes.length
             }

@@ -178,7 +178,7 @@ describe('getListing', () => {
         data: {
           listingId: hub.id,
           webId: created.id,
-          slug: `hub-in-${web.slug}`,
+          slug: `hub-in-${created.slug}`,
           categoryId: categorised
             ? (await createCategory(created.id)).id
             : undefined,

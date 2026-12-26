@@ -1,13 +1,10 @@
-import { useQuery } from '@tanstack/react-query'
+import { skipToken, useQuery } from '@tanstack/react-query'
 import { useSession } from '@auth-client'
 import { apiFetch } from '@helpers/api'
 import { useAppContext } from '@store/hooks'
 
-async function fetchWebAccessRequest({ queryKey }) {
-  const [_key, { webSlug }] = queryKey
-
-  const { webAccess } = await apiFetch(`/api/web-access?web=${webSlug}`)
-  return webAccess
+async function fetchWebAccessRequest(webSlug: string) {
+  return apiFetch(`/api/web-access?web=${webSlug}`)
 }
 
 export default function useWebAccess(webSlug?: string) {
@@ -15,21 +12,18 @@ export default function useWebAccess(webSlug?: string) {
   const { selectedWebSlug } = useAppContext()
   const targetWebSlug = webSlug || selectedWebSlug
 
-  const {
-    data: webAccess,
-    isPending,
-    isFetching,
-    isError,
-    error,
-  } = useQuery({
+  const { data, isPending, isFetching, isError, error } = useQuery({
     queryKey: ['web-access-for-web', { webSlug: targetWebSlug }],
-    queryFn: fetchWebAccessRequest,
-    enabled: Boolean(session && targetWebSlug),
+    queryFn: targetWebSlug
+      ? () => fetchWebAccessRequest(targetWebSlug)
+      : skipToken,
+    enabled: Boolean(session),
     refetchOnWindowFocus: false,
   })
 
   return {
-    webAccess,
+    webAccess: data?.webAccess,
+    invites: data?.invites,
     isPending,
     isFetching,
     isError,

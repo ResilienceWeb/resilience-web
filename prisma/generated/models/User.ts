@@ -255,6 +255,7 @@ export type UserWhereInput = {
   notificationReceipts?: Prisma.NotificationReceiptListRelationFilter
   capabilities?: Prisma.UserCapabilityListRelationFilter
   closedReports?: Prisma.ListingReportListRelationFilter
+  sentInvites?: Prisma.WebInviteListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -280,6 +281,7 @@ export type UserOrderByWithRelationInput = {
   notificationReceipts?: Prisma.NotificationReceiptOrderByRelationAggregateInput
   capabilities?: Prisma.UserCapabilityOrderByRelationAggregateInput
   closedReports?: Prisma.ListingReportOrderByRelationAggregateInput
+  sentInvites?: Prisma.WebInviteOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -308,6 +310,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   notificationReceipts?: Prisma.NotificationReceiptListRelationFilter
   capabilities?: Prisma.UserCapabilityListRelationFilter
   closedReports?: Prisma.ListingReportListRelationFilter
+  sentInvites?: Prisma.WebInviteListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -371,6 +374,7 @@ export type UserCreateInput = {
   notificationReceipts?: Prisma.NotificationReceiptCreateNestedManyWithoutUserInput
   capabilities?: Prisma.UserCapabilityCreateNestedManyWithoutUserInput
   closedReports?: Prisma.ListingReportCreateNestedManyWithoutClosedByInput
+  sentInvites?: Prisma.WebInviteCreateNestedManyWithoutInvitedByInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -396,6 +400,7 @@ export type UserUncheckedCreateInput = {
   notificationReceipts?: Prisma.NotificationReceiptUncheckedCreateNestedManyWithoutUserInput
   capabilities?: Prisma.UserCapabilityUncheckedCreateNestedManyWithoutUserInput
   closedReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutClosedByInput
+  sentInvites?: Prisma.WebInviteUncheckedCreateNestedManyWithoutInvitedByInput
 }
 
 export type UserUpdateInput = {
@@ -421,6 +426,7 @@ export type UserUpdateInput = {
   notificationReceipts?: Prisma.NotificationReceiptUpdateManyWithoutUserNestedInput
   capabilities?: Prisma.UserCapabilityUpdateManyWithoutUserNestedInput
   closedReports?: Prisma.ListingReportUpdateManyWithoutClosedByNestedInput
+  sentInvites?: Prisma.WebInviteUpdateManyWithoutInvitedByNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -446,6 +452,7 @@ export type UserUncheckedUpdateInput = {
   notificationReceipts?: Prisma.NotificationReceiptUncheckedUpdateManyWithoutUserNestedInput
   capabilities?: Prisma.UserCapabilityUncheckedUpdateManyWithoutUserNestedInput
   closedReports?: Prisma.ListingReportUncheckedUpdateManyWithoutClosedByNestedInput
+  sentInvites?: Prisma.WebInviteUncheckedUpdateManyWithoutInvitedByNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -648,6 +655,22 @@ export type UserUpdateOneWithoutWebAccessNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutWebAccessInput, Prisma.UserUpdateWithoutWebAccessInput>, Prisma.UserUncheckedUpdateWithoutWebAccessInput>
 }
 
+export type UserCreateNestedOneWithoutSentInvitesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSentInvitesInput, Prisma.UserUncheckedCreateWithoutSentInvitesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSentInvitesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutSentInvitesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSentInvitesInput, Prisma.UserUncheckedCreateWithoutSentInvitesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSentInvitesInput
+  upsert?: Prisma.UserUpsertWithoutSentInvitesInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutSentInvitesInput, Prisma.UserUpdateWithoutSentInvitesInput>, Prisma.UserUncheckedUpdateWithoutSentInvitesInput>
+}
+
 export type UserCreateNestedOneWithoutCapabilitiesInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutCapabilitiesInput, Prisma.UserUncheckedCreateWithoutCapabilitiesInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutCapabilitiesInput
@@ -712,6 +735,7 @@ export type UserCreateWithoutAccountsInput = {
   notificationReceipts?: Prisma.NotificationReceiptCreateNestedManyWithoutUserInput
   capabilities?: Prisma.UserCapabilityCreateNestedManyWithoutUserInput
   closedReports?: Prisma.ListingReportCreateNestedManyWithoutClosedByInput
+  sentInvites?: Prisma.WebInviteCreateNestedManyWithoutInvitedByInput
 }
 
 export type UserUncheckedCreateWithoutAccountsInput = {
@@ -736,6 +760,7 @@ export type UserUncheckedCreateWithoutAccountsInput = {
   notificationReceipts?: Prisma.NotificationReceiptUncheckedCreateNestedManyWithoutUserInput
   capabilities?: Prisma.UserCapabilityUncheckedCreateNestedManyWithoutUserInput
   closedReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutClosedByInput
+  sentInvites?: Prisma.WebInviteUncheckedCreateNestedManyWithoutInvitedByInput
 }
 
 export type UserCreateOrConnectWithoutAccountsInput = {
@@ -776,6 +801,7 @@ export type UserUpdateWithoutAccountsInput = {
   notificationReceipts?: Prisma.NotificationReceiptUpdateManyWithoutUserNestedInput
   capabilities?: Prisma.UserCapabilityUpdateManyWithoutUserNestedInput
   closedReports?: Prisma.ListingReportUpdateManyWithoutClosedByNestedInput
+  sentInvites?: Prisma.WebInviteUpdateManyWithoutInvitedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAccountsInput = {
@@ -800,6 +826,7 @@ export type UserUncheckedUpdateWithoutAccountsInput = {
   notificationReceipts?: Prisma.NotificationReceiptUncheckedUpdateManyWithoutUserNestedInput
   capabilities?: Prisma.UserCapabilityUncheckedUpdateManyWithoutUserNestedInput
   closedReports?: Prisma.ListingReportUncheckedUpdateManyWithoutClosedByNestedInput
+  sentInvites?: Prisma.WebInviteUncheckedUpdateManyWithoutInvitedByNestedInput
 }
 
 export type UserCreateWithoutSessionsInput = {
@@ -824,6 +851,7 @@ export type UserCreateWithoutSessionsInput = {
   notificationReceipts?: Prisma.NotificationReceiptCreateNestedManyWithoutUserInput
   capabilities?: Prisma.UserCapabilityCreateNestedManyWithoutUserInput
   closedReports?: Prisma.ListingReportCreateNestedManyWithoutClosedByInput
+  sentInvites?: Prisma.WebInviteCreateNestedManyWithoutInvitedByInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -848,6 +876,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   notificationReceipts?: Prisma.NotificationReceiptUncheckedCreateNestedManyWithoutUserInput
   capabilities?: Prisma.UserCapabilityUncheckedCreateNestedManyWithoutUserInput
   closedReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutClosedByInput
+  sentInvites?: Prisma.WebInviteUncheckedCreateNestedManyWithoutInvitedByInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -888,6 +917,7 @@ export type UserUpdateWithoutSessionsInput = {
   notificationReceipts?: Prisma.NotificationReceiptUpdateManyWithoutUserNestedInput
   capabilities?: Prisma.UserCapabilityUpdateManyWithoutUserNestedInput
   closedReports?: Prisma.ListingReportUpdateManyWithoutClosedByNestedInput
+  sentInvites?: Prisma.WebInviteUpdateManyWithoutInvitedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -912,6 +942,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   notificationReceipts?: Prisma.NotificationReceiptUncheckedUpdateManyWithoutUserNestedInput
   capabilities?: Prisma.UserCapabilityUncheckedUpdateManyWithoutUserNestedInput
   closedReports?: Prisma.ListingReportUncheckedUpdateManyWithoutClosedByNestedInput
+  sentInvites?: Prisma.WebInviteUncheckedUpdateManyWithoutInvitedByNestedInput
 }
 
 export type UserCreateWithoutProposedListingsInput = {
@@ -936,6 +967,7 @@ export type UserCreateWithoutProposedListingsInput = {
   notificationReceipts?: Prisma.NotificationReceiptCreateNestedManyWithoutUserInput
   capabilities?: Prisma.UserCapabilityCreateNestedManyWithoutUserInput
   closedReports?: Prisma.ListingReportCreateNestedManyWithoutClosedByInput
+  sentInvites?: Prisma.WebInviteCreateNestedManyWithoutInvitedByInput
 }
 
 export type UserUncheckedCreateWithoutProposedListingsInput = {
@@ -960,6 +992,7 @@ export type UserUncheckedCreateWithoutProposedListingsInput = {
   notificationReceipts?: Prisma.NotificationReceiptUncheckedCreateNestedManyWithoutUserInput
   capabilities?: Prisma.UserCapabilityUncheckedCreateNestedManyWithoutUserInput
   closedReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutClosedByInput
+  sentInvites?: Prisma.WebInviteUncheckedCreateNestedManyWithoutInvitedByInput
 }
 
 export type UserCreateOrConnectWithoutProposedListingsInput = {
@@ -1000,6 +1033,7 @@ export type UserUpdateWithoutProposedListingsInput = {
   notificationReceipts?: Prisma.NotificationReceiptUpdateManyWithoutUserNestedInput
   capabilities?: Prisma.UserCapabilityUpdateManyWithoutUserNestedInput
   closedReports?: Prisma.ListingReportUpdateManyWithoutClosedByNestedInput
+  sentInvites?: Prisma.WebInviteUpdateManyWithoutInvitedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutProposedListingsInput = {
@@ -1024,6 +1058,7 @@ export type UserUncheckedUpdateWithoutProposedListingsInput = {
   notificationReceipts?: Prisma.NotificationReceiptUncheckedUpdateManyWithoutUserNestedInput
   capabilities?: Prisma.UserCapabilityUncheckedUpdateManyWithoutUserNestedInput
   closedReports?: Prisma.ListingReportUncheckedUpdateManyWithoutClosedByNestedInput
+  sentInvites?: Prisma.WebInviteUncheckedUpdateManyWithoutInvitedByNestedInput
 }
 
 export type UserCreateWithoutListingEditInput = {
@@ -1048,6 +1083,7 @@ export type UserCreateWithoutListingEditInput = {
   notificationReceipts?: Prisma.NotificationReceiptCreateNestedManyWithoutUserInput
   capabilities?: Prisma.UserCapabilityCreateNestedManyWithoutUserInput
   closedReports?: Prisma.ListingReportCreateNestedManyWithoutClosedByInput
+  sentInvites?: Prisma.WebInviteCreateNestedManyWithoutInvitedByInput
 }
 
 export type UserUncheckedCreateWithoutListingEditInput = {
@@ -1072,6 +1108,7 @@ export type UserUncheckedCreateWithoutListingEditInput = {
   notificationReceipts?: Prisma.NotificationReceiptUncheckedCreateNestedManyWithoutUserInput
   capabilities?: Prisma.UserCapabilityUncheckedCreateNestedManyWithoutUserInput
   closedReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutClosedByInput
+  sentInvites?: Prisma.WebInviteUncheckedCreateNestedManyWithoutInvitedByInput
 }
 
 export type UserCreateOrConnectWithoutListingEditInput = {
@@ -1112,6 +1149,7 @@ export type UserUpdateWithoutListingEditInput = {
   notificationReceipts?: Prisma.NotificationReceiptUpdateManyWithoutUserNestedInput
   capabilities?: Prisma.UserCapabilityUpdateManyWithoutUserNestedInput
   closedReports?: Prisma.ListingReportUpdateManyWithoutClosedByNestedInput
+  sentInvites?: Prisma.WebInviteUpdateManyWithoutInvitedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutListingEditInput = {
@@ -1136,6 +1174,7 @@ export type UserUncheckedUpdateWithoutListingEditInput = {
   notificationReceipts?: Prisma.NotificationReceiptUncheckedUpdateManyWithoutUserNestedInput
   capabilities?: Prisma.UserCapabilityUncheckedUpdateManyWithoutUserNestedInput
   closedReports?: Prisma.ListingReportUncheckedUpdateManyWithoutClosedByNestedInput
+  sentInvites?: Prisma.WebInviteUncheckedUpdateManyWithoutInvitedByNestedInput
 }
 
 export type UserCreateWithoutClosedReportsInput = {
@@ -1160,6 +1199,7 @@ export type UserCreateWithoutClosedReportsInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutCreatedByInput
   notificationReceipts?: Prisma.NotificationReceiptCreateNestedManyWithoutUserInput
   capabilities?: Prisma.UserCapabilityCreateNestedManyWithoutUserInput
+  sentInvites?: Prisma.WebInviteCreateNestedManyWithoutInvitedByInput
 }
 
 export type UserUncheckedCreateWithoutClosedReportsInput = {
@@ -1184,6 +1224,7 @@ export type UserUncheckedCreateWithoutClosedReportsInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutCreatedByInput
   notificationReceipts?: Prisma.NotificationReceiptUncheckedCreateNestedManyWithoutUserInput
   capabilities?: Prisma.UserCapabilityUncheckedCreateNestedManyWithoutUserInput
+  sentInvites?: Prisma.WebInviteUncheckedCreateNestedManyWithoutInvitedByInput
 }
 
 export type UserCreateOrConnectWithoutClosedReportsInput = {
@@ -1224,6 +1265,7 @@ export type UserUpdateWithoutClosedReportsInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutCreatedByNestedInput
   notificationReceipts?: Prisma.NotificationReceiptUpdateManyWithoutUserNestedInput
   capabilities?: Prisma.UserCapabilityUpdateManyWithoutUserNestedInput
+  sentInvites?: Prisma.WebInviteUpdateManyWithoutInvitedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutClosedReportsInput = {
@@ -1248,6 +1290,7 @@ export type UserUncheckedUpdateWithoutClosedReportsInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutCreatedByNestedInput
   notificationReceipts?: Prisma.NotificationReceiptUncheckedUpdateManyWithoutUserNestedInput
   capabilities?: Prisma.UserCapabilityUncheckedUpdateManyWithoutUserNestedInput
+  sentInvites?: Prisma.WebInviteUncheckedUpdateManyWithoutInvitedByNestedInput
 }
 
 export type UserCreateWithoutWebAccessInput = {
@@ -1272,6 +1315,7 @@ export type UserCreateWithoutWebAccessInput = {
   notificationReceipts?: Prisma.NotificationReceiptCreateNestedManyWithoutUserInput
   capabilities?: Prisma.UserCapabilityCreateNestedManyWithoutUserInput
   closedReports?: Prisma.ListingReportCreateNestedManyWithoutClosedByInput
+  sentInvites?: Prisma.WebInviteCreateNestedManyWithoutInvitedByInput
 }
 
 export type UserUncheckedCreateWithoutWebAccessInput = {
@@ -1296,6 +1340,7 @@ export type UserUncheckedCreateWithoutWebAccessInput = {
   notificationReceipts?: Prisma.NotificationReceiptUncheckedCreateNestedManyWithoutUserInput
   capabilities?: Prisma.UserCapabilityUncheckedCreateNestedManyWithoutUserInput
   closedReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutClosedByInput
+  sentInvites?: Prisma.WebInviteUncheckedCreateNestedManyWithoutInvitedByInput
 }
 
 export type UserCreateOrConnectWithoutWebAccessInput = {
@@ -1336,6 +1381,7 @@ export type UserUpdateWithoutWebAccessInput = {
   notificationReceipts?: Prisma.NotificationReceiptUpdateManyWithoutUserNestedInput
   capabilities?: Prisma.UserCapabilityUpdateManyWithoutUserNestedInput
   closedReports?: Prisma.ListingReportUpdateManyWithoutClosedByNestedInput
+  sentInvites?: Prisma.WebInviteUpdateManyWithoutInvitedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutWebAccessInput = {
@@ -1356,6 +1402,123 @@ export type UserUncheckedUpdateWithoutWebAccessInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   ListingEdit?: Prisma.ListingEditUncheckedUpdateManyWithoutUserNestedInput
   proposedListings?: Prisma.ListingUncheckedUpdateManyWithoutProposerNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutCreatedByNestedInput
+  notificationReceipts?: Prisma.NotificationReceiptUncheckedUpdateManyWithoutUserNestedInput
+  capabilities?: Prisma.UserCapabilityUncheckedUpdateManyWithoutUserNestedInput
+  closedReports?: Prisma.ListingReportUncheckedUpdateManyWithoutClosedByNestedInput
+  sentInvites?: Prisma.WebInviteUncheckedUpdateManyWithoutInvitedByNestedInput
+}
+
+export type UserCreateWithoutSentInvitesInput = {
+  id?: string
+  name?: string | null
+  email?: string | null
+  emailVerified?: boolean
+  image?: string | null
+  role?: string
+  banned?: boolean
+  banReason?: string | null
+  banExpires?: Date | string | null
+  referralSource?: string | null
+  lastSignedInAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  ListingEdit?: Prisma.ListingEditCreateNestedManyWithoutUserInput
+  proposedListings?: Prisma.ListingCreateNestedManyWithoutProposerInput
+  webAccess?: Prisma.WebAccessCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutCreatedByInput
+  notificationReceipts?: Prisma.NotificationReceiptCreateNestedManyWithoutUserInput
+  capabilities?: Prisma.UserCapabilityCreateNestedManyWithoutUserInput
+  closedReports?: Prisma.ListingReportCreateNestedManyWithoutClosedByInput
+}
+
+export type UserUncheckedCreateWithoutSentInvitesInput = {
+  id?: string
+  name?: string | null
+  email?: string | null
+  emailVerified?: boolean
+  image?: string | null
+  role?: string
+  banned?: boolean
+  banReason?: string | null
+  banExpires?: Date | string | null
+  referralSource?: string | null
+  lastSignedInAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  ListingEdit?: Prisma.ListingEditUncheckedCreateNestedManyWithoutUserInput
+  proposedListings?: Prisma.ListingUncheckedCreateNestedManyWithoutProposerInput
+  webAccess?: Prisma.WebAccessUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutCreatedByInput
+  notificationReceipts?: Prisma.NotificationReceiptUncheckedCreateNestedManyWithoutUserInput
+  capabilities?: Prisma.UserCapabilityUncheckedCreateNestedManyWithoutUserInput
+  closedReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutClosedByInput
+}
+
+export type UserCreateOrConnectWithoutSentInvitesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutSentInvitesInput, Prisma.UserUncheckedCreateWithoutSentInvitesInput>
+}
+
+export type UserUpsertWithoutSentInvitesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutSentInvitesInput, Prisma.UserUncheckedUpdateWithoutSentInvitesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutSentInvitesInput, Prisma.UserUncheckedCreateWithoutSentInvitesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutSentInvitesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutSentInvitesInput, Prisma.UserUncheckedUpdateWithoutSentInvitesInput>
+}
+
+export type UserUpdateWithoutSentInvitesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  banned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  referralSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSignedInAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  ListingEdit?: Prisma.ListingEditUpdateManyWithoutUserNestedInput
+  proposedListings?: Prisma.ListingUpdateManyWithoutProposerNestedInput
+  webAccess?: Prisma.WebAccessUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutCreatedByNestedInput
+  notificationReceipts?: Prisma.NotificationReceiptUpdateManyWithoutUserNestedInput
+  capabilities?: Prisma.UserCapabilityUpdateManyWithoutUserNestedInput
+  closedReports?: Prisma.ListingReportUpdateManyWithoutClosedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutSentInvitesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  banned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  referralSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSignedInAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  ListingEdit?: Prisma.ListingEditUncheckedUpdateManyWithoutUserNestedInput
+  proposedListings?: Prisma.ListingUncheckedUpdateManyWithoutProposerNestedInput
+  webAccess?: Prisma.WebAccessUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutCreatedByNestedInput
   notificationReceipts?: Prisma.NotificationReceiptUncheckedUpdateManyWithoutUserNestedInput
   capabilities?: Prisma.UserCapabilityUncheckedUpdateManyWithoutUserNestedInput
@@ -1384,6 +1547,7 @@ export type UserCreateWithoutCapabilitiesInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutCreatedByInput
   notificationReceipts?: Prisma.NotificationReceiptCreateNestedManyWithoutUserInput
   closedReports?: Prisma.ListingReportCreateNestedManyWithoutClosedByInput
+  sentInvites?: Prisma.WebInviteCreateNestedManyWithoutInvitedByInput
 }
 
 export type UserUncheckedCreateWithoutCapabilitiesInput = {
@@ -1408,6 +1572,7 @@ export type UserUncheckedCreateWithoutCapabilitiesInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutCreatedByInput
   notificationReceipts?: Prisma.NotificationReceiptUncheckedCreateNestedManyWithoutUserInput
   closedReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutClosedByInput
+  sentInvites?: Prisma.WebInviteUncheckedCreateNestedManyWithoutInvitedByInput
 }
 
 export type UserCreateOrConnectWithoutCapabilitiesInput = {
@@ -1448,6 +1613,7 @@ export type UserUpdateWithoutCapabilitiesInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutCreatedByNestedInput
   notificationReceipts?: Prisma.NotificationReceiptUpdateManyWithoutUserNestedInput
   closedReports?: Prisma.ListingReportUpdateManyWithoutClosedByNestedInput
+  sentInvites?: Prisma.WebInviteUpdateManyWithoutInvitedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCapabilitiesInput = {
@@ -1472,6 +1638,7 @@ export type UserUncheckedUpdateWithoutCapabilitiesInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutCreatedByNestedInput
   notificationReceipts?: Prisma.NotificationReceiptUncheckedUpdateManyWithoutUserNestedInput
   closedReports?: Prisma.ListingReportUncheckedUpdateManyWithoutClosedByNestedInput
+  sentInvites?: Prisma.WebInviteUncheckedUpdateManyWithoutInvitedByNestedInput
 }
 
 export type UserCreateWithoutNotificationsInput = {
@@ -1496,6 +1663,7 @@ export type UserCreateWithoutNotificationsInput = {
   notificationReceipts?: Prisma.NotificationReceiptCreateNestedManyWithoutUserInput
   capabilities?: Prisma.UserCapabilityCreateNestedManyWithoutUserInput
   closedReports?: Prisma.ListingReportCreateNestedManyWithoutClosedByInput
+  sentInvites?: Prisma.WebInviteCreateNestedManyWithoutInvitedByInput
 }
 
 export type UserUncheckedCreateWithoutNotificationsInput = {
@@ -1520,6 +1688,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   notificationReceipts?: Prisma.NotificationReceiptUncheckedCreateNestedManyWithoutUserInput
   capabilities?: Prisma.UserCapabilityUncheckedCreateNestedManyWithoutUserInput
   closedReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutClosedByInput
+  sentInvites?: Prisma.WebInviteUncheckedCreateNestedManyWithoutInvitedByInput
 }
 
 export type UserCreateOrConnectWithoutNotificationsInput = {
@@ -1560,6 +1729,7 @@ export type UserUpdateWithoutNotificationsInput = {
   notificationReceipts?: Prisma.NotificationReceiptUpdateManyWithoutUserNestedInput
   capabilities?: Prisma.UserCapabilityUpdateManyWithoutUserNestedInput
   closedReports?: Prisma.ListingReportUpdateManyWithoutClosedByNestedInput
+  sentInvites?: Prisma.WebInviteUpdateManyWithoutInvitedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutNotificationsInput = {
@@ -1584,6 +1754,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   notificationReceipts?: Prisma.NotificationReceiptUncheckedUpdateManyWithoutUserNestedInput
   capabilities?: Prisma.UserCapabilityUncheckedUpdateManyWithoutUserNestedInput
   closedReports?: Prisma.ListingReportUncheckedUpdateManyWithoutClosedByNestedInput
+  sentInvites?: Prisma.WebInviteUncheckedUpdateManyWithoutInvitedByNestedInput
 }
 
 export type UserCreateWithoutNotificationReceiptsInput = {
@@ -1608,6 +1779,7 @@ export type UserCreateWithoutNotificationReceiptsInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutCreatedByInput
   capabilities?: Prisma.UserCapabilityCreateNestedManyWithoutUserInput
   closedReports?: Prisma.ListingReportCreateNestedManyWithoutClosedByInput
+  sentInvites?: Prisma.WebInviteCreateNestedManyWithoutInvitedByInput
 }
 
 export type UserUncheckedCreateWithoutNotificationReceiptsInput = {
@@ -1632,6 +1804,7 @@ export type UserUncheckedCreateWithoutNotificationReceiptsInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutCreatedByInput
   capabilities?: Prisma.UserCapabilityUncheckedCreateNestedManyWithoutUserInput
   closedReports?: Prisma.ListingReportUncheckedCreateNestedManyWithoutClosedByInput
+  sentInvites?: Prisma.WebInviteUncheckedCreateNestedManyWithoutInvitedByInput
 }
 
 export type UserCreateOrConnectWithoutNotificationReceiptsInput = {
@@ -1672,6 +1845,7 @@ export type UserUpdateWithoutNotificationReceiptsInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutCreatedByNestedInput
   capabilities?: Prisma.UserCapabilityUpdateManyWithoutUserNestedInput
   closedReports?: Prisma.ListingReportUpdateManyWithoutClosedByNestedInput
+  sentInvites?: Prisma.WebInviteUpdateManyWithoutInvitedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutNotificationReceiptsInput = {
@@ -1696,6 +1870,7 @@ export type UserUncheckedUpdateWithoutNotificationReceiptsInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutCreatedByNestedInput
   capabilities?: Prisma.UserCapabilityUncheckedUpdateManyWithoutUserNestedInput
   closedReports?: Prisma.ListingReportUncheckedUpdateManyWithoutClosedByNestedInput
+  sentInvites?: Prisma.WebInviteUncheckedUpdateManyWithoutInvitedByNestedInput
 }
 
 
@@ -1713,6 +1888,7 @@ export type UserCountOutputType = {
   notificationReceipts: number
   capabilities: number
   closedReports: number
+  sentInvites: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1725,6 +1901,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   notificationReceipts?: boolean | UserCountOutputTypeCountNotificationReceiptsArgs
   capabilities?: boolean | UserCountOutputTypeCountCapabilitiesArgs
   closedReports?: boolean | UserCountOutputTypeCountClosedReportsArgs
+  sentInvites?: boolean | UserCountOutputTypeCountSentInvitesArgs
 }
 
 /**
@@ -1800,6 +1977,13 @@ export type UserCountOutputTypeCountClosedReportsArgs<ExtArgs extends runtime.Ty
   where?: Prisma.ListingReportWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountSentInvitesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.WebInviteWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1824,6 +2008,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   notificationReceipts?: boolean | Prisma.User$notificationReceiptsArgs<ExtArgs>
   capabilities?: boolean | Prisma.User$capabilitiesArgs<ExtArgs>
   closedReports?: boolean | Prisma.User$closedReportsArgs<ExtArgs>
+  sentInvites?: boolean | Prisma.User$sentInvitesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -1886,6 +2071,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   notificationReceipts?: boolean | Prisma.User$notificationReceiptsArgs<ExtArgs>
   capabilities?: boolean | Prisma.User$capabilitiesArgs<ExtArgs>
   closedReports?: boolean | Prisma.User$closedReportsArgs<ExtArgs>
+  sentInvites?: boolean | Prisma.User$sentInvitesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1903,6 +2089,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     notificationReceipts: Prisma.$NotificationReceiptPayload<ExtArgs>[]
     capabilities: Prisma.$UserCapabilityPayload<ExtArgs>[]
     closedReports: Prisma.$ListingReportPayload<ExtArgs>[]
+    sentInvites: Prisma.$WebInvitePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2321,6 +2508,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   notificationReceipts<T extends Prisma.User$notificationReceiptsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$notificationReceiptsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotificationReceiptPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   capabilities<T extends Prisma.User$capabilitiesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$capabilitiesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserCapabilityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   closedReports<T extends Prisma.User$closedReportsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$closedReportsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ListingReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  sentInvites<T extends Prisma.User$sentInvitesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$sentInvitesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WebInvitePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2969,6 +3157,30 @@ export type User$closedReportsArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   distinct?: Prisma.ListingReportScalarFieldEnum | Prisma.ListingReportScalarFieldEnum[]
+}
+
+/**
+ * User.sentInvites
+ */
+export type User$sentInvitesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WebInvite
+   */
+  select?: Prisma.WebInviteSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the WebInvite
+   */
+  omit?: Prisma.WebInviteOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WebInviteInclude<ExtArgs> | null
+  where?: Prisma.WebInviteWhereInput
+  orderBy?: Prisma.WebInviteOrderByWithRelationInput | Prisma.WebInviteOrderByWithRelationInput[]
+  cursor?: Prisma.WebInviteWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.WebInviteScalarFieldEnum | Prisma.WebInviteScalarFieldEnum[]
 }
 
 /**

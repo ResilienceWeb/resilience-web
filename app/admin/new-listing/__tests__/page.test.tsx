@@ -5,6 +5,7 @@ import {
   stubWeb,
 } from '@/test/msw/handlers'
 import { server } from '@/test/msw/server'
+import { present } from '@/test/present'
 import { renderPage } from '@/test/render'
 import { screen } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
@@ -135,7 +136,7 @@ describe('tagging a listing', () => {
     const chip = screen.getByRole('button', {
       name: 'Remove Food Bank',
     }).parentElement
-    expect(iconIn(chip)).toBe('/icons/green-map/food-bank.svg')
+    expect(iconIn(present(chip))).toBe('/icons/green-map/food-bank.svg')
   })
 
   it("says why a tag can't be created with a shared tag's name", async () => {

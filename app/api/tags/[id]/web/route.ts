@@ -99,7 +99,7 @@ export async function DELETE(
       prisma.webSharedTag.deleteMany({ where: { webId, tagId } }),
     ])
 
-    const web = await prisma.web.findUnique({
+    const web = await prisma.web.findUniqueOrThrow({
       where: { id: webId },
       select: { slug: true },
     })

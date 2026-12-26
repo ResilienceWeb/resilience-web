@@ -24,19 +24,23 @@ interface NavItem {
   label: string
   subLabel?: string
   children?: Array<NavItem>
-  href?: string
+  href: string
   isExternal?: boolean
   webs?: any[]
 }
 
-export default function MainNav({ webs }) {
+export default function MainNav({
+  webs,
+}: {
+  webs?: { slug: string; title: string }[]
+}) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const pathname = usePathname()
 
-  const navItems = [
+  const navItems: NavItem[] = [
     {
       label: 'Webs',
-      href: '/#web-cards',
+      href: '/#webs',
       children: webs
         ?.filter((web) => web.slug !== 'ctrlshift' && web.slug !== 'transition')
         .map((web) => ({
@@ -174,7 +178,7 @@ DesktopNav.displayName = 'DesktopNav'
 
 interface ListItemProps {
   title: string
-  href?: string
+  href: string
 }
 
 const ListItem = ({ title, href }: ListItemProps) => {

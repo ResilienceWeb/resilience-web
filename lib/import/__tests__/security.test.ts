@@ -166,7 +166,7 @@ describe('Security - XSS Protection', () => {
 
     // Should be rejected by URL validation
     expect(errors.length).toBeGreaterThan(0)
-    expect(errors[0].field).toBe('website')
+    expect(errors[0]?.field).toBe('website')
   })
 
   it('should handle data: protocol in website field', () => {
@@ -348,7 +348,7 @@ describe('Security - Denial of Service (DoS) Protection', () => {
     const errors = validateRow(row, 1)
 
     expect(errors.length).toBeGreaterThan(0)
-    expect(errors[0].field).toBe('name')
+    expect(errors[0]?.field).toBe('name')
   })
 
   it('should reject description field exceeding max length', () => {

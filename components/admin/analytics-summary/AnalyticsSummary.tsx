@@ -57,7 +57,7 @@ function formatDay(value: string) {
 }
 
 type AnalyticsSummaryProps = {
-  webSlug: string
+  webSlug: string | undefined
   compact?: boolean
 }
 

@@ -1,17 +1,23 @@
-import { useState, memo } from 'react'
+import { type ChangeEvent, useState, memo } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useQueryState, parseAsArrayOf, parseAsString } from 'nuqs'
 import { getWebUrl, REMOTE_HOSTNAME } from '@helpers/config'
 import { removeNonAlphaNumeric } from '@helpers/utils'
 import DeleteConfirmationDialog from '@components/admin/delete-confirmation-dialog'
-import { Button } from '@components/ui/button'
+import type { MultiSelectOption } from '@components/ui/multi-select'
+import type { ListingListItem } from '@hooks/listings/useListings'
 import { useAppContext } from '@store/hooks'
 import { advanceTour } from '../../../app/admin/tour'
 import Table from './table/Table'
 import TableActions from './table/TableActions'
 
-const EditableList = ({ deleteListing, items }) => {
+interface EditableListProps {
+  deleteListing: (listing: { slug: string; webId: number | undefined }) => void
+  items?: ListingListItem[] | null
+}
+
+const EditableList = ({ deleteListing, items }: EditableListProps) => {
   const router = useRouter()
   const { selectedWebId, selectedWebSlug } = useAppContext()
   const [searchTerm, setSearchTerm] = useState('')
@@ -19,7 +25,7 @@ const EditableList = ({ deleteListing, items }) => {
     'categories',
     parseAsArrayOf(parseAsString).withDefault([]),
   )
-  const [itemToDelete, setItemToDelete] = useState<any>(null)
+  const [itemToDelete, setItemToDelete] = useState<ListingListItem | null>(null)
 
   const filteredItems = (() => {
     if (!items) return []
@@ -38,7 +44,7 @@ const EditableList = ({ deleteListing, items }) => {
 
     return results
       .toSorted((a, b) => a.title.localeCompare(b.title))
-      .toSorted((a, b) => b.pending - a.pending)
+      .toSorted((a, b) => Number(b.pending) - Number(a.pending))
       .toSorted((a, b) => b.edits.length - a.edits.length)
   })()
 
@@ -47,9 +53,8 @@ const EditableList = ({ deleteListing, items }) => {
     router.push('/admin/new-listing')
   }
 
-  const openRemoveDialog = (slug) => {
-    const target = items?.find((i: any) => i.slug === slug) ?? { slug }
-    setItemToDelete(target)
+  const openRemoveDialog = (slug: string) => {
+    setItemToDelete(items?.find((item) => item.slug === slug) ?? null)
   }
   const closeRemoveDialog = () => {
     setItemToDelete(null)
@@ -65,8 +70,8 @@ const EditableList = ({ deleteListing, items }) => {
   }
 
   const isShared = (itemToDelete?.sharedWith?.length ?? 0) > 0
-  const otherWebTitles: string[] = (itemToDelete?.sharedWith ?? []).map(
-    (s: any) => s.web?.title ?? s.web?.slug,
+  const otherWebTitles = (itemToDelete?.sharedWith ?? []).map(
+    ({ web }) => web.title,
   )
   const dialogTitle = isShared
     ? `Remove from ${selectedWebSlug}`
@@ -76,12 +81,12 @@ const EditableList = ({ deleteListing, items }) => {
     : "Are you sure you want to delete this listing? It can't be recovered once deleted."
   const dialogButtonLabel = isShared ? 'Yes, remove' : 'Yes, delete'
 
-  const handleSearchTermChange = (event) => {
+  const handleSearchTermChange = (event: ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(event.target.value)
   }
 
-  const handleSelectedCategoriesChange = (value) => {
-    setCategoriesParam(value.map((c) => c.value))
+  const handleSelectedCategoriesChange = (value: MultiSelectOption[]) => {
+    setCategoriesParam(value.map((c) => c.label))
   }
 
   if (!filteredItems) {
@@ -90,9 +95,9 @@ const EditableList = ({ deleteListing, items }) => {
 
   return (
     <>
-      <div className="mb-4 flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">Listings</h1>
+      <div className="mb-4">
+        <h1 className="text-2xl font-bold">Listings</h1>
+        {selectedWebSlug && (
           <p className="mt-4 max-w-[500px] text-sm text-gray-600">
             This web is publicly accessible at{' '}
             <a
@@ -104,11 +109,7 @@ const EditableList = ({ deleteListing, items }) => {
               {`${selectedWebSlug}.${REMOTE_HOSTNAME}`}
             </a>
           </p>
-        </div>
-
-        <Button variant="secondary" size="sm" asChild>
-          <Link href="/admin/listing-edits">View Suggested Edits</Link>
-        </Button>
+        )}
       </div>
 
       <TableActions

@@ -289,7 +289,7 @@ export default function ReportsPage() {
         ))
       )}
 
-      {closing && (
+      {closing && selectedWebSlug && (
         <CloseReportDialog
           closing={closing}
           webSlug={selectedWebSlug}

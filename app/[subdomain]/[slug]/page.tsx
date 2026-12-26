@@ -43,7 +43,7 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
   })
 
   if (!listing) {
-    return null
+    return {}
   }
 
   const truncatedDescription = metaDescription(listing.description)
@@ -54,7 +54,7 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
     openGraph: {
       title: `${listing.title} | Resilience Web`,
       description: truncatedDescription,
-      images: [{ url: listing.image }],
+      images: listing.image ? [{ url: listing.image }] : undefined,
     },
     alternates: {
       canonical: listing.canonicalUrl,
@@ -72,7 +72,7 @@ export async function generateStaticParams() {
     where: {
       categoryId: { not: null },
       web: { deletedAt: null },
-      listing: { inactive: false },
+      listing: { inactive: false, pending: false },
     },
     include: {
       web: {
@@ -86,6 +86,7 @@ export async function generateStaticParams() {
       category: { select: { id: true, color: true, label: true, icon: true } },
       tags: { select: { id: true, label: true, icon: true } },
       listing: {
+        omit: { notes: true, proposerId: true },
         include: {
           socials: true,
           actions: true,

@@ -1,6 +1,7 @@
 import { webData } from '@/test/fixtures/web'
 import { stubWebDescriptions } from '@/test/msw/handlers'
 import { server } from '@/test/msw/server'
+import { present } from '@/test/present'
 import { renderPage } from '@/test/render'
 import { screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
@@ -151,7 +152,7 @@ describe('the web page category filter', () => {
     ...labels: string[]
   ) {
     const [trigger] = await screen.findAllByRole('combobox')
-    await user.click(trigger)
+    await user.click(present(trigger))
 
     for (const label of labels) {
       await user.click(await screen.findByRole('option', { name: label }))
@@ -279,9 +280,9 @@ describe('the tag filter', () => {
     const tagFilter = screen
       .getAllByRole('combobox')
       .find((box) => box.textContent?.includes('Food aid'))
-    expect(iconOf(tagFilter)).toBe('/icons/green-map/food-bank.svg')
+    expect(iconOf(present(tagFilter))).toBe('/icons/green-map/food-bank.svg')
 
-    await user.click(tagFilter)
+    await user.click(present(tagFilter))
     expect(
       iconOf(await screen.findByRole('option', { name: 'Food aid' })),
     ).toBe('/icons/green-map/food-bank.svg')

@@ -43,6 +43,7 @@ describe('GET /api/listings', () => {
   })
 
   it('returns the listings of the web it was asked for', async () => {
+    signInAs({ id: 'admin', email: 'admin@example.com', role: 'admin' })
     const bristol = await createWeb({ slug: 'bristol' })
     const cambridge = await createWeb({ slug: 'cambridge' })
     await createListing(bristol.id, { title: 'Food Hub', slug: 'food-hub' })
@@ -52,10 +53,13 @@ describe('GET /api/listings', () => {
 
     expect(response.status).toBe(200)
     const { listings } = await response.json()
-    expect(listings.map((l) => l.title)).toEqual(['Food Hub'])
+    expect(listings.map((l: { title: string }) => l.title)).toEqual([
+      'Food Hub',
+    ])
   })
 
   it('says which other webs each listing is also in, leaving out deleted ones', async () => {
+    signInAs({ id: 'admin', email: 'admin@example.com', role: 'admin' })
     const bristol = await createWeb({ slug: 'bristol' })
     const { id: listingId } = await createListing(bristol.id)
     for (const web of [
@@ -72,13 +76,15 @@ describe('GET /api/listings', () => {
     const response = await GET(request('/api/listings?web=bristol'))
 
     const { listings } = await response.json()
-    expect(listings[0].sharedWith.map((s) => s.web.title)).toEqual([
-      'Bath',
-      'Cardiff',
-    ])
+    expect(
+      listings[0].sharedWith.map(
+        (s: { web: { title: string } }) => s.web.title,
+      ),
+    ).toEqual(['Bath', 'Cardiff'])
   })
 
   it('only counts the pending edits suggested in the web it was asked for', async () => {
+    signInAs({ id: 'admin', email: 'admin@example.com', role: 'admin' })
     const bristol = await createWeb({ slug: 'bristol' })
     const cardiff = await createWeb({ slug: 'cardiff' })
     const { id: listingId } = await createListing(bristol.id)

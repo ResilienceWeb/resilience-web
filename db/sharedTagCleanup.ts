@@ -40,7 +40,7 @@ export async function findWebTagsDuplicatingSharedTags(
     const sharedTag = sharedTags.find((s) =>
       sameTagLabel(s.label, webTag.label),
     )
-    if (!sharedTag) {
+    if (!sharedTag || webTag.webId === null || !webTag.web) {
       return []
     }
     return [

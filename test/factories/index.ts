@@ -85,13 +85,12 @@ export async function createUser(
   overrides: Partial<{ email: string; name: string; role: string }> = {},
 ) {
   const id = uniq()
-  return prisma.user.create({
-    data: {
-      email: `user-${id}@example.com`,
-      name: `User ${id}`,
-      ...overrides,
-    },
+  const email = overrides.email ?? `user-${id}@example.com`
+  const user = await prisma.user.create({
+    data: { name: `User ${id}`, ...overrides, email },
   })
+  // The column is nullable, but a user made here always has one.
+  return { ...user, email }
 }
 
 /**
@@ -141,6 +140,15 @@ export async function grantWebAccess(
   role: WebRole = WebRole.EDITOR,
 ) {
   return prisma.webAccess.create({ data: { email, webId, role } })
+}
+
+/** An invite to someone who has no account yet. */
+export async function createWebInvite(
+  email: string,
+  webId: number,
+  role: WebRole = WebRole.EDITOR,
+) {
+  return prisma.webInvite.create({ data: { email, webId, role } })
 }
 
 /** A user plus their access to `webId`, which is what most permission tests need. */

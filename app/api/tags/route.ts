@@ -118,7 +118,9 @@ export async function POST(request: NextRequest) {
       },
     })
 
-    revalidatePath(`/${tag.web.slug}`)
+    if (tag.web) {
+      revalidatePath(`/${tag.web.slug}`)
+    }
 
     return Response.json({ data: tag })
   } catch (e) {

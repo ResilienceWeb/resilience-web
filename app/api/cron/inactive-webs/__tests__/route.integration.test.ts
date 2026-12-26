@@ -87,7 +87,7 @@ describe('POST /api/cron/inactive-webs', () => {
     })
 
     const scheduled = await getWeb(web.id)
-    expect(scheduled.deletionScheduledAt.getTime()).toBeCloseTo(
+    expect(scheduled?.deletionScheduledAt?.getTime()).toBeCloseTo(
       daysFromNow(30).getTime(),
       -5,
     )

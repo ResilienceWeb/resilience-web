@@ -153,7 +153,7 @@ describe('POST /api/listing/[id]/apply-edit', () => {
       where: { listingId: listing.id },
     })
     await prisma.listingPlacement.update({
-      where: { id: placement.id },
+      where: { id: placement?.id },
       data: { tags: { connect: { id: oldTag.id } } },
     })
 
@@ -163,7 +163,7 @@ describe('POST /api/listing/[id]/apply-edit', () => {
     await apply(listing.id, edit.id)
 
     const updated = await prisma.listingPlacement.findUnique({
-      where: { id: placement.id },
+      where: { id: placement?.id },
       include: { tags: true },
     })
     expect(updated?.tags.map((t) => t.label)).toEqual(['New'])
@@ -199,7 +199,7 @@ describe('POST /api/listing/[id]/apply-edit', () => {
       where: { listingId: listing.id },
     })
     await prisma.listingPlacement.update({
-      where: { id: placement.id },
+      where: { id: placement?.id },
       data: { tags: { connect: { id: tag.id } } },
     })
 
@@ -207,7 +207,7 @@ describe('POST /api/listing/[id]/apply-edit', () => {
     await apply(listing.id, edit.id)
 
     const updated = await prisma.listingPlacement.findUnique({
-      where: { id: placement.id },
+      where: { id: placement?.id },
       include: { tags: true },
     })
     expect(updated?.tags.map((t) => t.label)).toEqual(['Volunteer-run'])
@@ -338,6 +338,27 @@ describe('POST /api/listing/[id]/apply-edit authorization', () => {
     signInAs({ id: admin.id, email: admin.email, role: 'admin' })
 
     expect((await apply(listing.id, edit.id)).status).toBe(200)
+  })
+
+  it("refuses to apply an edit to a listing it wasn't proposed for", async () => {
+    const { listing } = await pendingEdit()
+    const otherWeb = await createWeb({ slug: 'cambridge' })
+    const { user } = await createUserWithWebAccess(otherWeb.id, WebRole.OWNER)
+    const ownListing = await createListing(otherWeb.id)
+    const ownEdit = await createListingEdit(
+      otherWeb.id,
+      ownListing.id,
+      user.id,
+      { title: 'Not theirs to change' },
+    )
+    signInAs({ id: user.id, email: user.email })
+
+    expect((await apply(listing.id, ownEdit.id)).status).toBe(404)
+    expect(await titleOf(listing.id)).toBe('Food Hub')
+    expect(
+      (await prisma.listingEdit.findUnique({ where: { id: ownEdit.id } }))
+        ?.accepted,
+    ).toBe(false)
   })
 
   it('rejects an editor whose web has since been soft-deleted', async () => {

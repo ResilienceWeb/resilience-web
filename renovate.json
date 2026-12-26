@@ -90,6 +90,12 @@
       "groupName": "backend and services"
     },
     {
+      "description": "react-query is a dependency and its devtools a devDependency, so the catch-alls split them, but each devtools release peers on the matching react-query and npm fails with ERESOLVE",
+      "matchSourceUrls": ["https://github.com/TanStack/query"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "TanStack Query"
+    },
+    {
       "matchManagers": ["github-actions", "docker-compose"],
       "groupName": "CI and Docker"
     },

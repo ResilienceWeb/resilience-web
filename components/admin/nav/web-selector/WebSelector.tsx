@@ -67,12 +67,13 @@ const WebSelector = () => {
   // (they can view any web); non-admins are reset to their first web if the
   // current selection isn't one they have access to.
   useEffect(() => {
-    if (isLoadingAllowedWebs || webOptions.length === 0) {
+    const [firstWeb] = webOptions
+    if (isLoadingAllowedWebs || !firstWeb) {
       return
     }
 
     if (!selectedWebSlug) {
-      setSelectedWebSlug(webOptions[0].value)
+      setSelectedWebSlug(firstWeb.value)
       return
     }
 
@@ -82,7 +83,7 @@ const WebSelector = () => {
 
     const isSelectionValid = webOptions.some((o) => o.value === selectedWebSlug)
     if (!isSelectionValid) {
-      setSelectedWebSlug(webOptions[0].value)
+      setSelectedWebSlug(firstWeb.value)
     }
   }, [
     webOptions,
@@ -105,10 +106,9 @@ const WebSelector = () => {
   }
 
   // A single web and no admin powers: nothing to switch between.
-  if (webOptions.length === 1 && !impersonatedOption && !isAdmin) {
-    return (
-      <p className="text-lg font-bold text-gray-700">{webOptions[0].label}</p>
-    )
+  const [onlyWeb, ...otherWebs] = webOptions
+  if (onlyWeb && otherWebs.length === 0 && !impersonatedOption && !isAdmin) {
+    return <p className="text-lg font-bold text-gray-700">{onlyWeb.label}</p>
   }
 
   if (

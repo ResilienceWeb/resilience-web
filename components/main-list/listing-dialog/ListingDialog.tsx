@@ -30,6 +30,16 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from '@components/ui/tooltip'
 import useWebDescriptions from '@hooks/webs/useWebDescriptions'
 
+// Only the Transition web's tags have a colour of their own.
+type TransitionTag = {
+  id: number
+  label: string
+  icon?: string | null
+  color?: string
+}
+
+type ListingLink<Kind extends string> = Record<Kind | 'url', string>
+
 interface DialogProps {
   webSlug: string
   isOpen: boolean
@@ -76,14 +86,14 @@ const ListingDialog = ({
   const socialLinks = (
     <div className="mt-2 flex items-center gap-2">
       {item.socials &&
-        item.socials.map((social, index) => {
+        item.socials.map((social: ListingLink<'platform'>, index: number) => {
           const config = socialIconStyles[social.platform.toLowerCase()]
 
           const Icon = socialMediaPlatforms.find(
             (p) => p.id === social.platform.toLowerCase(),
           )?.icon
 
-          if (!Icon) {
+          if (!Icon || !config) {
             return null
           }
 
@@ -219,36 +229,38 @@ const ListingDialog = ({
 
           {item.actions && item.actions.length > 0 && (
             <div className="mb-4 flex flex-wrap gap-2">
-              {item.actions.map((action, index) => {
-                const config = actionIconStyles[action.type.toLowerCase()]
-                const actionConfig = actionTypes.find(
-                  (a) => a.id === action.type.toLowerCase(),
-                )
+              {item.actions.map(
+                (action: ListingLink<'type'>, index: number) => {
+                  const config = actionIconStyles[action.type.toLowerCase()]
+                  const actionConfig = actionTypes.find(
+                    (a) => a.id === action.type.toLowerCase(),
+                  )
 
-                if (!actionConfig) {
-                  return null
-                }
+                  if (!actionConfig || !config) {
+                    return null
+                  }
 
-                const Icon = actionConfig.icon
+                  const Icon = actionConfig.icon
 
-                return (
-                  <a
-                    key={`action-${index}`}
-                    href={action.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`group inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium transition-all ${config.bgClass} ${config.textClass} ring-1 ${config.ringClass} ${config.hoverBgClass} ${config.hoverTextClass} ${config.hoverRingClass}`}
-                  >
-                    <Icon className="h-4 w-4" />
-                    <span>{actionConfig.label}</span>
-                  </a>
-                )
-              })}
+                  return (
+                    <a
+                      key={`action-${index}`}
+                      href={action.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`group inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium transition-all ${config.bgClass} ${config.textClass} ring-1 ${config.ringClass} ${config.hoverBgClass} ${config.hoverTextClass} ${config.hoverRingClass}`}
+                    >
+                      <Icon className="h-4 w-4" />
+                      <span>{actionConfig.label}</span>
+                    </a>
+                  )
+                },
+              )}
             </div>
           )}
 
           <div className="mt-4 flex flex-wrap justify-end gap-1">
-            {item.tags?.map((tag) => {
+            {item.tags?.map((tag: TransitionTag) => {
               const urlEncodedTag = encodeURIComponent(tag.label).replace(
                 /%20/g,
                 '+',

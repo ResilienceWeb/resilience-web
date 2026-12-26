@@ -5,7 +5,9 @@ import { HiArrowLeft } from 'react-icons/hi'
 import { PiInfoBold } from 'react-icons/pi'
 import NextLink from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
+import type { ListingFormData } from '@/lib/listing-form/schema'
 import { toast } from 'sonner'
+import { errorMessage } from '@helpers/errorMessage'
 import ListingForm from '@components/admin/listing-form'
 import { Alert, AlertTitle } from '@components/ui/alert'
 import { Button } from '@components/ui/button'
@@ -16,8 +18,12 @@ import useListingEdits from '@hooks/listings/useListingEdits'
 import useUpdateListing from '@hooks/listings/useUpdateListing'
 import { useAppContext } from '@store/hooks'
 
-export default function ListingPage({ params }) {
-  const { slug } = use<{ slug: string }>(params)
+export default function ListingPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>
+}) {
+  const { slug } = use(params)
   const router = useRouter()
   const searchParams = useSearchParams()
   const { categories } = useCategories()
@@ -45,7 +51,7 @@ export default function ListingPage({ params }) {
     }
   }
 
-  const handleSubmit = async (data) => {
+  const handleSubmit = async (data: ListingFormData) => {
     if (data.id) {
       if (data.pending) {
         data.isApprovingProposedListing = true
@@ -53,7 +59,7 @@ export default function ListingPage({ params }) {
       try {
         await updateListing(data)
       } catch (error) {
-        toast.error(`Unable to update listing: ${error.message}`)
+        toast.error(`Unable to update listing: ${errorMessage(error)}`)
         return
       }
     }
@@ -138,9 +144,11 @@ export default function ListingPage({ params }) {
                   pending state. Check through the information below, and if
                   everything looks okay click <strong>Approve</strong>.
                 </p>
-                <p>
-                  Proposed by <strong>{listing.proposer.email}</strong>
-                </p>
+                {listing.proposer && (
+                  <p>
+                    Proposed by <strong>{listing.proposer.email}</strong>
+                  </p>
+                )}
               </div>
             </div>
           )}

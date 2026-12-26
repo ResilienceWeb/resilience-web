@@ -21,14 +21,18 @@ import { Badge } from '@components/ui/badge'
 import { Button } from '@components/ui/button'
 import { Spinner } from '@components/ui/spinner'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@components/ui/tabs'
+import useWebAccessForWeb from '@hooks/web-access/useWebAccessForWeb'
 import useDeleteWeb from '@hooks/webs/useDeleteWeb'
 import usePublishWeb from '@hooks/webs/usePublishWeb'
 import useUnpublishWeb from '@hooks/webs/useUnpublishWeb'
 import useWeb from '@hooks/webs/useWeb'
 import { useAppContext } from '@store/hooks'
 
-export default function WebDashboardPage({ params }) {
-  // @ts-ignore
+export default function WebDashboardPage({
+  params,
+}: {
+  params: Promise<{ webSlug: string }>
+}) {
   const { webSlug } = use(params)
   const router = useRouter()
   const { setSelectedWebSlug } = useAppContext()
@@ -36,6 +40,7 @@ export default function WebDashboardPage({ params }) {
     webSlug,
     withAdminInfo: true,
   })
+  const { invites } = useWebAccessForWeb(webSlug)
   const { mutate: publishWeb, isPending: isPublishingWeb } =
     usePublishWeb(webSlug)
   const { mutate: unpublishWeb, isPending: isUnpublishingWeb } =
@@ -70,14 +75,8 @@ export default function WebDashboardPage({ params }) {
       return []
     }
 
-    // Extract unique emails from listings
-    const emails = web.listings
-      .map((listing) => listing.email)
-      .filter(Boolean) // Remove null/undefined values
-      .filter((email, index, self) => self.indexOf(email) === index) // Remove duplicates
-      .toSorted((a, b) => a.localeCompare(b)) // Sort alphabetically
-
-    return emails
+    const emails = web.listings.flatMap(({ email }) => (email ? [email] : []))
+    return [...new Set(emails)].toSorted((a, b) => a.localeCompare(b))
   })()
 
   const listingStats = (() => {
@@ -124,7 +123,7 @@ export default function WebDashboardPage({ params }) {
     setIsDeleteDialogOpen(false)
   }
 
-  if (isLoadingWeb) {
+  if (isLoadingWeb || !web) {
     return <Spinner />
   }
 
@@ -253,11 +252,12 @@ export default function WebDashboardPage({ params }) {
             <WebFeatures key={web.id} web={web} />
           </div>
 
-          {web.webAccess?.length > 0 && (
+          {(!!web.webAccess?.length || invites?.length > 0) && (
             <div className="mt-4 flex flex-col gap-2">
               <h2 className="text-lg font-bold">Team</h2>
               <WebAccessTable
-                webAccess={web.webAccess}
+                webAccess={web.webAccess ?? []}
+                invites={invites}
                 webId={web.id}
                 isInAdminSection
               />

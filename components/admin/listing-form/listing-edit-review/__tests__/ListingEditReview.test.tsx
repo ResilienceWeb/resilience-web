@@ -2,6 +2,7 @@ import { listing, type ListingFixtureOverrides } from '@/test/fixtures/listing'
 import { recordRequests } from '@/test/msw/handlers'
 import { server } from '@/test/msw/server'
 import { router } from '@/test/next-navigation'
+import { present } from '@/test/present'
 import { renderPage } from '@/test/render'
 import { screen, waitFor, within } from '@testing-library/react'
 import { http } from 'msw'
@@ -55,7 +56,7 @@ function renderReview(editedListing: Listing, { onAccept = vi.fn() } = {}) {
 
 /** A field's section, found by the heading the review gives it. */
 const section = (label: string) =>
-  screen.getByRole('heading', { name: label }).parentElement
+  present(screen.getByRole('heading', { name: label }).parentElement)
 
 describe('the suggested-edit review', () => {
   it('shows the old and the new wording side by side', () => {
@@ -114,8 +115,8 @@ describe('the suggested-edit review', () => {
     )
 
     const description = section('Description')
-    expect(description.querySelector('script')).toBeNull()
-    expect(description.querySelector('[onerror]')).toBeNull()
+    expect(description?.querySelector('script')).toBeNull()
+    expect(description?.querySelector('[onerror]')).toBeNull()
   })
 
   it('leaves out the fields the suggestion does not touch', () => {
@@ -224,10 +225,10 @@ describe('deciding on a suggested edit', () => {
     await user.click(screen.getByRole('button', { name: 'Reject' }))
 
     await waitFor(() => expect(rejected.calls).toHaveLength(1))
-    expect(rejected.calls[0].url.pathname).toBe(
+    expect(rejected.calls[0]?.url.pathname).toBe(
       '/api/listings/bike-kitchen/edit',
     )
-    expect(rejected.calls[0].url.searchParams.get('web')).toBe('bristol')
+    expect(rejected.calls[0]?.url.searchParams.get('web')).toBe('bristol')
     expect(onAccept).not.toHaveBeenCalled()
     expect(router.back).toHaveBeenCalled()
   })

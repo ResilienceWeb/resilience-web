@@ -20,7 +20,7 @@ type RenderedEmail = {
   subject: string
   html: string
   text: string
-  replyTo: string
+  replyTo?: string
 }
 
 const renderEmail = async (email: ReactElement) => ({

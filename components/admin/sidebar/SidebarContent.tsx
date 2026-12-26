@@ -1,6 +1,6 @@
 'use client'
 
-import type { ReactElement } from 'react'
+import type { ComponentProps, ReactElement } from 'react'
 import { BiCategory } from 'react-icons/bi'
 import { GrAnnounce, GrOverview } from 'react-icons/gr'
 import {
@@ -15,6 +15,7 @@ import {
   HiChartPie,
   HiBell,
   HiOutlineFlag,
+  HiOutlineInbox,
 } from 'react-icons/hi'
 import { LuBook, LuUserRoundSearch } from 'react-icons/lu'
 import Image from 'next/image'
@@ -24,6 +25,8 @@ import { useLocalStorage } from 'usehooks-ts'
 import { useSession } from '@auth-client'
 import { isFeatureEnabled, FEATURES } from '@helpers/features'
 import DonateButton from '@components/donate-button'
+import useListingReports from '@hooks/listings/useListingReports'
+import useListings from '@hooks/listings/useListings'
 import useCanEditWeb from '@hooks/web-access/useCanEditWeb'
 import useIsOwnerOfWeb from '@hooks/web-access/useIsOwnerOfWeb'
 import useWeb from '@hooks/webs/useWeb'
@@ -37,6 +40,8 @@ interface NavLinkItem {
   label: string | ReactElement
   href: string
   external?: boolean
+  /** How many things are waiting for the team; left out while unknown. */
+  count?: number
 }
 
 interface NavGroup {
@@ -58,6 +63,7 @@ const NavItem = ({
   href,
   tourId,
   external,
+  count,
   closeMenu,
 }: NavItemProps) => {
   const pathname = usePathname()
@@ -84,6 +90,17 @@ const NavItem = ({
       >
         <span className={`text-lg ${iconColor}`}>{icon}</span>
         <span>{label}</span>
+        {count !== undefined && (
+          <span
+            className={`ml-auto rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums ${
+              count > 0
+                ? 'bg-amber-100 text-amber-800'
+                : 'bg-gray-100 text-gray-600'
+            }`}
+          >
+            {count}
+          </span>
+        )}
       </button>
     </Link>
   )
@@ -131,12 +148,31 @@ const SectionLabel = ({
   )
 }
 
-export default function SidebarContent({ closeMenu, ...rest }) {
+export default function SidebarContent({
+  closeMenu,
+  ...rest
+}: { closeMenu: () => void } & ComponentProps<'div'>) {
   const { data: session } = useSession()
-  const canEditWeb = useCanEditWeb()
+  const { canEdit, isPending: isCheckingAccess } = useCanEditWeb()
+  // Nearly everyone here can edit, so the links show until the check says
+  // otherwise rather than appearing late and shifting the menu.
+  const canEditWeb = canEdit || isCheckingAccess
   const { isOwner } = useIsOwnerOfWeb()
   const { selectedWebId, selectedWebSlug } = useAppContext()
   const { web } = useWeb({ webSlug: selectedWebSlug, withAdminInfo: true })
+  const { listings } = useListings()
+  // Waits for the check itself: reports are refused to anyone who can't edit.
+  const { reports } = useListingReports(canEdit ? selectedWebSlug : undefined)
+  // Each listing carries its unreviewed edits, so they need no extra request.
+  const suggestionsCount = listings?.reduce(
+    (total, listing) =>
+      total + (listing.pending ? 1 : 0) + listing.edits.length,
+    0,
+  )
+  const openReportsCount = reports?.filter(
+    (report) => report.status === 'OPEN',
+  ).length
+
   const isAnalyticsEnabled = isFeatureEnabled(
     FEATURES.showAnalytics,
     web?.features ?? [],
@@ -169,6 +205,13 @@ export default function SidebarContent({ closeMenu, ...rest }) {
   }
   if (selectedWebId && canEditWeb) {
     contentItems.push({
+      label: 'Suggestions',
+      href: '/admin/listing-edits',
+      icon: <HiOutlineInbox />,
+      iconColor: 'text-amber-500',
+      count: suggestionsCount,
+    })
+    contentItems.push({
       label: 'Categories & Tags',
       href: '/admin/categories',
       icon: <BiCategory />,
@@ -182,6 +225,7 @@ export default function SidebarContent({ closeMenu, ...rest }) {
       href: '/admin/reports',
       icon: <HiOutlineFlag />,
       iconColor: 'text-red-500',
+      count: openReportsCount,
     })
   }
   if (contentItems.length > 0) {
@@ -347,6 +391,7 @@ export default function SidebarContent({ closeMenu, ...rest }) {
                       icon={link.icon}
                       iconColor={link.iconColor}
                       external={link.external}
+                      count={link.count}
                       closeMenu={closeMenu}
                     />
                   ))}

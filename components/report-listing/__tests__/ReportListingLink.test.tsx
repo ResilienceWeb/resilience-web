@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { recordRequests } from '@/test/msw/handlers'
 import { server } from '@/test/msw/server'
 import { renderPage } from '@/test/render'
@@ -9,7 +10,7 @@ import ReportListingLink from '../ReportListingLink.tsx'
 // Google's script can't load here; the token it would hand back is all the
 // form needs from it.
 vi.mock('next-recaptcha-v3', () => ({
-  ReCaptchaProvider: ({ children }) => children,
+  ReCaptchaProvider: ({ children }: { children: ReactNode }) => children,
   useReCaptcha: () => ({ executeRecaptcha: () => Promise.resolve('token') }),
 }))
 
@@ -38,8 +39,8 @@ describe('reporting a listing', () => {
     await user.click(screen.getByRole('button', { name: 'Send report' }))
 
     await waitFor(() => expect(reported.calls).toHaveLength(1))
-    expect(reported.calls[0].url.pathname).toBe('/api/webs/bristol/reports')
-    expect(reported.calls[0].body).toMatchObject({
+    expect(reported.calls[0]?.url.pathname).toBe('/api/webs/bristol/reports')
+    expect(reported.calls[0]?.body).toMatchObject({
       listing: 'bike-kitchen',
       reason: 'NO_LONGER_RUNNING',
       details: 'Closed in the summer',

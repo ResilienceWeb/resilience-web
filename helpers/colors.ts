@@ -14,6 +14,12 @@ function parseHex(hex: string): Rgb | null {
   return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16)) as Rgb
 }
 
+/** A category colour as it is stored: six hex digits, without a '#'. */
+export const isCategoryColor = (value: unknown): value is string =>
+  typeof value === 'string' && /^[0-9a-f]{6}$/i.test(value)
+
+export const isHexColor = (color: string) => parseHex(color) !== null
+
 /** The colour as a CSS `rgba()` value, or unchanged if it isn't a hex colour. */
 export function withAlpha(hex: string, alpha: number): string {
   const rgb = parseHex(hex)
@@ -22,11 +28,11 @@ export function withAlpha(hex: string, alpha: number): string {
 
 // WCAG 2 relative luminance.
 function luminance([r, g, b]: Rgb): number {
-  const [R, G, B] = [r, g, b].map((channel) => {
+  const linear = (channel: number) => {
     const c = channel / 255
     return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
-  })
-  return 0.2126 * R + 0.7152 * G + 0.0722 * B
+  }
+  return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b)
 }
 
 export function contrastRatio(hex1: string, hex2: string): number | null {
@@ -35,10 +41,12 @@ export function contrastRatio(hex1: string, hex2: string): number | null {
   if (!rgb1 || !rgb2) {
     return null
   }
-  const [lighter, darker] = [luminance(rgb1), luminance(rgb2)].toSorted(
-    (a, b) => b - a,
+  const luminance1 = luminance(rgb1)
+  const luminance2 = luminance(rgb2)
+  return (
+    (Math.max(luminance1, luminance2) + 0.05) /
+    (Math.min(luminance1, luminance2) + 0.05)
   )
-  return (lighter + 0.05) / (darker + 0.05)
 }
 
 export const selectMoreAccessibleColor = (
@@ -52,7 +60,7 @@ export const selectMoreAccessibleColor = (
   return contrast1 > contrast2 ? color1Hex : color2Hex
 }
 
-export function hasAlpha(imgEl) {
+export function hasAlpha(imgEl: HTMLImageElement) {
   const canvas = document.createElement('canvas')
   const context = canvas.getContext && canvas.getContext('2d')
 
@@ -71,7 +79,7 @@ export function hasAlpha(imgEl) {
     const data = context.getImageData(0, 0, width, height).data
     let hasAlphaPixels = false
     for (let i = 3, n = data.length; i < n; i += 4) {
-      if (data[i] < 255) {
+      if ((data[i] ?? 255) < 255) {
         hasAlphaPixels = true
         break
       }

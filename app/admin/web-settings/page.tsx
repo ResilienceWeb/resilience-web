@@ -92,7 +92,11 @@ type WebSettingsForm = z.infer<typeof webSettingsSchema>
 
 const EMPTY_RELATED_WEBS: MultiSelectOption[] = []
 
-function WebsSelect({ selectedWebSlug }: { selectedWebSlug: string }) {
+function WebsSelect({
+  selectedWebSlug,
+}: {
+  selectedWebSlug: string | undefined
+}) {
   const { webs, isPending } = useWebs()
   const { control, setValue } = useFormContext<WebSettingsForm>()
 
@@ -132,7 +136,7 @@ function WebsSelect({ selectedWebSlug }: { selectedWebSlug: string }) {
             <FormControl>
               <MultiSelect
                 options={options}
-                value={currentWebs as MultiSelectOption[]}
+                value={currentWebs}
                 placeholder="Select related webs..."
                 onChange={handleChange}
               />
@@ -363,8 +367,8 @@ export default function WebSettingsPage() {
               <div>
                 <FormLabel className="font-semibold">Location</FormLabel>
                 <SetLocationMap
-                  latitude={webData?.location?.latitude}
-                  longitude={webData?.location?.longitude}
+                  latitude={webData?.location?.latitude ?? undefined}
+                  longitude={webData?.location?.longitude ?? undefined}
                   locationDescription={webData?.location?.description}
                 />
               </div>

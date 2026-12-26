@@ -28,6 +28,7 @@ import {
   createClusterIcon,
   createRelatedWebIcon,
   escapeHtml,
+  markerColorOrDefault,
 } from '@helpers/map'
 import Item from '@components/main-list/item'
 import { Button } from '@components/ui/button'
@@ -69,11 +70,12 @@ function descriptionExcerpt(html: string): string {
 }
 
 function popupContent(
-  item,
+  item: ListingNodeType,
   description: string | undefined,
   webSlug: string,
 ): string {
   const excerpt = description ? descriptionExcerpt(description) : ''
+  const color = markerColorOrDefault(item.category?.color)
 
   return `
     <div class="flex flex-col gap-2 p-2">
@@ -81,12 +83,12 @@ function popupContent(
       ${excerpt ? `<p class="m-0 text-sm text-gray-600">${escapeHtml(excerpt)}</p>` : ''}
       ${
         item.category
-          ? `<div class="size-fit inline-flex items-center rounded-full px-2 py-1 text-xs font-medium" style="background-color: ${item.category.color}20; color: ${item.category.color}">
+          ? `<div class="size-fit inline-flex items-center rounded-full px-2 py-1 text-xs font-medium" style="background-color: ${color}20; color: ${color}">
           ${escapeHtml(item.category.label)}
         </div>`
           : ''
       }
-      <a href="${getWebUrl(webSlug)}/${item.slug}" class="text-sm text-blue-600 hover:underline">View details</a>
+      <a href="${escapeHtml(`${getWebUrl(webSlug)}/${item.slug}`)}" class="text-sm text-blue-600 hover:underline">View details</a>
     </div>
   `
 }
@@ -110,7 +112,7 @@ function MarkerClusterGroup({
       const { MarkerClusterGroup } = await import('leaflet.markercluster')
       if (cancelled) return
 
-      clusterGroup = new MarkerClusterGroup({
+      const group = new MarkerClusterGroup({
         chunkedLoading: true,
         spiderfyOnMaxZoom: true,
         showCoverageOnHover: false,
@@ -120,6 +122,7 @@ function MarkerClusterGroup({
         maxClusterRadius: 1,
         iconCreateFunction: createClusterIcon,
       })
+      clusterGroup = group
 
       items.forEach((item) => {
         // A category without an icon (e.g. on the Transition web) still gets
@@ -151,10 +154,10 @@ function MarkerClusterGroup({
             webSlug,
           ),
         )
-        clusterGroup.addLayer(marker)
+        group.addLayer(marker)
       })
 
-      map.addLayer(asLeafletLayer(clusterGroup))
+      map.addLayer(asLeafletLayer(group))
     }
 
     setupClusterGroup()

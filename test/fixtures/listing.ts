@@ -5,6 +5,7 @@
  * Tests name only the fields they are about; everything else is a plausible
  * default, so a test reads as the one thing it is checking.
  */
+import type { ListingListItem } from '@hooks/listings/useListings'
 
 export interface CategoryFixture {
   id: number
@@ -24,11 +25,11 @@ export interface ListingFixtureOverrides {
   image?: string | null
   socials?: { platform: string; url: string }[]
   actions?: { type: string; url: string }[]
-  tags?: { id: number; label: string }[]
+  tags?: { id: number; label: string; icon?: string | null }[]
   location?: {
     latitude?: number
     longitude?: number
-    description?: string
+    description?: string | null
     noPhysicalLocation?: boolean
   } | null
   /** Set by the admin table's star; a date in the future means featured. */
@@ -56,7 +57,9 @@ const DEFAULT_CATEGORY: CategoryFixture = {
  * JSON — dates as strings, relations trimmed to what the screen needs — which
  * is what this builds, so it is handed over as a `Listing` at the boundary.
  */
-export function listing(overrides: ListingFixtureOverrides = {}): Listing {
+export function listing(
+  overrides: ListingFixtureOverrides = {},
+): ListingListItem {
   const title = overrides.title ?? 'Bike Kitchen'
 
   return {
@@ -80,7 +83,7 @@ export function listing(overrides: ListingFixtureOverrides = {}): Listing {
     sharedWith: [],
     ...overrides,
     category: { ...DEFAULT_CATEGORY, ...overrides.category },
-  } as unknown as Listing
+  } as unknown as ListingListItem
 }
 
 function slugify(title: string) {

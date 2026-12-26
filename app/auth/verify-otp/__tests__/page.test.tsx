@@ -99,7 +99,7 @@ describe('finishing a signup', () => {
     await user.keyboard('123456')
 
     await waitFor(() => expect(updated.calls).toHaveLength(1))
-    expect(updated.calls[0].body).toEqual({
+    expect(updated.calls[0]?.body).toEqual({
       name: 'Sam',
       referralSource: 'A friend at the food bank',
     })
@@ -116,7 +116,7 @@ describe('finishing a signup', () => {
     await user.keyboard('123456')
 
     await waitFor(() => expect(updated.calls).toHaveLength(1))
-    expect(updated.calls[0].body).toEqual({ referralSource: 'Instagram' })
+    expect(updated.calls[0]?.body).toEqual({ referralSource: 'Instagram' })
   })
 
   it('leaves the account alone when nothing was given at signup', async () => {

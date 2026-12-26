@@ -1,5 +1,8 @@
-import { memo, useState, useEffect, useRef } from 'react'
-import ForceGraph2D, { type ForceGraphMethods } from 'react-force-graph-2d'
+import { type RefObject, memo, useState, useEffect, useRef } from 'react'
+import ForceGraph2D, {
+  type ForceGraphMethods,
+  type LinkObject,
+} from 'react-force-graph-2d'
 import { BsArrowsFullscreen } from 'react-icons/bs'
 import Head from 'next/head'
 import { useRouter } from 'next/navigation'
@@ -32,14 +35,12 @@ type NodeType = {
 }
 
 type LinkType = {
-  source: string | number
-  target: string | number
   dashes?: boolean
 }
 
 type GraphData = {
   nodes: NodeType[]
-  links: LinkType[]
+  links: LinkObject<NodeType, LinkType>[]
 }
 
 // Central node pill dimensions (used for drawing and pointer area)
@@ -117,13 +118,34 @@ function wrapLabel(
   return lines
 }
 
-const Network = ({ data, selectedId, setSelectedId, webId, webSlug }) => {
+type NetworkProps = {
+  data?: {
+    nodes: NodeType[]
+    edges: {
+      from: string | number
+      to: string | number
+      dashes?: boolean
+    }[]
+  }
+  selectedId: string | number | null
+  setSelectedId: (id: string | number | null) => void
+  webId: number
+  webSlug: string
+}
+
+const Network = ({
+  data,
+  selectedId,
+  setSelectedId,
+  webId,
+  webSlug,
+}: NetworkProps) => {
   const router = useRouter()
   const [isFullScreen, setIsFullScreen] = useState(false)
   const canFullScreen = useCanFullScreen()
   const [hoveredNode, setHoveredNode] = useState<NodeType | null>(null)
   const graphRef = useRef<HTMLDivElement>(null)
-  const fgRef = useRef<ForceGraphMethods<NodeType, LinkType>>(null)
+  const fgRef = useRef<ForceGraphMethods<NodeType, LinkType>>(undefined)
   const logoImageRef = useRef<HTMLImageElement | null>(null)
   const [_logoLoaded, setLogoLoaded] = useState(false)
   const dragStartPosRef = useRef<{ x: number; y: number } | null>(null)
@@ -136,7 +158,10 @@ const Network = ({ data, selectedId, setSelectedId, webId, webSlug }) => {
     null,
   )
 
-  const { width = 0, height = 0 } = useResizeObserver({ ref: graphRef })
+  const { width = 0, height = 0 } = useResizeObserver({
+    // Its types predate React 19's nullable refs; it waits for the element.
+    ref: graphRef as RefObject<HTMLDivElement>,
+  })
 
   // Derive isOpen from selectedId to avoid useEffect/setState pattern
   const isOpen = Boolean(selectedId)
@@ -168,7 +193,7 @@ const Network = ({ data, selectedId, setSelectedId, webId, webSlug }) => {
 
     // Transform edges to links (react-force-graph uses source/target instead of from/to)
     // Filter out links that reference non-existent nodes
-    const links: LinkType[] = data.edges
+    const links: GraphData['links'] = data.edges
       .filter((edge) => {
         const sourceExists = nodeIds.has(edge.from)
         const targetExists = nodeIds.has(edge.to)
@@ -260,11 +285,11 @@ const Network = ({ data, selectedId, setSelectedId, webId, webSlug }) => {
   // touch is often interpreted as a pan, which suppresses the click. We detect
   // taps ourselves and hit-test the tapped node against the graph coordinates.
   const handleTouchStart = (e: React.TouchEvent) => {
-    if (e.touches.length !== 1) {
+    const touch = e.touches[0]
+    if (!touch || e.touches.length !== 1) {
       touchStartRef.current = null
       return
     }
-    const touch = e.touches[0]
     touchStartRef.current = {
       x: touch.clientX,
       y: touch.clientY,
@@ -626,13 +651,15 @@ const Network = ({ data, selectedId, setSelectedId, webId, webSlug }) => {
 
   // Custom link rendering for dashed lines
   const linkCanvasObject = (
-    link: LinkType & { source: NodeType; target: NodeType },
+    link: LinkObject<NodeType, LinkType>,
     ctx: CanvasRenderingContext2D,
   ) => {
     const start = link.source
     const end = link.target
 
-    if (!start?.x || !start?.y || !end?.x || !end?.y) return
+    // The layout swaps the ids for the nodes themselves once it has run.
+    if (typeof start !== 'object' || typeof end !== 'object') return
+    if (!start.x || !start.y || !end.x || !end.y) return
 
     ctx.beginPath()
     ctx.moveTo(start.x, start.y)
@@ -692,7 +719,7 @@ const Network = ({ data, selectedId, setSelectedId, webId, webSlug }) => {
         // Only apply to category nodes
         return node.group === 'category' ? 0.3 : 0
       })
-      fgRef.current.d3Force('radial', radial as any)
+      fgRef.current.d3Force('radial', radial)
       // Reheat simulation to apply new forces
       fgRef.current.d3ReheatSimulation()
     }
@@ -737,7 +764,7 @@ const Network = ({ data, selectedId, setSelectedId, webId, webSlug }) => {
             {isFullScreen ? 'Exit Fullscreen' : 'Enter Fullscreen'}
           </Button>
         )}
-        <ForceGraph2D
+        <ForceGraph2D<NodeType, LinkType>
           ref={fgRef}
           graphData={graphData}
           width={width}

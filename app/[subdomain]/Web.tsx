@@ -1,6 +1,13 @@
 'use client'
 
-import { Suspense, use, useEffect, memo, useState } from 'react'
+import {
+  type ChangeEvent,
+  Suspense,
+  use,
+  useEffect,
+  memo,
+  useState,
+} from 'react'
 import { HiOutlineShare } from 'react-icons/hi'
 import dynamic from 'next/dynamic'
 import NextLink from 'next/link'
@@ -60,7 +67,7 @@ export type RelatedWeb = {
   }
 }
 
-export type WebCategory = { label: string; color: string; icon: string }
+export type WebCategory = { label: string; color: string; icon?: string }
 export type WebTag = { id: number; label: string; icon?: string | null }
 
 type Props = {
@@ -73,9 +80,9 @@ type Props = {
   features: any
   webId: number
   webName: string
-  webDescription?: string
+  webDescription?: string | null
   webIsPublished: boolean
-  webContactEmail?: string
+  webContactEmail?: string | null
   isTransitionMode?: boolean
   webSlug: string
   relatedWebs?: RelatedWeb[]
@@ -151,7 +158,8 @@ const Web = ({
   const [searchTermValue] = useDebounceValue(searchTerm, 500)
   // Until they arrive, a search matches on titles alone.
   const { descriptions } = useWebDescriptions(webSlug, Boolean(searchTermValue))
-  const handleSearchTermChange = (event) => setSearchTerm(event.target.value)
+  const handleSearchTermChange = (event: ChangeEvent<HTMLInputElement>) =>
+    setSearchTerm(event.target.value)
   const handleClearSearchTermValue = () => setSearchTerm('')
 
   const categories = (() => {
@@ -197,21 +205,21 @@ const Web = ({
     icon: tags.find((t) => t.label === tagLabel)?.icon,
   }))
 
-  const [selectedId, setSelectedId] = useState()
+  const [selectedId, setSelectedId] = useState<string | number | null>(null)
   // Frozen at mount, as in Item, so the featured check stays pure during render
   const [now] = useState(() => Date.now())
 
-  const handleCategorySelection = (value) => {
+  const handleCategorySelection = (value: { label: string }[]) => {
     const categoryLabels = value.map((c) => c.label)
     setCategoriesParam(categoryLabels)
   }
 
-  const handleTagSelection = (value) => {
+  const handleTagSelection = (value: { value: string }[]) => {
     const tagsLabels = value.map((t) => t.value)
     setTagsParam(tagsLabels)
   }
 
-  const handleVolunteerSwitchChange = (value) => {
+  const handleVolunteerSwitchChange = (value: boolean) => {
     setSelectedId(null)
     setIsVolunteer(value)
   }
@@ -237,10 +245,13 @@ const Web = ({
         )
     : []
 
-  const [filteredItems, filteredDescriptiveNodes] = (() => {
-    if (!data) return []
-    const isFeatured = (item) =>
-      Boolean(item.featured) && new Date(item.featured).getTime() > now
+  const [filteredItems, filteredDescriptiveNodes] = ((): [
+    any[],
+    ListingNodeType[],
+  ] => {
+    if (!data) return [[], []]
+    const isFeatured = (item: ListingNodeType) =>
+      item.featured != null && new Date(item.featured).getTime() > now
     let results: any[] = data?.nodes
       .filter(
         (item) =>
@@ -272,7 +283,7 @@ const Web = ({
 
     if (tagsParam.length > 0) {
       results = results.filter((item) => {
-        const itemTags = item.tags.map((c) => c.label)
+        const itemTags = item.tags.map((c: { label: string }) => c.label)
         return intersection([tagsParam, itemTags]).length > 0
       })
     }
@@ -308,7 +319,7 @@ const Web = ({
   })()
 
   const filteredNetworkData = {
-    edges: data?.edges,
+    edges: data?.edges ?? [],
     nodes: [...filteredItems, ...filteredDescriptiveNodes],
   }
 
@@ -461,7 +472,7 @@ const Web = ({
             categories={webCategories}
           />
         )}
-        {activeTab === 'events' && (
+        {activeTab === 'events' && events && (
           <Suspense fallback={<Spinner />}>
             <StreamedEvents events={events} webSlug={webSlug} />
           </Suspense>

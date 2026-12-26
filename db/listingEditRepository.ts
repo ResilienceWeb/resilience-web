@@ -50,7 +50,7 @@ export const getListingEdits = async (
           label: true,
         },
       },
-      user: true,
+      user: { select: { name: true, email: true } },
       location: true,
     },
   })
@@ -98,7 +98,7 @@ export const getListingEditsByWeb = async (
           label: true,
         },
       },
-      user: true,
+      user: { select: { name: true, email: true } },
       location: true,
       listing: {
         select: {

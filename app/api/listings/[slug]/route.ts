@@ -9,15 +9,10 @@ import deleteImage from '@helpers/deleteImage'
 import { sendEmail } from '@helpers/email'
 import { flattenListingPlacement } from '@helpers/flattenPlacement'
 import uploadImage from '@helpers/uploadImage'
+import { exclude } from '@helpers/utils'
 import ListingCreatedEmail from '@components/emails/ListingCreatedEmail'
 import ListingProposedAcceptedEmail from '@components/emails/ListingProposedAcceptedEmail'
 import { findTagsUsableInWeb } from '@db/tagRepository'
-
-function exclude(data, keys) {
-  return Object.fromEntries(
-    Object.entries(data).filter(([key]) => !keys.includes(key)),
-  )
-}
 
 export async function GET(
   request: NextRequest,
@@ -42,7 +37,7 @@ export async function GET(
       include: {
         socials: true,
         actions: true,
-        proposer: true,
+        proposer: { select: { email: true } },
         location: true,
         placements: {
           include: {
@@ -67,22 +62,26 @@ export async function GET(
       },
     })
 
-    if (!listingRaw) {
+    // Pick the placement matching the current web context so flattenListingPlacement
+    // hoists the right slug/category/tags onto the listing.
+    const matchingPlacement = listingRaw?.placements.find(
+      (p) => p.slug === slug && (!webSlug || p.web.slug === webSlug),
+    )
+    if (!listingRaw || !matchingPlacement) {
       return Response.json({ listing: null })
     }
 
-    // Pick the placement matching the current web context so flattenListingPlacement
-    // hoists the right slug/category/tags onto the listing.
-    const matchingPlacement = listingRaw.placements.find(
-      (p) => p.slug === slug && (!webSlug || p.web.slug === webSlug),
-    )
+    // Carries who proposed the listing, and answers for pending ones too.
+    const denied = await requireWebEditor(request, matchingPlacement.webId)
+    if (denied) return denied
+
     const otherPlacements = listingRaw.placements.filter(
-      (p) => p.id !== matchingPlacement?.id,
+      (p) => p.id !== matchingPlacement.id,
     )
 
     const flattened = flattenListingPlacement({
       ...listingRaw,
-      placements: matchingPlacement ? [matchingPlacement] : [],
+      placements: [matchingPlacement],
     })
 
     const listingWithoutRedundantFields = exclude(
@@ -129,7 +128,8 @@ async function resolvePlacementWebId(
   }
 
   if (requestedWebId === undefined) {
-    if (existing.placements.length !== 1) {
+    const [placement, ...others] = existing.placements
+    if (!placement || others.length > 0) {
       return {
         error: new Response(
           'Listing exists in multiple webs; webId is required to disambiguate',
@@ -137,7 +137,7 @@ async function resolvePlacementWebId(
         ),
       }
     }
-    return { webId: existing.placements[0].webId }
+    return { webId: placement.webId }
   }
 
   if (existing.placements.every((p) => p.webId !== requestedWebId)) {
@@ -149,7 +149,7 @@ async function resolvePlacementWebId(
   return { webId: requestedWebId }
 }
 
-export async function PUT(request) {
+export async function PUT(request: NextRequest) {
   try {
     const formData = await request.formData()
     const { data: form, error: invalid } = parseListingForm(formData)
@@ -254,7 +254,7 @@ export async function PUT(request) {
     let imageUrl: string | null = null
     if (image instanceof File) {
       // User is uploading a new image
-      const { image: oldImageKey } = await prisma.listing.findUnique({
+      const { image: oldImageKey } = await prisma.listing.findUniqueOrThrow({
         where: { id: listingId },
         select: {
           image: true,
@@ -267,7 +267,7 @@ export async function PUT(request) {
       }
     } else if (image === null) {
       // User explicitly removed the image
-      const { image: oldImageKey } = await prisma.listing.findUnique({
+      const { image: oldImageKey } = await prisma.listing.findUniqueOrThrow({
         where: { id: listingId },
         select: {
           image: true,
@@ -341,12 +341,12 @@ export async function PUT(request) {
       }),
     ])
 
-    const refreshed = await prisma.listing.findUnique({
+    const refreshed = await prisma.listing.findUniqueOrThrow({
       where: { id: listingId },
       include: {
         socials: true,
         actions: true,
-        proposer: true,
+        proposer: { select: { email: true } },
         location: {
           select: { latitude: true, longitude: true, description: true },
         },
@@ -376,16 +376,18 @@ export async function PUT(request) {
     const placement = refreshed.placements[0]
 
     if (form.isApprovingProposedListing && placement?.web) {
-      await sendEmail({
-        to: listing.proposer.email,
-        subject: `Your proposed listing ${listing.title} has been accepted`,
-        email: ListingProposedAcceptedEmail({
-          webTitle: placement.web.title,
-          listingTitle: listing.title,
-          listingSlug: placement.slug,
-          webSlug: placement.web.slug,
-        }),
-      })
+      if (listing.proposer?.email) {
+        await sendEmail({
+          to: listing.proposer.email,
+          subject: `Your proposed listing ${listing.title} has been accepted`,
+          email: ListingProposedAcceptedEmail({
+            webTitle: placement.web.title,
+            listingTitle: listing.title,
+            listingSlug: placement.slug,
+            webSlug: placement.web.slug,
+          }),
+        })
+      }
 
       if (listing.email && placement.web.contactEmail) {
         const listingUrl = `https://${placement.web.slug}.resilienceweb.org.uk/${placement.slug}`

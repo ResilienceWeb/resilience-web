@@ -114,7 +114,7 @@ describe('proposing a listing', () => {
     await submit(user)
 
     await waitFor(() => expect(proposed.calls).toHaveLength(1))
-    expect(proposed.calls[0].body).toMatchObject({
+    expect(proposed.calls[0]?.body).toMatchObject({
       title: 'Bike Kitchen',
       description: 'We fix bicycles together.',
       category: '4',

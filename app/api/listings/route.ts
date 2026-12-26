@@ -1,6 +1,10 @@
 import { revalidatePath } from 'next/cache'
 import type { NextRequest } from 'next/server'
-import { callerCanEditWeb, getCaller } from '@/lib/api-authorization'
+import {
+  callerCanEditWeb,
+  getCaller,
+  requireWebEditor,
+} from '@/lib/api-authorization'
 import { parseListingForm } from '@/lib/listing-form/parse'
 import { Prisma } from '@prisma-client'
 import * as Sentry from '@sentry/nextjs'
@@ -22,7 +26,20 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const placementWhere = { web: { slug: web, deletedAt: null } }
+    const selectedWeb = await prisma.web.findFirst({
+      where: { slug: web, deletedAt: null },
+      select: { id: true },
+    })
+    if (!selectedWeb) {
+      return Response.json({ listings: [] })
+    }
+
+    // Includes pending listings and the team's notes, which the public web page
+    // leaves out.
+    const denied = await requireWebEditor(request, selectedWeb.id)
+    if (denied) return denied
+
+    const placementWhere = { webId: selectedWeb.id }
 
     const listings = await prisma.listing.findMany({
       where: {
@@ -108,7 +125,7 @@ export async function GET(request: NextRequest) {
  * `pending=false`, so every field that decides whether a listing goes live comes
  * from the caller's rights over `webId`, never from the body.
  */
-export async function POST(request) {
+export async function POST(request: NextRequest) {
   try {
     const formData = await request.formData()
     const { data: form, error } = parseListingForm(formData)
@@ -268,7 +285,7 @@ export async function POST(request) {
 
       const listingProposedEmailComponent = ListingProposedAdminEmail({
         proposedListingTitle: listing.title,
-        proposerEmail: proposer?.email,
+        proposerEmail: proposer?.email ?? 'unknown',
         webTitle: `${selectedWeb.title}`,
         url: `${PROTOCOL}://${REMOTE_HOSTNAME}/admin`,
       })

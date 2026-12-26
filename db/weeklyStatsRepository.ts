@@ -99,10 +99,10 @@ export async function getWeeklyStats(since: Date) {
     webViews: webViews._sum.count ?? 0,
     listingViews: listingViews._sum.count ?? 0,
     listingActions: listingActions._sum.count ?? 0,
-    mostViewedWebs: mostViewed.map((row) => ({
-      ...mostViewedWebs.find((web) => web.id === row.webId),
-      views: row._sum.count ?? 0,
-    })),
+    mostViewedWebs: mostViewed.flatMap((row) => {
+      const web = mostViewedWebs.find((web) => web.id === row.webId)
+      return web ? [{ ...web, views: row._sum.count ?? 0 }] : []
+    }),
     totals: {
       webs: totalWebs,
       publishedWebs: totalPublishedWebs,

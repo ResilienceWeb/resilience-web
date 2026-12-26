@@ -1,10 +1,27 @@
+import type { Web, WebAccess, WebFeature } from '@prisma-client'
 import { useQuery } from '@tanstack/react-query'
 import { apiFetch } from '@helpers/api'
 
-async function fetchWebsRequest({ queryKey }) {
-  const [_key, { withAdminInfo }] = queryKey
-  const { data: webs } = await apiFetch(
-    `/api/webs?withListings=true&withAdminInfo=${withAdminInfo}`,
+type WebDates = 'createdAt' | 'updatedAt' | 'deletedAt' | 'deletionScheduledAt'
+
+/** A web as JSON carries it, with its dates as strings. */
+export type WebJson = Omit<Web, WebDates> & {
+  createdAt: string
+  updatedAt: string
+  deletionScheduledAt: string | null
+}
+
+export type WebListItem = Omit<WebJson, 'contactEmail'> & {
+  listings: { id: number; webId: number; updatedAt: string }[]
+  /** Only sent with `withAdminInfo`. */
+  features?: WebFeature[]
+  /** Only sent with `withAdminInfo`, to site admins. */
+  webAccess?: WebAccess[]
+}
+
+async function fetchWebsRequest(withAdminInfo: boolean) {
+  const { data: webs } = await apiFetch<{ data: WebListItem[] }>(
+    `/api/webs?withAdminInfo=${withAdminInfo}`,
   )
   return webs || []
 }
@@ -20,7 +37,7 @@ export default function useWebs({
     isError,
   } = useQuery({
     queryKey: ['webs', { withAdminInfo }],
-    queryFn: fetchWebsRequest,
+    queryFn: () => fetchWebsRequest(withAdminInfo),
     refetchOnWindowFocus: false,
     enabled,
   })

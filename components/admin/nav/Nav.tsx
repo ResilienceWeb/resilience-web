@@ -22,7 +22,7 @@ import NotificationsFeed from './NotificationsFeed'
 
 const WebSelector = dynamic(() => import('./web-selector'))
 
-const Nav = ({ onOpen }) => {
+const Nav = ({ onOpen }: { onOpen: () => void }) => {
   const { data: session } = useSession()
   const router = useRouter()
   const { selectedWebSlug } = useAppContext()

@@ -5,7 +5,8 @@ import { GET } from '../route'
 
 async function sitemapListings() {
   const response = await GET()
-  const { listings } = await response.json()
+  const { listings }: { listings: { slug: string; web: { slug: string } }[] } =
+    await response.json()
   return listings
     .map((l) => `${l.web.slug}/${l.slug}`)
     .toSorted((a, b) => a.localeCompare(b))

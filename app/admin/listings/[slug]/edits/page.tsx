@@ -14,8 +14,11 @@ import useListing from '@hooks/listings/useListing'
 import useListingEdits from '@hooks/listings/useListingEdits'
 import { useAppContext } from '@store/hooks'
 
-export default function ListingEditsPage({ params }) {
-  // @ts-ignore
+export default function ListingEditsPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>
+}) {
   const { slug } = use(params)
   const router = useRouter()
   const { selectedWebSlug } = useAppContext()
@@ -59,7 +62,13 @@ export default function ListingEditsPage({ params }) {
 
   // After accepting, the edit is gone from the cache; hold the spinner until the
   // redirect lands instead of flashing "No pending edits found".
-  if (!listing || isLoadingListing || isLoadingListingEdits || isSuccess) {
+  if (
+    !selectedWebSlug ||
+    !listing ||
+    isLoadingListing ||
+    isLoadingListingEdits ||
+    isSuccess
+  ) {
     return <Spinner />
   }
 

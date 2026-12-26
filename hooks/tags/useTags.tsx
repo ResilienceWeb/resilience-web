@@ -1,10 +1,9 @@
 import { useEffect } from 'react'
 import * as Sentry from '@sentry/nextjs'
-import { useQuery } from '@tanstack/react-query'
+import { skipToken, useQuery } from '@tanstack/react-query'
 import { useAppContext } from '@store/hooks'
 
-async function fetchTagsRequest({ queryKey }) {
-  const [_key, { webSlug }] = queryKey
+async function fetchTagsRequest(webSlug: string) {
   const response = await fetch(`/api/tags?web=${webSlug}`)
   // The route answers a failure with plain text, which would otherwise surface
   // as a JSON parse error, or as `tags` silently being undefined.
@@ -30,9 +29,8 @@ export default function useTags({
     error,
   } = useQuery<TagWithListings[]>({
     queryKey: ['tags', { webSlug }],
-    queryFn: fetchTagsRequest,
+    queryFn: webSlug ? () => fetchTagsRequest(webSlug) : skipToken,
     refetchOnWindowFocus: false,
-    enabled: webSlug !== undefined,
   })
 
   // Reported once the retries have run out, rather than once per attempt.

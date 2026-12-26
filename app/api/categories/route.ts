@@ -3,6 +3,7 @@ import type { NextRequest } from 'next/server'
 import { requireWebEditor } from '@/lib/api-authorization'
 import * as Sentry from '@sentry/nextjs'
 import prisma from '@prisma-rw'
+import { isCategoryColor } from '@helpers/colors'
 
 export async function GET(request: NextRequest) {
   try {
@@ -83,6 +84,10 @@ export async function POST(request: NextRequest) {
   const denied = await requireWebEditor(request, webId)
   if (denied) return denied
 
+  if (body.color && !isCategoryColor(body.color)) {
+    return Response.json({ error: 'Invalid color' }, { status: 400 })
+  }
+
   try {
     // Enumerated, not spread: `data: body` would let the caller set `webId`
     // past the check above, or reach other webs through `listings`.
@@ -102,7 +107,9 @@ export async function POST(request: NextRequest) {
       },
     })
 
-    revalidatePath(`/${category.web.slug}`)
+    if (category.web) {
+      revalidatePath(`/${category.web.slug}`)
+    }
 
     return Response.json({ data: category })
   } catch (e) {

@@ -19,7 +19,7 @@ export interface Caller {
   id: string
   email: string
   name?: string | null
-  role?: string
+  role?: string | null
 }
 
 export async function getCaller(request: NextRequest): Promise<Caller | null> {

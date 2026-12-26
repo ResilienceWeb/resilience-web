@@ -1,4 +1,5 @@
 import type { NextRequest } from 'next/server'
+import { getCaller } from '@/lib/api-authorization'
 import { sanitizeRichText } from '@/lib/sanitize-rich-text'
 import { Prisma } from '@prisma-client'
 import * as Sentry from '@sentry/nextjs'
@@ -54,12 +55,8 @@ const defaultCategories = [
 export async function GET(request: NextRequest) {
   try {
     const searchParams = request.nextUrl.searchParams
-    const withListingsParam = searchParams.get('withListings')
     const withAdminInfoParam = searchParams.get('withAdminInfo')
     const onlyPublishedParam = searchParams.get('published')
-    const withListings = withListingsParam
-      ? stringToBoolean(withListingsParam)
-      : false
     const withAdminInfo = withAdminInfoParam
       ? stringToBoolean(withAdminInfoParam)
       : false
@@ -67,26 +64,15 @@ export async function GET(request: NextRequest) {
       ? stringToBoolean(onlyPublishedParam)
       : false
 
+    const isAdmin =
+      withAdminInfo && (await getCaller(request))?.role === 'admin'
+
     const include = {
-      listings: {},
-      features: {},
-      webAccess: {},
+      // Ids only: the rest would name listings that are still pending.
+      listings: { select: { id: true, webId: true, updatedAt: true } },
+      features: true,
+      webAccess: isAdmin,
     } satisfies Prisma.WebInclude
-
-    if (withListings) {
-      include.listings = {
-        select: {
-          id: true,
-          webId: true,
-          updatedAt: true,
-        },
-      }
-    }
-
-    if (withAdminInfo) {
-      include.features = true
-      include.webAccess = true
-    }
 
     const webs = await prisma.web.findMany({
       where: {
@@ -98,6 +84,7 @@ export async function GET(request: NextRequest) {
           : {}),
       },
       include,
+      omit: { contactEmail: true },
     })
 
     return Response.json({ data: webs })
@@ -187,13 +174,16 @@ export async function POST(request: NextRequest) {
       email: webCreatedEmailComponent,
     })
 
-    await sendEmail({
-      to: REMOTE_HOSTNAME.includes('localhost')
-        ? process.env.RW_LOCAL_ADMIN_EMAIL
-        : 'info@resilienceweb.org.uk',
-      subject: `New web created 🎉: ${web.title}`,
-      email: webCreatedAdminEmailComponent,
-    })
+    const adminEmail = REMOTE_HOSTNAME.includes('localhost')
+      ? process.env.RW_LOCAL_ADMIN_EMAIL
+      : 'info@resilienceweb.org.uk'
+    if (adminEmail) {
+      await sendEmail({
+        to: adminEmail,
+        subject: `New web created 🎉: ${web.title}`,
+        email: webCreatedAdminEmailComponent,
+      })
+    }
 
     try {
       const handle = await nudgeNewWebTask.trigger({
@@ -210,7 +200,10 @@ export async function POST(request: NextRequest) {
       web,
     })
   } catch (error) {
-    if (error.code === 'P2002') {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === 'P2002'
+    ) {
       return Response.json(
         { error: 'A web with the same title or link already exists.' },
         {

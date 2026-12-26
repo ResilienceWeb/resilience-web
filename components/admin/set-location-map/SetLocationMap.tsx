@@ -28,7 +28,7 @@ const DEFAULT_CENTER = {
 interface MapContentProps {
   latitude?: number
   longitude?: number
-  locationDescription?: string
+  locationDescription?: string | null
 }
 
 const MapContent = ({
@@ -157,7 +157,7 @@ const MapContent = ({
 interface MapProps {
   latitude?: number
   longitude?: number
-  locationDescription?: string
+  locationDescription?: string | null
   noPhysicalLocation?: boolean
 }
 

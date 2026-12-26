@@ -1,16 +1,15 @@
-import { useQuery } from '@tanstack/react-query'
+import { skipToken, useQuery } from '@tanstack/react-query'
 import { apiFetch } from '@helpers/api'
 import { useAppContext } from '@store/hooks'
 
-export async function fetchListingRequest({ queryKey }) {
-  const [_key1, _key2, { webSlug, listingSlug }] = queryKey
+async function fetchListingRequest(webSlug: string, listingSlug: string) {
   const { listing } = await apiFetch(
     `/api/listings/${listingSlug}?web=${webSlug}`,
   )
   return listing
 }
 
-export default function useListing(listingSlug) {
+export default function useListing(listingSlug: string) {
   const { selectedWebSlug: webSlug } = useAppContext()
   const {
     data: listing,
@@ -18,7 +17,9 @@ export default function useListing(listingSlug) {
     isError,
   } = useQuery({
     queryKey: ['listings', 'detail', { webSlug, listingSlug }],
-    queryFn: fetchListingRequest,
+    queryFn: webSlug
+      ? () => fetchListingRequest(webSlug, listingSlug)
+      : skipToken,
   })
 
   return {

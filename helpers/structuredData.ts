@@ -118,7 +118,7 @@ export function listingStructuredData(
       [
         website,
         ...(listing.socials ?? []).map((s) => absoluteUrl(s.url)),
-      ].filter(Boolean),
+      ].filter((url) => url !== null),
     ),
   ]
   const description = plainText(listing.description)
@@ -137,13 +137,14 @@ export function listingStructuredData(
         ...(description && { description }),
         ...(image && { image }),
         ...(sameAs.length > 0 && { sameAs }),
-        ...(position?.geo && {
-          location: {
-            '@type': 'Place',
-            ...(location.description && { name: location.description }),
-            ...position,
-          },
-        }),
+        ...(location &&
+          position?.geo && {
+            location: {
+              '@type': 'Place',
+              ...(location.description && { name: location.description }),
+              ...position,
+            },
+          }),
         areaServed: listing.reachableWebs.map(webPlace),
         keywords: [
           listing.category.label,

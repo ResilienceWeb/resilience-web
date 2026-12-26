@@ -2,7 +2,7 @@ import { defineConfig } from '@trigger.dev/sdk'
 
 export default defineConfig({
   project: 'proj_hqncuxybadwssfjevmqk',
-  runtime: 'node-22',
+  runtime: 'node-26',
   logLevel: 'log',
   // Set the maxDuration to 300 seconds for all tasks. See https://trigger.dev/docs/runs/max-duration
   maxDuration: 300,

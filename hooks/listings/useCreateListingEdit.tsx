@@ -1,7 +1,8 @@
+import type { ListingFormData } from '@/lib/listing-form/schema'
 import { useMutation } from '@tanstack/react-query'
 import { apiFetch } from '@helpers/api'
 
-async function createListingEditRequest(listingData) {
+async function createListingEditRequest(listingData: ListingFormData) {
   const formData = new FormData()
   Object.keys(listingData).forEach((key) => {
     if (key === 'socials' || key === 'actions' || key === 'tags') {
@@ -10,10 +11,10 @@ async function createListingEditRequest(listingData) {
       if (listingData[key] === null) {
         formData.append(key, 'null')
       } else {
-        formData.append(key, listingData[key])
+        formData.append(key, listingData[key] as string | Blob)
       }
     } else {
-      formData.append(key, listingData[key])
+      formData.append(key, listingData[key] as string | Blob)
     }
   })
 

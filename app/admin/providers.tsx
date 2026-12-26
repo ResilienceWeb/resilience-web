@@ -1,11 +1,17 @@
 'use client'
-import { useEffect } from 'react'
+import { type ReactNode, useEffect } from 'react'
 import * as Sentry from '@sentry/nextjs'
 import { NuqsAdapter } from 'nuqs/adapters/next/app'
 import { loadPostHog } from '@helpers/posthog'
 import StoreProvider from '@store/StoreProvider'
 
-export default function Providers({ children, userId }) {
+export default function Providers({
+  children,
+  userId,
+}: {
+  children: ReactNode
+  userId: string
+}) {
   useEffect(() => {
     // Cookieless mode keeps the identity in memory only, so it has to be set
     // again on every page load rather than once at sign-in. The user id alone

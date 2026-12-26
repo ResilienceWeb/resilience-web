@@ -60,7 +60,7 @@ function cutOutWhite(svg: string) {
   if (!match) {
     throw new Error('Expected an <svg> holding only <path>s')
   }
-  const [, open, body] = match
+  const [, open = '', body = ''] = match
   let painted = ''
   let masks = ''
   for (const [index, element] of (
@@ -85,8 +85,8 @@ async function cutOutWhitePng(png: Buffer) {
     .toBuffer({ resolveWithObject: true })
   const rgba = Buffer.alloc(info.width * info.height * 4)
   for (let pixel = 0; pixel < info.width * info.height; pixel++) {
-    const [r, g, b] = [0, 1, 2].map((c) => data[pixel * 3 + c])
-    rgba[pixel * 4 + 3] = 255 - Math.min(r, g, b)
+    const rgb = data.subarray(pixel * 3, pixel * 3 + 3)
+    rgba[pixel * 4 + 3] = 255 - Math.min(...rgb)
   }
   return sharp(rgba, {
     raw: { width: info.width, height: info.height, channels: 4 },

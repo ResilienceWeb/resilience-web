@@ -1,3 +1,4 @@
+import { present } from '@/test/present'
 import { describe, expect, it } from 'vitest'
 import {
   listingStructuredData,
@@ -339,11 +340,13 @@ describe('listingStructuredData', () => {
 
 describe('serializeStructuredData', () => {
   it('cannot be used to close the script tag it is written into', () => {
-    const data = webStructuredData({
-      slug: 'bristol',
-      title: '</script><script>alert(1)</script>',
-      published: true,
-    })
+    const data = present(
+      webStructuredData({
+        slug: 'bristol',
+        title: '</script><script>alert(1)</script>',
+        published: true,
+      }),
+    )
 
     const serialized = serializeStructuredData(data)
 

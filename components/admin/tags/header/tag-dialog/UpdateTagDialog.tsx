@@ -13,7 +13,7 @@ type props = {
   onSubmit: (id: any) => void
   onClose: () => void
   onDelete: (id: any) => void
-  tag: TagWithListings
+  tag?: TagWithListings
 }
 
 const UpdateTagDialog: React.FC<props> = ({

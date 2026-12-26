@@ -1,6 +1,8 @@
 import { NextRequest } from 'next/server'
 
-type RequestOptions = Omit<RequestInit, 'body'> & {
+type NextRequestInit = NonNullable<ConstructorParameters<typeof NextRequest>[1]>
+
+type RequestOptions = Omit<NextRequestInit, 'body'> & {
   /** A plain object is JSON-encoded; a FormData is passed through as-is. */
   body?: unknown
 }

@@ -9,7 +9,7 @@ import {
 import CategoryForm from './category-form'
 
 type props = {
-  category: CategoryWithListings
+  category?: CategoryWithListings
   onSubmit: (id: any) => void
   isOpen: boolean
   onClose: () => void

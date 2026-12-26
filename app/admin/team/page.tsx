@@ -54,7 +54,11 @@ export default function TeamPage() {
   const { isOwner } = useIsOwnerOfWeb()
   const selectedWebName = useSelectedWebName()
   const { selectedWebId } = useAppContext()
-  const { webAccess, isPending: isWebAccessPending } = useWebAccessForWeb()
+  const {
+    webAccess,
+    invites,
+    isPending: isWebAccessPending,
+  } = useWebAccessForWeb()
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -90,6 +94,12 @@ export default function TeamPage() {
           })
           form.reset()
           queryClient.invalidateQueries({ queryKey: ['web-access-for-web'] })
+        } else if (response.status === 409) {
+          const { error } = await response.json()
+          toast.error("Couldn't send the invite", {
+            description: error,
+            duration: 5000,
+          })
         } else {
           throw new Error('Failed to send invite')
         }
@@ -175,7 +185,7 @@ export default function TeamPage() {
         </div>
       )}
 
-      {webAccess.length > 0 && (
+      {(webAccess?.length > 0 || invites?.length > 0) && (
         <div className="pt-4">
           <h2 className="text-2xl font-bold">Team</h2>
           <p className="mb-4">
@@ -184,6 +194,7 @@ export default function TeamPage() {
           </p>
           <WebAccessTable
             webAccess={webAccess}
+            invites={invites}
             isOwner={isOwner}
             webId={selectedWebId}
           />

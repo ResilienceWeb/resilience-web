@@ -1,4 +1,11 @@
-import { Prisma } from '@prisma-client'
+import type {
+  Category,
+  ListingAction,
+  ListingEdit,
+  ListingSocialMedia,
+  Prisma,
+  Tag,
+} from '@prisma-client'
 
 declare global {
   type Listing = {
@@ -17,16 +24,16 @@ declare global {
     inactive: boolean
     slug: string
     image?: string
-    tags?: Tag[]
-    relations?: Listing[]
-    relationOf?: Listing[]
+    tags?: Pick<Tag, 'id' | 'label' | 'icon'>[]
+    relations?: RelatedListing[]
+    relationOf?: RelatedListing[]
     pending: boolean
-    category: Category
-    edits: ListingEdit[]
+    category: Pick<Category, 'id' | 'color' | 'label' | 'icon'>
+    edits: Pick<ListingEdit, 'id'>[]
     location: {
       latitude?: number
       longitude?: number
-      description?: string
+      description?: string | null
       noPhysicalLocation?: boolean
     }
     alsoListedIn?: AlsoListedIn[]
@@ -41,14 +48,13 @@ declare global {
         description: string | null
       } | null
     }>
-    web?: {
-      id: number
-      slug: string
-      title: string
-      published: boolean
-      categories: Array<{ label: string }>
-    }
   }
+
+  /** The few fields of a related listing that get selected. */
+  type RelatedListing = Pick<
+    Listing,
+    'id' | 'title' | 'image' | 'slug' | 'featured'
+  > & { category: Pick<Category, 'id' | 'color' | 'label' | 'icon'> }
 
   /** Another web the listing is placed in, and its slug there. */
   type AlsoListedIn = {
@@ -83,7 +89,7 @@ declare global {
   }>
 
   type ListingNodeType = {
-    id: number
+    id: string | number
     title: string
     /** Absent on a web page, which loads it on demand: see useWebDescriptions. */
     description?: string

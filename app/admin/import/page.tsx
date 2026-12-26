@@ -39,7 +39,7 @@ export default function ImportPage() {
     }
   }, [selectedWebSlug, isPending, canEdit, router])
 
-  if (!selectedWebId || !canEdit) {
+  if (!selectedWebSlug || !selectedWebId || !canEdit) {
     return <Spinner />
   }
 

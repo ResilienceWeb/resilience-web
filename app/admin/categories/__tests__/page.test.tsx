@@ -141,7 +141,7 @@ describe('creating a category', () => {
     await user.click(screen.getByRole('button', { name: 'Create' }))
 
     await waitFor(() => expect(created.calls).toHaveLength(1))
-    expect(created.calls[0].body).toMatchObject({
+    expect(created.calls[0]?.body).toMatchObject({
       label: 'Food growing',
       webId: 3,
     })
@@ -184,8 +184,8 @@ describe('renaming a category', () => {
     await user.click(screen.getByRole('button', { name: 'Update' }))
 
     await waitFor(() => expect(updated.calls).toHaveLength(1))
-    expect(updated.calls[0].url.pathname).toBe('/api/categories/2')
-    expect(updated.calls[0].body).toMatchObject({ label: 'Getting around' })
+    expect(updated.calls[0]?.url.pathname).toBe('/api/categories/2')
+    expect(updated.calls[0]?.body).toMatchObject({ label: 'Getting around' })
   })
 })
 
@@ -206,7 +206,7 @@ describe('deleting a category', () => {
     )
 
     await waitFor(() => expect(deleted.calls).toHaveLength(1))
-    expect(deleted.calls[0].url.pathname).toBe('/api/categories/2')
+    expect(deleted.calls[0]?.url.pathname).toBe('/api/categories/2')
   })
 
   it('is refused while listings still belong to it', async () => {
@@ -279,7 +279,7 @@ describe('creating a tag', () => {
     await user.click(screen.getByRole('button', { name: 'Create' }))
 
     await waitFor(() => expect(created.calls).toHaveLength(1))
-    expect(created.calls[0].body).toMatchObject({ label: 'Repair', webId: 3 })
+    expect(created.calls[0]?.body).toMatchObject({ label: 'Repair', webId: 3 })
   })
 
   it('will not create a tag with no label', async () => {
@@ -321,8 +321,8 @@ describe('renaming a tag', () => {
     await user.click(screen.getByRole('button', { name: 'Update' }))
 
     await waitFor(() => expect(updated.calls).toHaveLength(1))
-    expect(updated.calls[0].url.pathname).toBe('/api/tags/5')
-    expect(updated.calls[0].body).toMatchObject({ label: 'Run by volunteers' })
+    expect(updated.calls[0]?.url.pathname).toBe('/api/tags/5')
+    expect(updated.calls[0]?.body).toMatchObject({ label: 'Run by volunteers' })
   })
 })
 
@@ -344,7 +344,7 @@ describe('deleting a tag', () => {
     await user.click(await screen.findByRole('button', { name: 'Remove tag' }))
 
     await waitFor(() => expect(deleted.calls).toHaveLength(1))
-    expect(deleted.calls[0].url.pathname).toBe('/api/tags/5')
+    expect(deleted.calls[0]?.url.pathname).toBe('/api/tags/5')
   })
 
   it('is refused while listings still carry it', async () => {
@@ -390,7 +390,7 @@ describe('giving a tag an icon', () => {
     await user.click(screen.getByRole('button', { name: 'Create' }))
 
     await waitFor(() => expect(created.calls).toHaveLength(1))
-    expect(created.calls[0].body).toMatchObject({
+    expect(created.calls[0]?.body).toMatchObject({
       label: 'Food aid',
       icon: 'gm:food-bank',
     })
@@ -409,7 +409,7 @@ describe('giving a tag an icon', () => {
     await user.click(screen.getByRole('button', { name: 'Create' }))
 
     await waitFor(() => expect(created.calls).toHaveLength(1))
-    expect(created.calls[0].body).toMatchObject({ icon: null })
+    expect(created.calls[0]?.body).toMatchObject({ icon: null })
   })
 
   it("can take a tag's icon away again", async () => {
@@ -434,7 +434,7 @@ describe('giving a tag an icon', () => {
     await user.click(screen.getByRole('button', { name: 'Update' }))
 
     await waitFor(() => expect(updated.calls).toHaveLength(1))
-    expect(updated.calls[0].body).toMatchObject({ label: 'Free', icon: null })
+    expect(updated.calls[0]?.body).toMatchObject({ label: 'Free', icon: null })
   })
 })
 
@@ -517,7 +517,7 @@ describe('picking a Font Awesome icon', () => {
 
     await user.click(screen.getByRole('button', { name: 'Create' }))
     await waitFor(() => expect(created.calls).toHaveLength(1))
-    expect(created.calls[0].body).toMatchObject({ icon: 'Seedling' })
+    expect(created.calls[0]?.body).toMatchObject({ icon: 'Seedling' })
   })
 })
 
@@ -539,7 +539,7 @@ describe("a category's icon", () => {
       .getByRole('button', { name: 'Food Bank' })
       .querySelector('svg')
     expect(glyph).toHaveStyle({ color: '#b0e3c1' })
-    expect(glyph.querySelector('rect')).toHaveAttribute('fill', 'currentColor')
+    expect(glyph?.querySelector('rect')).toHaveAttribute('fill', 'currentColor')
   })
 })
 
@@ -581,8 +581,8 @@ describe('shared tags', () => {
     )
 
     await waitFor(() => expect(added.calls).toHaveLength(1))
-    expect(added.calls[0].url.pathname).toBe('/api/tags/8/web')
-    expect(added.calls[0].body).toEqual({ webId: 3 })
+    expect(added.calls[0]?.url.pathname).toBe('/api/tags/8/web')
+    expect(added.calls[0]?.body).toEqual({ webId: 3 })
   })
 
   it("says why one can't be added when the web has a tag of that name", async () => {
@@ -624,8 +624,8 @@ describe('shared tags', () => {
     )
 
     await waitFor(() => expect(removed.calls).toHaveLength(1))
-    expect(removed.calls[0].url.pathname).toBe('/api/tags/7/web')
-    expect(removed.calls[0].body).toEqual({ webId: 3 })
+    expect(removed.calls[0]?.url.pathname).toBe('/api/tags/7/web')
+    expect(removed.calls[0]?.body).toEqual({ webId: 3 })
   })
 
   it("can be added to more of the web's listings", async () => {
@@ -645,8 +645,8 @@ describe('shared tags', () => {
     await user.click(screen.getByRole('button', { name: 'Submit' }))
 
     await waitFor(() => expect(changed.calls).toHaveLength(1))
-    expect(changed.calls[0].url.pathname).toBe('/api/tags/7/listings')
-    expect(changed.calls[0].body).toEqual({
+    expect(changed.calls[0]?.url.pathname).toBe('/api/tags/7/listings')
+    expect(changed.calls[0]?.body).toEqual({
       webId: 3,
       addedListingIds: [101, 102],
       removedListingIds: [],

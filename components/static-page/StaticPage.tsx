@@ -1,7 +1,13 @@
 'use client'
 import Layout from '@components/layout'
 
-export default function StaticPage({ title, contentHtml }) {
+export default function StaticPage({
+  title,
+  contentHtml,
+}: {
+  title: string
+  contentHtml: string
+}) {
   return (
     <Layout>
       <div className="flex justify-center">
