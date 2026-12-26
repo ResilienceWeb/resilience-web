@@ -288,6 +288,20 @@ describe('listingStructuredData', () => {
     expect(JSON.stringify(result)).not.toContain('hello@foodhub.org.uk')
   })
 
+  it.each(['hello@foodhub.org.uk', 'mailto:hello@foodhub.org.uk'])(
+    'never publishes an email address typed as a web address (%j)',
+    (address) => {
+      const result = organization({
+        website: address,
+        socials: [{ url: address }],
+      })
+
+      expect(result.url).toBe('https://bristol.resilienceweb.org.uk/food-hub')
+      expect(result).not.toHaveProperty('sameAs')
+      expect(JSON.stringify(result)).not.toContain('hello@')
+    },
+  )
+
   it('leaves out an image and description the listing does not have', () => {
     const result = organization({ image: null, description: null })
 

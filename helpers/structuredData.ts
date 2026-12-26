@@ -78,8 +78,13 @@ function absoluteUrl(value: string | null | undefined): string | null {
     return null
   }
   const url = /^https?:/i.test(address) ? address : `https://${address}`
-  const hostname = URL.parse(url)?.hostname
-  return /[^.]\.[^.]+$/.test(hostname ?? '') ? url : null
+  const parsed = URL.parse(url)
+  // An email address, with or without `mailto:`, parses as user info before
+  // the host, and would be published as a bogus link carrying the address.
+  if (!parsed || parsed.username || parsed.password) {
+    return null
+  }
+  return /[^.]\.[^.]+$/.test(parsed.hostname) ? url : null
 }
 
 type ListingToDescribe = {
