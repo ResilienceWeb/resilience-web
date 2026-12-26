@@ -274,10 +274,24 @@ export function otherWebs<T extends { web: { slug: string } }>(
   return placements.filter((p) => p.web.slug !== currentWebSlug)
 }
 
-/** `visibleWebPlacements` plus the id that `canonicalPlacement` orders by. */
+/**
+ * `visibleWebPlacements` plus the id that `canonicalPlacement` orders by, and
+ * each web's place for the listing page's structured data.
+ */
 export const listingPagePlacements = {
   ...visibleWebPlacements,
-  select: { ...visibleWebPlacements.select, id: true },
+  select: {
+    id: true,
+    slug: true,
+    web: {
+      select: {
+        ...visibleWebPlacements.select.web.select,
+        location: {
+          select: { latitude: true, longitude: true, description: true },
+        },
+      },
+    },
+  },
 } satisfies Prisma.Listing$placementsArgs
 
 /**
@@ -294,8 +308,4 @@ export function canonicalPlacement<T extends { id: number }>(
     (oldest, p) => (!oldest || p.id < oldest.id ? p : oldest),
     undefined,
   )
-}
-
-export function listingUrl(webSlug: string, slug: string) {
-  return `https://${webSlug}.resilienceweb.org.uk/${slug}`
 }

@@ -4,7 +4,10 @@ import { notFound } from 'next/navigation'
 import { fetchPlaceCalEvents, getPlaceCalNeighbourhoodId } from '@/lib/placecal'
 import prisma from '@prisma-rw'
 import { metaDescription } from '@helpers/metaDescription'
+import { webStructuredData } from '@helpers/structuredData'
+import { webUrl } from '@helpers/urls'
 import { isSlug } from '@helpers/utils'
+import StructuredData from '@components/structured-data'
 import { otherWebs, visibleWebPlacements } from '@db/listingRepository'
 import { getAllWebs } from '@db/webRepository'
 import Web, { type NetworkEdge } from './Web'
@@ -31,33 +34,38 @@ export default async function WebPage(props: PageProps) {
   const { data, webData, categories, tags } = rawData
 
   return (
-    <Web
-      data={data}
-      categories={categories}
-      tags={tags}
-      events={events}
-      features={webData.features}
-      webId={webData.id}
-      webName={webData.title}
-      webDescription={webData.description}
-      webIsPublished={webData.published}
-      webContactEmail={webData.contactEmail}
-      webSlug={webSlug}
-      relatedWebs={webData.relations.flatMap(
-        ({ published, location, ...web }) =>
-          published && location?.latitude != null && location.longitude != null
-            ? [
-                {
-                  ...web,
-                  location: {
-                    latitude: location.latitude,
-                    longitude: location.longitude,
+    <>
+      <StructuredData data={webStructuredData(webData)} />
+      <Web
+        data={data}
+        categories={categories}
+        tags={tags}
+        events={events}
+        features={webData.features}
+        webId={webData.id}
+        webName={webData.title}
+        webDescription={webData.description}
+        webIsPublished={webData.published}
+        webContactEmail={webData.contactEmail}
+        webSlug={webSlug}
+        relatedWebs={webData.relations.flatMap(
+          ({ published, location, ...web }) =>
+            published &&
+            location?.latitude != null &&
+            location.longitude != null
+              ? [
+                  {
+                    ...web,
+                    location: {
+                      latitude: location.latitude,
+                      longitude: location.longitude,
+                    },
                   },
-                },
-              ]
-            : [],
-      )}
-    />
+                ]
+              : [],
+        )}
+      />
+    </>
   )
 }
 
@@ -76,6 +84,9 @@ const getWebForPage = cache(async (webSlug: string) => {
       deletedAt: null,
     },
     include: {
+      location: {
+        select: { latitude: true, longitude: true, description: true },
+      },
       features: {
         select: {
           feature: true,
@@ -118,7 +129,7 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
       description,
     },
     alternates: {
-      canonical: `https://${webData.slug}.resilienceweb.org.uk`,
+      canonical: webUrl(webData.slug),
     },
   }
 }
@@ -144,6 +155,11 @@ type DataType = {
     published: boolean
     image: string | null
     slug: string
+    location: {
+      latitude: number | null
+      longitude: number | null
+      description: string | null
+    } | null
     features: Array<{ feature: string; enabled: boolean }>
     contactEmail: string | null
     relations: Array<{

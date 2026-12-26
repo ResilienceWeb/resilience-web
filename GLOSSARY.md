@@ -4,11 +4,25 @@ A directory of local groups working on social and environmental justice, organis
 
 ## Language
 
+### Webs and listings
+
+**Web**:
+One community's directory of local groups, usually covering a town, city or region, with its own address and its own editors.
+_Avoid_: Location, site, community, organisation
+
+**Listing**:
+One group, project or organisation in the directory. It exists once, however many webs it appears in.
+_Avoid_: Organisation, entry, group
+
 ### Listings across webs
 
 **Placement**:
 A listing's appearance in one web, with its own address, category and tags there. A listing has one placement per web it appears in.
 _Avoid_: Assignment, copy, link
+
+**Canonical placement**:
+The placement whose page stands for the listing as a whole, so that search engines treat its other pages as copies of it. It is the oldest placement that visitors can still reach, which is normally the one in the web where the listing was first added.
+_Avoid_: Primary web, home web, original placement
 
 **Sharing a listing**:
 Giving a listing a placement in another web, so the same listing appears in both.

@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
 import prisma from '@prisma-rw'
+import { siteStructuredData } from '@helpers/structuredData'
+import StructuredData from '@components/structured-data'
 import Homepage from './Homepage'
 
 export const metadata: Metadata = {
@@ -23,7 +25,12 @@ export const metadata: Metadata = {
 export default async function Home() {
   const { webs } = await getData()
 
-  return <Homepage webs={webs} />
+  return (
+    <>
+      <StructuredData data={siteStructuredData()} />
+      <Homepage webs={webs} />
+    </>
+  )
 }
 
 async function getData(): Promise<any> {
