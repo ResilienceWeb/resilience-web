@@ -364,14 +364,16 @@ model WebLocation {
   @@map("web_locations")
 }
 
-// Places from OpenStreetMap to show around a web's listings on its map. Only
-// ever read and replaced as a whole, so they're one JSON value, not rows.
+// Places and cycle paths from OpenStreetMap to show around a web's listings on
+// its map. Each is only ever read and replaced as a whole, so it's one JSON
+// value, not rows.
 model WebNearbyPlaces {
   webId        Int      @id @map("web_id")
   web          Web      @relation(fields: [webId], references: [id], onDelete: Cascade)
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @default(now()) @updatedAt @map("updated_at")
   places       Json     @default("[]")
+  cyclePaths   Json     @default("[]") @map("cycle_paths")
   refreshAfter DateTime @map("refresh_after")
 
   @@map("web_nearby_places")

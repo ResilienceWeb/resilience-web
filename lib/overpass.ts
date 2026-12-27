@@ -4,9 +4,12 @@ import {
   type PlaceKind,
   type Wheelchair,
 } from '@helpers/nearbyPlaces'
+import { simplifyLine, type LatLon } from './simplify-line'
 
 const OVERPASS_URL = 'https://overpass-api.de/api/interpreter'
 const QUERY_TIMEOUT_S = 20
+// Too small to notice on the map, yet it more than halves the points.
+const PATH_TOLERANCE_M = 5
 
 export type Bounds = {
   south: number
@@ -24,9 +27,16 @@ type OverpassElement = {
   lon?: number
   center?: { lat: number; lon: number }
   tags?: Tags
+  geometry?: { lat: number; lon: number }[]
 }
 
-const SELECTORS = [
+// Paths of their own, not lanes painted on a road.
+const CYCLE_PATH_SELECTORS = [
+  '[highway=cycleway]',
+  '[highway~"^(path|footway|track|bridleway)$"][bicycle=designated]',
+].map((selector) => `${selector}[access!~"^(private|no)$"]`)
+
+const PLACE_SELECTORS = [
   '[amenity~"^(community_centre|library|bicycle_repair_station|public_bookcase)$"]',
   '[amenity=recycling][recycling_type=centre]',
   '[landuse=allotments]',
@@ -111,13 +121,36 @@ export function parsePlaces(elements: OverpassElement[]): NearbyPlace[] {
   })
 }
 
-export async function fetchPlaces(bounds: Bounds): Promise<NearbyPlace[]> {
+export function parseCyclePaths(elements: OverpassElement[]): LatLon[][] {
+  return elements.flatMap(({ geometry }) =>
+    geometry
+      ? [
+          simplifyLine(
+            geometry.map(({ lat, lon }): LatLon => [
+              Number(lat.toFixed(5)),
+              Number(lon.toFixed(5)),
+            ]),
+            PATH_TOLERANCE_M,
+          ),
+        ]
+      : [],
+  )
+}
+
+const union = (type: 'nwr' | 'way', selectors: string[]) =>
+  `(${selectors.map((selector) => `${type}${selector};`).join('')});`
+
+export async function fetchNearby(bounds: Bounds) {
   const bbox = [bounds.south, bounds.west, bounds.north, bounds.east]
     .map((degrees) => degrees.toFixed(4))
     .join(',')
-  const query = `[out:json][timeout:${QUERY_TIMEOUT_S}][bbox:${bbox}];(${SELECTORS.map(
-    (selector) => `nwr${selector};`,
-  ).join('')});out center tags;`
+  // Only the paths are asked for with their geometry, which is how the two
+  // are told apart in the answer.
+  const query = [
+    `[out:json][timeout:${QUERY_TIMEOUT_S}][bbox:${bbox}];`,
+    `${union('nwr', PLACE_SELECTORS)}out center tags;`,
+    `${union('way', CYCLE_PATH_SELECTORS)}out ids geom;`,
+  ].join('')
 
   const response = await fetch(OVERPASS_URL, {
     method: 'POST',
@@ -139,5 +172,8 @@ export async function fetchPlaces(bounds: Bounds): Promise<NearbyPlace[]> {
   if (body.remark?.includes('error')) {
     throw new Error(`Overpass: ${body.remark}`)
   }
-  return parsePlaces(body.elements)
+  return {
+    places: parsePlaces(body.elements),
+    cyclePaths: parseCyclePaths(body.elements),
+  }
 }

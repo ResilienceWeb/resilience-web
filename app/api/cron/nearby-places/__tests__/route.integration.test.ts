@@ -3,6 +3,7 @@ import prisma from '@prisma-rw'
 import { FEATURES } from '@helpers/features'
 import { createListing, createWeb } from '../../../../../test/factories'
 import { params, request } from '../../../../../test/http'
+import { GET as getCyclePaths } from '../../../webs/[slug]/cycle-paths/route'
 import { GET } from '../../../webs/[slug]/nearby-places/route'
 import { POST } from '../route'
 
@@ -99,6 +100,57 @@ describe('POST /api/cron/nearby-places', () => {
 
     expect(await run()).toEqual({ refreshed: [], failed: [] })
     expect(overpass).toHaveBeenCalledTimes(1)
+  })
+
+  it('saves cycle paths apart from the places', async () => {
+    await createMappedWeb('cambridge')
+    const nearby = async () => {
+      const response = await GET(
+        request('/api/webs/cambridge/nearby-places'),
+        params({ slug: 'cambridge' }),
+      )
+      return response.json()
+    }
+    const cyclePaths = async () => {
+      const response = await getCyclePaths(
+        request('/api/webs/cambridge/cycle-paths'),
+        params({ slug: 'cambridge' }),
+      )
+      return (await response.json()).data
+    }
+    expect(await cyclePaths()).toEqual([])
+
+    await run()
+    expect(await nearby()).toEqual({ data: [SAVED], hasCyclePaths: false })
+
+    await prisma.webNearbyPlaces.updateMany({
+      data: { refreshAfter: new Date(Date.now() - DAY_MS) },
+    })
+    overpass.mockImplementation(() =>
+      Promise.resolve(
+        Response.json({
+          elements: [
+            LIBRARY,
+            {
+              type: 'way',
+              id: 2,
+              geometry: [
+                { lat: 52.2, lon: 0.12 },
+                { lat: 52.21, lon: 0.13 },
+              ],
+            },
+          ],
+        }),
+      ),
+    )
+    await run()
+    expect(await nearby()).toEqual({ data: [SAVED], hasCyclePaths: true })
+    expect(await cyclePaths()).toEqual([
+      [
+        [52.2, 0.12],
+        [52.21, 0.13],
+      ],
+    ])
   })
 
   it('skips webs whose map nobody can see or that have nothing on it', async () => {

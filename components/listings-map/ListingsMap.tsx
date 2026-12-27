@@ -13,6 +13,7 @@ import { HiChevronDown, HiChevronUp } from 'react-icons/hi'
 import {
   MapContainer,
   Marker,
+  Polyline,
   TileLayer,
   useMap,
   ZoomControl,
@@ -35,10 +36,14 @@ import Item from '@components/main-list/item'
 import { Button } from '@components/ui/button'
 import { Spinner } from '@components/ui/spinner'
 import useCanFullScreen from '@hooks/application/useCanFullScreen'
+import useCyclePaths from '@hooks/webs/useCyclePaths'
 import useNearbyPlaces from '@hooks/webs/useNearbyPlaces'
 import useWebDescriptions from '@hooks/webs/useWebDescriptions'
 import LayersControl from './LayersControl'
 import NearbyPlaces from './NearbyPlaces'
+import { COLORS } from './placeIcons'
+
+const CYCLE_PATH_STYLE = { color: COLORS.cycling, weight: 3, opacity: 0.75 }
 
 interface RelatedWeb {
   slug: string
@@ -214,11 +219,15 @@ function ListingsMap({
     descriptionsRef.current = descriptions
   }, [descriptions])
 
-  const { places = [] } = useNearbyPlaces(webSlug)
+  const { places = [], hasCyclePaths } = useNearbyPlaces(webSlug)
   const [visibleLayers, setVisibleLayers] = useState<MapLayerId[]>([])
   const availableLayers = MAP_LAYERS.map((layer) => layer.id).filter((id) =>
-    places.some((place) => PLACE_KINDS[place.kind].layer === id),
+    id === 'cycling'
+      ? hasCyclePaths
+      : places.some((place) => PLACE_KINDS[place.kind].layer === id),
   )
+  const showCyclePaths = visibleLayers.includes('cycling')
+  const { cyclePaths } = useCyclePaths(webSlug, showCyclePaths)
   const visiblePlaces = places.filter((place) =>
     visibleLayers.includes(PLACE_KINDS[place.kind].layer),
   )
@@ -403,6 +412,16 @@ function ListingsMap({
                 descriptionsRef={descriptionsRef}
                 webSlug={webSlug}
               />
+
+              {showCyclePaths && cyclePaths && (
+                // One line for them all: a city has thousands.
+                <Polyline
+                  className="cycle-paths"
+                  positions={cyclePaths}
+                  interactive={false}
+                  pathOptions={CYCLE_PATH_STYLE}
+                />
+              )}
 
               <NearbyPlaces places={visiblePlaces} />
 

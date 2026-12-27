@@ -4,7 +4,7 @@ import {
   saveNearbyPlaces,
   postponeNearbyPlaces,
 } from '@db/nearbyPlacesRepository'
-import { fetchPlaces, type Bounds } from './overpass'
+import { fetchNearby, type Bounds } from './overpass'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 const REFRESH_DAYS = 30
@@ -60,7 +60,7 @@ export function boundsOfListings(points: Point[]): Bounds | null {
   }
 }
 
-/** Refetches the places for the webs that have waited longest. */
+/** Refetches the places and cycle paths for the webs that have waited longest. */
 export async function refreshNearbyPlaces(now: Date) {
   const webs = await getWebsDueForNearbyPlaces(now, WEBS_PER_RUN)
   const inDays = (days: number) => new Date(now.getTime() + days * DAY_MS)
@@ -73,8 +73,10 @@ export async function refreshNearbyPlaces(now: Date) {
     if (Date.now() > startBefore) break
     try {
       const bounds = boundsOfListings(web.points)
-      const places = bounds ? await fetchPlaces(bounds) : []
-      await saveNearbyPlaces(web.id, places, inDays(REFRESH_DAYS))
+      const nearby = bounds
+        ? await fetchNearby(bounds)
+        : { places: [], cyclePaths: [] }
+      await saveNearbyPlaces(web.id, nearby, inDays(REFRESH_DAYS))
       summary.refreshed.push(web.slug)
     } catch (error) {
       console.error(`[RW] Nearby places failed for ${web.slug}:`, error)

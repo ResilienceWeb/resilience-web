@@ -35,7 +35,7 @@ Somewhere useful around a web's listings, such as a library or an allotment, tak
 _Avoid_: Listing, point of interest, POI
 
 **Map layer**:
-A group of nearby places that a visitor can switch on or off together. All are off to begin with.
+A group of nearby places, or the cycle paths, that a visitor can switch on or off together. All are off to begin with.
 _Avoid_: Category, filter
 
 ### Access

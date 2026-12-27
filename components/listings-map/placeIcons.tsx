@@ -37,9 +37,10 @@ const LAYER_ICONS: Record<MapLayerId, IconType> = {
   community: FaPeopleRoof,
   nature: FaSeedling,
   reuse: FaRecycle,
+  cycling: FaBicycle,
 }
 
-const COLORS = Object.fromEntries(
+export const COLORS = Object.fromEntries(
   MAP_LAYERS.map((layer) => [layer.id, layer.color]),
 ) as Record<MapLayerId, string>
 

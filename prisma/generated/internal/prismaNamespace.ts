@@ -2812,6 +2812,7 @@ export const WebNearbyPlacesScalarFieldEnum = {
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   places: 'places',
+  cyclePaths: 'cyclePaths',
   refreshAfter: 'refreshAfter'
 } as const
 

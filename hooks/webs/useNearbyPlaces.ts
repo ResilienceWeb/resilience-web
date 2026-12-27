@@ -2,18 +2,16 @@ import { useQuery } from '@tanstack/react-query'
 import { apiFetch } from '@helpers/api'
 import type { NearbyPlace } from '@helpers/nearbyPlaces'
 
-async function fetchNearbyPlaces(webSlug: string): Promise<NearbyPlace[]> {
-  const { data } = await apiFetch(`/api/webs/${webSlug}/nearby-places`)
-  return data
-}
+type NearbyPlacesResponse = { data: NearbyPlace[]; hasCyclePaths: boolean }
 
 export default function useNearbyPlaces(webSlug: string) {
   const { data } = useQuery({
     queryKey: ['nearby-places', webSlug],
-    queryFn: () => fetchNearbyPlaces(webSlug),
+    queryFn: () =>
+      apiFetch<NearbyPlacesResponse>(`/api/webs/${webSlug}/nearby-places`),
     staleTime: Infinity,
     refetchOnWindowFocus: false,
   })
 
-  return { places: data }
+  return { places: data?.data, hasCyclePaths: data?.hasCyclePaths ?? false }
 }
