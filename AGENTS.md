@@ -137,6 +137,7 @@ Images stored on **Supabase Storage**:
 - [trigger/inactive-webs.ts](trigger/inactive-webs.ts) - Daily: deletes inactive webs after a 30-day notice
 - [trigger/weekly-digest.ts](trigger/weekly-digest.ts) - Mondays: emails info@ a summary of the week's activity
 - [trigger/clear-reporter-emails.ts](trigger/clear-reporter-emails.ts) - Daily: clears listing reporters' emails 90 days after their report closed
+- [trigger/refresh-nearby-places.ts](trigger/refresh-nearby-places.ts) - Daily: refetches the OpenStreetMap places shown on web maps, a few webs at a time, each about once a month
 - These only call routes under [app/api/cron/](app/api/cron/), where the work runs so it can revalidate pages. They need `CRON_SECRET` (also set in the app) and `NEXT_PUBLIC_BASE_URL` in Trigger.dev
 - Config: [trigger.config.ts](trigger.config.ts)
 - Run locally: `npm run trigger`
@@ -157,6 +158,7 @@ Images stored on **Supabase Storage**:
 - Marker clustering via Leaflet MarkerCluster
 - Geosearch for location lookup
 - Location data stored in `ListingLocation` and `WebLocation` models
+- Optional layers of nearby places (community centres, allotments, …) come from OpenStreetMap: kinds and layers in [helpers/nearbyPlaces.ts](helpers/nearbyPlaces.ts), fetching in [lib/nearby-places.ts](lib/nearby-places.ts), stored in `WebNearbyPlaces`
 
 ### Network Visualization
 

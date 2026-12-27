@@ -1,3 +1,5 @@
+import { stubNearbyPlaces } from '@/test/msw/handlers'
+import { server } from '@/test/msw/server'
 import { renderPage } from '@/test/render'
 import { screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -114,5 +116,57 @@ describe('ListingsMap', () => {
     await user.click(container.querySelector('.custom-icon') as HTMLElement)
     expect(await screen.findByText('View details')).toBeInTheDocument()
     expect(screen.queryByAltText('injected')).not.toBeInTheDocument()
+  })
+
+  it('shows nearby places only once a visitor asks for their layer', async () => {
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(800)
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(600)
+    server.use(
+      stubNearbyPlaces([
+        {
+          id: 'way/1',
+          kind: 'library',
+          name: 'Central Library',
+          lat: 51.45,
+          lon: -2.58,
+        },
+        { id: 'node/2', kind: 'bike-repair', lat: 51.45, lon: -2.58 },
+      ]),
+    )
+
+    const { container, user } = renderPage(
+      <ListingsMap webSlug="bristol" items={ITEMS} categories={[]} />,
+    )
+    const dots = () => container.querySelectorAll('.nearby-place')
+
+    await user.click(await screen.findByRole('button', { name: 'Also show' }))
+    expect(dots()).toHaveLength(0)
+    expect(
+      screen.queryByRole('checkbox', { name: 'Growing and nature' }),
+    ).not.toBeInTheDocument()
+
+    const communitySpaces = screen.getByRole('checkbox', {
+      name: 'Community spaces',
+    })
+    await user.click(communitySpaces)
+    expect(dots()).toHaveLength(1)
+
+    await user.click(dots()[0]!)
+    expect(await screen.findByText('Central Library')).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: 'View on OpenStreetMap' }),
+    ).toHaveAttribute('href', 'https://www.openstreetmap.org/way/1')
+
+    await user.click(communitySpaces)
+    expect(dots()).toHaveLength(0)
+  })
+
+  it('offers no layers when nothing is known nearby', async () => {
+    renderPage(<ListingsMap webSlug="bristol" items={ITEMS} categories={[]} />)
+
+    await screen.findByRole('button', { name: 'Zoom in' })
+    expect(
+      screen.queryByRole('button', { name: 'Also show' }),
+    ).not.toBeInTheDocument()
   })
 })

@@ -1,4 +1,5 @@
 import { http, HttpResponse, type JsonBodyType } from 'msw'
+import type { NearbyPlace } from '@helpers/nearbyPlaces'
 
 /**
  * Default API responses for component tests.
@@ -37,6 +38,9 @@ export const handlers = [
   http.get('/api/tags/shared', () => HttpResponse.json({ data: [] })),
   http.get('/api/webs/:slug/descriptions', () =>
     HttpResponse.json({ data: {} }),
+  ),
+  http.get('/api/webs/:slug/nearby-places', () =>
+    HttpResponse.json({ data: [] }),
   ),
 ]
 
@@ -94,6 +98,13 @@ export function stubListings(listings: unknown[]) {
 export function stubWebDescriptions(descriptions: Record<string, string>) {
   return http.get('/api/webs/:slug/descriptions', () =>
     HttpResponse.json({ data: descriptions }),
+  )
+}
+
+/** Nearby places, as `/api/webs/:slug/nearby-places` returns them. */
+export function stubNearbyPlaces(places: NearbyPlace[]) {
+  return http.get('/api/webs/:slug/nearby-places', () =>
+    HttpResponse.json({ data: places }),
   )
 }
 

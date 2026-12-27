@@ -30,11 +30,15 @@ import {
   escapeHtml,
   markerColorOrDefault,
 } from '@helpers/map'
+import { MAP_LAYERS, PLACE_KINDS, type MapLayerId } from '@helpers/nearbyPlaces'
 import Item from '@components/main-list/item'
 import { Button } from '@components/ui/button'
 import { Spinner } from '@components/ui/spinner'
 import useCanFullScreen from '@hooks/application/useCanFullScreen'
+import useNearbyPlaces from '@hooks/webs/useNearbyPlaces'
 import useWebDescriptions from '@hooks/webs/useWebDescriptions'
+import LayersControl from './LayersControl'
+import NearbyPlaces from './NearbyPlaces'
 
 interface RelatedWeb {
   slug: string
@@ -210,6 +214,15 @@ function ListingsMap({
     descriptionsRef.current = descriptions
   }, [descriptions])
 
+  const { places = [] } = useNearbyPlaces(webSlug)
+  const [visibleLayers, setVisibleLayers] = useState<MapLayerId[]>([])
+  const availableLayers = MAP_LAYERS.map((layer) => layer.id).filter((id) =>
+    places.some((place) => PLACE_KINDS[place.kind].layer === id),
+  )
+  const visiblePlaces = places.filter((place) =>
+    visibleLayers.includes(PLACE_KINDS[place.kind].layer),
+  )
+
   const categoriesIndexes = useMemo(() => {
     const obj: Record<string, number> = {}
     categories?.map((c, i) => (obj[c.label] = i))
@@ -351,6 +364,13 @@ function ListingsMap({
       ) : (
         <>
           <div ref={mapContainerRef} className="relative min-h-0 flex-1">
+            {availableLayers.length > 0 && (
+              <LayersControl
+                available={availableLayers}
+                visible={visibleLayers}
+                onChange={setVisibleLayers}
+              />
+            )}
             {canFullScreen && (
               <Button
                 variant="outline"
@@ -383,6 +403,8 @@ function ListingsMap({
                 descriptionsRef={descriptionsRef}
                 webSlug={webSlug}
               />
+
+              <NearbyPlaces places={visiblePlaces} />
 
               {relatedWebs.map((web) => (
                 <Marker

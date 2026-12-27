@@ -129,6 +129,11 @@ export type ListingLocation = Prisma.ListingLocationModel
  */
 export type WebLocation = Prisma.WebLocationModel
 /**
+ * Model WebNearbyPlaces
+ * 
+ */
+export type WebNearbyPlaces = Prisma.WebNearbyPlacesModel
+/**
  * Model WebAccess
  * 
  */

@@ -14,6 +14,16 @@ _Avoid_: Assignment, copy, link
 Giving a listing a placement in another web, so the same listing appears in both.
 _Avoid_: Assigning, cross-posting, duplicating
 
+### Map
+
+**Nearby place**:
+Somewhere useful around a web's listings, such as a library or an allotment, taken from OpenStreetMap and shown on the map when a visitor asks for it. It is not a listing, and the web's team doesn't manage it.
+_Avoid_: Listing, point of interest, POI
+
+**Map layer**:
+A group of nearby places that a visitor can switch on or off together. All are off to begin with.
+_Avoid_: Category, filter
+
 ### Access
 
 **Web feature**:
