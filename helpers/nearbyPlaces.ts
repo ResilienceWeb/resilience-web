@@ -23,11 +23,25 @@ export const PLACE_KINDS = {
 
 export type PlaceKind = keyof typeof PLACE_KINDS
 
+export const WHEELCHAIR_LABELS = {
+  yes: 'Wheelchair accessible',
+  limited: 'Limited wheelchair access',
+  no: 'Not wheelchair accessible',
+} as const
+
+export type Wheelchair = keyof typeof WHEELCHAIR_LABELS
+
 export type NearbyPlace = {
   /** The OpenStreetMap element, e.g. `way/123`: its path on openstreetmap.org. */
   id: string
   kind: PlaceKind
-  name?: string
   lat: number
   lon: number
+  name?: string
+  operator?: string
+  address?: string
+  website?: string
+  /** In OpenStreetMap's own format: see `formatOpeningHours`. */
+  hours?: string
+  wheelchair?: Wheelchair
 }

@@ -137,10 +137,10 @@ describe('ListingsMap', () => {
     const { container, user } = renderPage(
       <ListingsMap webSlug="bristol" items={ITEMS} categories={[]} />,
     )
-    const dots = () => container.querySelectorAll('.nearby-place')
+    const markers = () => container.querySelectorAll('.nearby-place')
 
     await user.click(await screen.findByRole('button', { name: 'Also show' }))
-    expect(dots()).toHaveLength(0)
+    expect(markers()).toHaveLength(0)
     expect(
       screen.queryByRole('checkbox', { name: 'Growing and nature' }),
     ).not.toBeInTheDocument()
@@ -149,16 +149,59 @@ describe('ListingsMap', () => {
       name: 'Community spaces',
     })
     await user.click(communitySpaces)
-    expect(dots()).toHaveLength(1)
+    expect(markers()).toHaveLength(1)
 
-    await user.click(dots()[0]!)
+    await user.click(screen.getByRole('button', { name: 'Central Library' }))
     expect(await screen.findByText('Central Library')).toBeInTheDocument()
     expect(
       screen.getByRole('link', { name: 'View on OpenStreetMap' }),
     ).toHaveAttribute('href', 'https://www.openstreetmap.org/way/1')
 
     await user.click(communitySpaces)
-    expect(dots()).toHaveLength(0)
+    expect(markers()).toHaveLength(0)
+  })
+
+  it('shows what is known about a nearby place', async () => {
+    server.use(
+      stubNearbyPlaces([
+        {
+          id: 'way/1',
+          kind: 'library',
+          name: 'Central Library',
+          lat: 51.45,
+          lon: -2.58,
+          operator: 'City Council',
+          address: '1 College Green, BS1 5TR',
+          website: 'https://library.example.org/',
+          hours: 'Mo-Fr 09:00-17:00; Su off',
+          wheelchair: 'yes',
+        },
+      ]),
+    )
+
+    const { user } = renderPage(
+      <ListingsMap webSlug="bristol" items={ITEMS} categories={[]} />,
+    )
+    await user.click(
+      await screen.findByRole('checkbox', { name: 'Community spaces' }),
+    )
+    await user.click(screen.getByRole('button', { name: 'Central Library' }))
+
+    expect(
+      await screen.findByText('Library · Run by City Council'),
+    ).toBeInTheDocument()
+    expect(screen.getByText('1 College Green, BS1 5TR')).toBeInTheDocument()
+    expect(screen.getByText('Mon–Fri: 9am–5pm')).toBeInTheDocument()
+    expect(screen.getByText('Sun: closed')).toBeInTheDocument()
+    expect(screen.getByText('Wheelchair accessible')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Website' })).toHaveAttribute(
+      'href',
+      'https://library.example.org/',
+    )
+    expect(screen.getByRole('link', { name: 'Directions' })).toHaveAttribute(
+      'href',
+      'https://www.google.com/maps/dir/?api=1&destination=51.45,-2.58',
+    )
   })
 
   it('offers no layers when nothing is known nearby', async () => {

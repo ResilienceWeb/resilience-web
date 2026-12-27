@@ -1,4 +1,9 @@
-import type { NearbyPlace, PlaceKind } from '@helpers/nearbyPlaces'
+import {
+  WHEELCHAIR_LABELS,
+  type NearbyPlace,
+  type PlaceKind,
+  type Wheelchair,
+} from '@helpers/nearbyPlaces'
 
 const OVERPASS_URL = 'https://overpass-api.de/api/interpreter'
 const QUERY_TIMEOUT_S = 20
@@ -43,6 +48,44 @@ function kindOf(tags: Tags): PlaceKind | undefined {
   return undefined
 }
 
+function websiteOf(tags: Tags): string | undefined {
+  const value = tags.website ?? tags['contact:website'] ?? tags.url
+  // Several values are separated by semicolons.
+  const first = value?.split(';')[0]?.trim()
+  if (!first) return undefined
+  const url = URL.parse(/^www\./i.test(first) ? `https://${first}` : first)
+  // Anyone can edit OpenStreetMap, so this could be a `javascript:` link.
+  return url?.protocol === 'https:' || url?.protocol === 'http:'
+    ? url.href
+    : undefined
+}
+
+function addressOf(tags: Tags): string | undefined {
+  const street = tags['addr:street']
+  if (!street) return undefined
+  const number = tags['addr:housenumber']
+  return [number ? `${number} ${street}` : street, tags['addr:postcode']]
+    .filter(Boolean)
+    .join(', ')
+}
+
+const isWheelchair = (value: string | undefined): value is Wheelchair =>
+  value !== undefined && Object.hasOwn(WHEELCHAIR_LABELS, value)
+
+function detailsOf(tags: Tags): Partial<NearbyPlace> {
+  const details: Partial<NearbyPlace> = {
+    name: tags.name,
+    operator: tags.operator === tags.name ? undefined : tags.operator,
+    address: addressOf(tags),
+    website: websiteOf(tags),
+    hours: tags.opening_hours,
+    wheelchair: isWheelchair(tags.wheelchair) ? tags.wheelchair : undefined,
+  }
+  return Object.fromEntries(
+    Object.entries(details).filter(([, value]) => value !== undefined),
+  )
+}
+
 export function parsePlaces(elements: OverpassElement[]): NearbyPlace[] {
   return elements.flatMap((element) => {
     const tags = element.tags ?? {}
@@ -60,9 +103,9 @@ export function parsePlaces(elements: OverpassElement[]): NearbyPlace[] {
       {
         id: `${element.type}/${element.id}`,
         kind,
-        ...(tags.name ? { name: tags.name } : {}),
         lat: Number(lat.toFixed(5)),
         lon: Number(lon.toFixed(5)),
+        ...detailsOf(tags),
       },
     ]
   })

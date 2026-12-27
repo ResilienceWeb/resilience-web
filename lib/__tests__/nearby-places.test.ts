@@ -53,4 +53,52 @@ describe('parsePlaces', () => {
     ])
     expect(places.map((place) => place.id)).toEqual(['node/2', 'node/3'])
   })
+
+  const library = (tags: Record<string, string>) =>
+    parsePlaces([
+      {
+        type: 'node',
+        id: 1,
+        lat: 52,
+        lon: 0,
+        tags: { amenity: 'library', name: 'Central Library', ...tags },
+      },
+    ])[0]
+
+  it('keeps the details worth showing', () => {
+    expect(
+      library({
+        operator: 'City Council',
+        'addr:housenumber': '7',
+        'addr:street': 'Lion Yard',
+        'addr:postcode': 'CB2 3QD',
+        'contact:website': 'www.example.org/library; https://other.example',
+        opening_hours: 'Mo-Fr 09:00-17:00',
+        wheelchair: 'limited',
+      }),
+    ).toMatchObject({
+      operator: 'City Council',
+      address: '7 Lion Yard, CB2 3QD',
+      website: 'https://www.example.org/library',
+      hours: 'Mo-Fr 09:00-17:00',
+      wheelchair: 'limited',
+    })
+  })
+
+  it('leaves out details that add nothing or are unsafe to link to', () => {
+    expect(
+      library({
+        operator: 'Central Library',
+        website: 'javascript:alert(1)',
+        wheelchair: 'designated',
+        'addr:postcode': 'CB2 3QD',
+      }),
+    ).toStrictEqual({
+      id: 'node/1',
+      kind: 'library',
+      name: 'Central Library',
+      lat: 52,
+      lon: 0,
+    })
+  })
 })

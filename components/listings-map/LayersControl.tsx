@@ -3,6 +3,7 @@ import { HiOutlineMap } from 'react-icons/hi'
 import { MAP_LAYERS, type MapLayerId } from '@helpers/nearbyPlaces'
 import { Button } from '@components/ui/button'
 import { Checkbox } from '@components/ui/checkbox'
+import { LayerBadge } from './placeIcons'
 
 interface LayersControlProps {
   available: MapLayerId[]
@@ -10,7 +11,8 @@ interface LayersControlProps {
   onChange: (visible: MapLayerId[]) => void
 }
 
-// Not a Popover: that renders into <body>, which a fullscreen map covers.
+// Always open on wide screens; on narrow ones it would cover too much of the
+// map, so a button opens it. Not a Popover: that renders into <body>, which a fullscreen map covers.
 export default function LayersControl({
   available,
   visible,
@@ -26,16 +28,23 @@ export default function LayersControl({
         aria-expanded={isOpen}
         aria-controls={`${id}-panel`}
         onClick={() => setIsOpen((open) => !open)}
-        className="flex h-auto items-center gap-1 bg-white py-1 text-xs shadow-md"
+        className="flex h-auto items-center gap-1 bg-white py-1 text-xs shadow-md md:hidden"
       >
         <HiOutlineMap className="h-3 w-3" aria-hidden="true" />
         Also show
       </Button>
       <div
         id={`${id}-panel`}
-        hidden={!isOpen}
-        className="rounded-md border bg-white p-3 shadow-md"
+        role="group"
+        aria-label="Also show"
+        className={`rounded-md border bg-white p-3 shadow-md md:block ${isOpen ? '' : 'hidden'}`}
       >
+        <p
+          aria-hidden="true"
+          className="mb-2 hidden text-xs font-semibold text-gray-600 md:block"
+        >
+          Also show
+        </p>
         <div className="flex flex-col gap-2">
           {MAP_LAYERS.filter((layer) => available.includes(layer.id)).map(
             (layer) => (
@@ -55,11 +64,7 @@ export default function LayersControl({
                     )
                   }
                 />
-                <span
-                  aria-hidden="true"
-                  className="h-2.5 w-2.5 rounded-full"
-                  style={{ backgroundColor: layer.color }}
-                />
+                <LayerBadge layer={layer.id} />
                 {layer.label}
               </label>
             ),
