@@ -130,6 +130,7 @@ model Web {
   notificationTargets   NotificationWeb[]
   sharedTags            WebSharedTag[]
   listingReports        ListingReport[]
+  nearbyPlaces          WebNearbyPlaces?
 
   @@map("Location")
 }
@@ -361,6 +362,19 @@ model WebLocation {
   web         Web?
 
   @@map("web_locations")
+}
+
+// Places from OpenStreetMap to show around a web's listings on its map. Only
+// ever read and replaced as a whole, so they're one JSON value, not rows.
+model WebNearbyPlaces {
+  webId        Int      @id @map("web_id")
+  web          Web      @relation(fields: [webId], references: [id], onDelete: Cascade)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at")
+  places       Json     @default("[]")
+  refreshAfter DateTime @map("refresh_after")
+
+  @@map("web_nearby_places")
 }
 
 model WebAccess {

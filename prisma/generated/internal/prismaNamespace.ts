@@ -414,6 +414,7 @@ export const ModelName = {
   ListingReport: 'ListingReport',
   ListingLocation: 'ListingLocation',
   WebLocation: 'WebLocation',
+  WebNearbyPlaces: 'WebNearbyPlaces',
   WebAccess: 'WebAccess',
   WebInvite: 'WebInvite',
   WebFeature: 'WebFeature',
@@ -439,7 +440,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "account" | "user" | "session" | "verification" | "verificationToken" | "web" | "category" | "tag" | "webSharedTag" | "listing" | "listingPlacement" | "listingSocialMedia" | "listingAction" | "listingEdit" | "listingReport" | "listingLocation" | "webLocation" | "webAccess" | "webInvite" | "webFeature" | "userCapability" | "listingAnalyticsDaily" | "webAnalyticsDaily" | "notification" | "notificationReceipt" | "notificationWeb" | "rateLimit"
+    modelProps: "account" | "user" | "session" | "verification" | "verificationToken" | "web" | "category" | "tag" | "webSharedTag" | "listing" | "listingPlacement" | "listingSocialMedia" | "listingAction" | "listingEdit" | "listingReport" | "listingLocation" | "webLocation" | "webNearbyPlaces" | "webAccess" | "webInvite" | "webFeature" | "userCapability" | "listingAnalyticsDaily" | "webAnalyticsDaily" | "notification" | "notificationReceipt" | "notificationWeb" | "rateLimit"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1701,6 +1702,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    WebNearbyPlaces: {
+      payload: Prisma.$WebNearbyPlacesPayload<ExtArgs>
+      fields: Prisma.WebNearbyPlacesFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.WebNearbyPlacesFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebNearbyPlacesPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.WebNearbyPlacesFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebNearbyPlacesPayload>
+        }
+        findFirst: {
+          args: Prisma.WebNearbyPlacesFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebNearbyPlacesPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.WebNearbyPlacesFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebNearbyPlacesPayload>
+        }
+        findMany: {
+          args: Prisma.WebNearbyPlacesFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebNearbyPlacesPayload>[]
+        }
+        create: {
+          args: Prisma.WebNearbyPlacesCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebNearbyPlacesPayload>
+        }
+        createMany: {
+          args: Prisma.WebNearbyPlacesCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.WebNearbyPlacesCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebNearbyPlacesPayload>[]
+        }
+        delete: {
+          args: Prisma.WebNearbyPlacesDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebNearbyPlacesPayload>
+        }
+        update: {
+          args: Prisma.WebNearbyPlacesUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebNearbyPlacesPayload>
+        }
+        deleteMany: {
+          args: Prisma.WebNearbyPlacesDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.WebNearbyPlacesUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.WebNearbyPlacesUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebNearbyPlacesPayload>[]
+        }
+        upsert: {
+          args: Prisma.WebNearbyPlacesUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebNearbyPlacesPayload>
+        }
+        aggregate: {
+          args: Prisma.WebNearbyPlacesAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateWebNearbyPlaces>
+        }
+        groupBy: {
+          args: Prisma.WebNearbyPlacesGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WebNearbyPlacesGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.WebNearbyPlacesCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WebNearbyPlacesCountAggregateOutputType> | number
+        }
+      }
+    }
     WebAccess: {
       payload: Prisma.$WebAccessPayload<ExtArgs>
       fields: Prisma.WebAccessFieldRefs
@@ -2732,6 +2807,17 @@ export const WebLocationScalarFieldEnum = {
 export type WebLocationScalarFieldEnum = (typeof WebLocationScalarFieldEnum)[keyof typeof WebLocationScalarFieldEnum]
 
 
+export const WebNearbyPlacesScalarFieldEnum = {
+  webId: 'webId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  places: 'places',
+  refreshAfter: 'refreshAfter'
+} as const
+
+export type WebNearbyPlacesScalarFieldEnum = (typeof WebNearbyPlacesScalarFieldEnum)[keyof typeof WebNearbyPlacesScalarFieldEnum]
+
+
 export const WebAccessScalarFieldEnum = {
   id: 'id',
   createdAt: 'createdAt',
@@ -2858,6 +2944,13 @@ export const SortOrder = {
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
 
 
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
+
+
 export const QueryMode = {
   default: 'default',
   insensitive: 'insensitive'
@@ -2872,6 +2965,15 @@ export const NullsOrder = {
 } as const
 
 export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
 
 
 
@@ -2968,6 +3070,20 @@ export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, '
  * Reference to a field of type 'Float[]'
  */
 export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
+    
+
+
+/**
+ * Reference to a field of type 'Json'
+ */
+export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
+    
+
+
+/**
+ * Reference to a field of type 'QueryMode'
+ */
+export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
     
 
 
@@ -3152,6 +3268,7 @@ export type GlobalOmitConfig = {
   listingReport?: Prisma.ListingReportOmit
   listingLocation?: Prisma.ListingLocationOmit
   webLocation?: Prisma.WebLocationOmit
+  webNearbyPlaces?: Prisma.WebNearbyPlacesOmit
   webAccess?: Prisma.WebAccessOmit
   webInvite?: Prisma.WebInviteOmit
   webFeature?: Prisma.WebFeatureOmit
