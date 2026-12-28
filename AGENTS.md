@@ -158,7 +158,7 @@ Images stored on **Supabase Storage**:
 - Marker clustering via Leaflet MarkerCluster
 - Geosearch for location lookup
 - Location data stored in `ListingLocation` and `WebLocation` models
-- Optional layers of nearby places (community centres, allotments, …) come from OpenStreetMap: kinds and layers in [helpers/nearbyPlaces.ts](helpers/nearbyPlaces.ts), fetching in [lib/nearby-places.ts](lib/nearby-places.ts), stored in `WebNearbyPlaces`
+- Optional layers of nearby places (community centres, allotments, …) and cycle paths come from OpenStreetMap: kinds and layers in [helpers/nearbyPlaces.ts](helpers/nearbyPlaces.ts), fetching in [lib/nearby-places.ts](lib/nearby-places.ts), stored in `WebNearbyPlaces`
 
 ### Network Visualization
 

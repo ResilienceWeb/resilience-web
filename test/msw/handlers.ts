@@ -40,7 +40,7 @@ export const handlers = [
     HttpResponse.json({ data: {} }),
   ),
   http.get('/api/webs/:slug/nearby-places', () =>
-    HttpResponse.json({ data: [] }),
+    HttpResponse.json({ data: [], hasCyclePaths: false }),
   ),
 ]
 
@@ -102,9 +102,12 @@ export function stubWebDescriptions(descriptions: Record<string, string>) {
 }
 
 /** Nearby places, as `/api/webs/:slug/nearby-places` returns them. */
-export function stubNearbyPlaces(places: NearbyPlace[]) {
+export function stubNearbyPlaces(
+  places: NearbyPlace[],
+  { hasCyclePaths = false } = {},
+) {
   return http.get('/api/webs/:slug/nearby-places', () =>
-    HttpResponse.json({ data: places }),
+    HttpResponse.json({ data: places, hasCyclePaths }),
   )
 }
 

@@ -2,6 +2,7 @@ export const MAP_LAYERS = [
   { id: 'community', label: 'Community spaces', color: '#7c5cad' },
   { id: 'nature', label: 'Growing and nature', color: '#4b8b4f' },
   { id: 'reuse', label: 'Repair and reuse', color: '#b8692e' },
+  { id: 'cycling', label: 'Cycle paths', color: '#1d6fd1' },
 ] as const
 
 export type MapLayerId = (typeof MAP_LAYERS)[number]['id']
@@ -45,3 +46,6 @@ export type NearbyPlace = {
   hours?: string
   wheelchair?: Wheelchair
 }
+
+/** The points a path runs through. */
+export type CyclePath = [lat: number, lon: number][]

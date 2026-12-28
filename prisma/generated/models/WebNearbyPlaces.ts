@@ -53,6 +53,7 @@ export type WebNearbyPlacesCountAggregateOutputType = {
   createdAt: number
   updatedAt: number
   places: number
+  cyclePaths: number
   refreshAfter: number
   _all: number
 }
@@ -85,6 +86,7 @@ export type WebNearbyPlacesCountAggregateInputType = {
   createdAt?: true
   updatedAt?: true
   places?: true
+  cyclePaths?: true
   refreshAfter?: true
   _all?: true
 }
@@ -180,6 +182,7 @@ export type WebNearbyPlacesGroupByOutputType = {
   createdAt: Date
   updatedAt: Date
   places: runtime.JsonValue
+  cyclePaths: runtime.JsonValue
   refreshAfter: Date
   _count: WebNearbyPlacesCountAggregateOutputType | null
   _avg: WebNearbyPlacesAvgAggregateOutputType | null
@@ -211,6 +214,7 @@ export type WebNearbyPlacesWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"WebNearbyPlaces"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"WebNearbyPlaces"> | Date | string
   places?: Prisma.JsonFilter<"WebNearbyPlaces">
+  cyclePaths?: Prisma.JsonFilter<"WebNearbyPlaces">
   refreshAfter?: Prisma.DateTimeFilter<"WebNearbyPlaces"> | Date | string
   web?: Prisma.XOR<Prisma.WebScalarRelationFilter, Prisma.WebWhereInput>
 }
@@ -220,6 +224,7 @@ export type WebNearbyPlacesOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   places?: Prisma.SortOrder
+  cyclePaths?: Prisma.SortOrder
   refreshAfter?: Prisma.SortOrder
   web?: Prisma.WebOrderByWithRelationInput
 }
@@ -232,6 +237,7 @@ export type WebNearbyPlacesWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"WebNearbyPlaces"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"WebNearbyPlaces"> | Date | string
   places?: Prisma.JsonFilter<"WebNearbyPlaces">
+  cyclePaths?: Prisma.JsonFilter<"WebNearbyPlaces">
   refreshAfter?: Prisma.DateTimeFilter<"WebNearbyPlaces"> | Date | string
   web?: Prisma.XOR<Prisma.WebScalarRelationFilter, Prisma.WebWhereInput>
 }, "webId">
@@ -241,6 +247,7 @@ export type WebNearbyPlacesOrderByWithAggregationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   places?: Prisma.SortOrder
+  cyclePaths?: Prisma.SortOrder
   refreshAfter?: Prisma.SortOrder
   _count?: Prisma.WebNearbyPlacesCountOrderByAggregateInput
   _avg?: Prisma.WebNearbyPlacesAvgOrderByAggregateInput
@@ -257,6 +264,7 @@ export type WebNearbyPlacesScalarWhereWithAggregatesInput = {
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"WebNearbyPlaces"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"WebNearbyPlaces"> | Date | string
   places?: Prisma.JsonWithAggregatesFilter<"WebNearbyPlaces">
+  cyclePaths?: Prisma.JsonWithAggregatesFilter<"WebNearbyPlaces">
   refreshAfter?: Prisma.DateTimeWithAggregatesFilter<"WebNearbyPlaces"> | Date | string
 }
 
@@ -264,6 +272,7 @@ export type WebNearbyPlacesCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   places?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  cyclePaths?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   refreshAfter: Date | string
   web: Prisma.WebCreateNestedOneWithoutNearbyPlacesInput
 }
@@ -273,6 +282,7 @@ export type WebNearbyPlacesUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   places?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  cyclePaths?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   refreshAfter: Date | string
 }
 
@@ -280,6 +290,7 @@ export type WebNearbyPlacesUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   places?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  cyclePaths?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   refreshAfter?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   web?: Prisma.WebUpdateOneRequiredWithoutNearbyPlacesNestedInput
 }
@@ -289,6 +300,7 @@ export type WebNearbyPlacesUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   places?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  cyclePaths?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   refreshAfter?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -297,6 +309,7 @@ export type WebNearbyPlacesCreateManyInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   places?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  cyclePaths?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   refreshAfter: Date | string
 }
 
@@ -304,6 +317,7 @@ export type WebNearbyPlacesUpdateManyMutationInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   places?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  cyclePaths?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   refreshAfter?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -312,6 +326,7 @@ export type WebNearbyPlacesUncheckedUpdateManyInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   places?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  cyclePaths?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   refreshAfter?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -325,6 +340,7 @@ export type WebNearbyPlacesCountOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   places?: Prisma.SortOrder
+  cyclePaths?: Prisma.SortOrder
   refreshAfter?: Prisma.SortOrder
 }
 
@@ -386,6 +402,7 @@ export type WebNearbyPlacesCreateWithoutWebInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   places?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  cyclePaths?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   refreshAfter: Date | string
 }
 
@@ -393,6 +410,7 @@ export type WebNearbyPlacesUncheckedCreateWithoutWebInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   places?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  cyclePaths?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   refreshAfter: Date | string
 }
 
@@ -416,6 +434,7 @@ export type WebNearbyPlacesUpdateWithoutWebInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   places?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  cyclePaths?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   refreshAfter?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -423,6 +442,7 @@ export type WebNearbyPlacesUncheckedUpdateWithoutWebInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   places?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  cyclePaths?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   refreshAfter?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -433,6 +453,7 @@ export type WebNearbyPlacesSelect<ExtArgs extends runtime.Types.Extensions.Inter
   createdAt?: boolean
   updatedAt?: boolean
   places?: boolean
+  cyclePaths?: boolean
   refreshAfter?: boolean
   web?: boolean | Prisma.WebDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["webNearbyPlaces"]>
@@ -442,6 +463,7 @@ export type WebNearbyPlacesSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   createdAt?: boolean
   updatedAt?: boolean
   places?: boolean
+  cyclePaths?: boolean
   refreshAfter?: boolean
   web?: boolean | Prisma.WebDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["webNearbyPlaces"]>
@@ -451,6 +473,7 @@ export type WebNearbyPlacesSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   createdAt?: boolean
   updatedAt?: boolean
   places?: boolean
+  cyclePaths?: boolean
   refreshAfter?: boolean
   web?: boolean | Prisma.WebDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["webNearbyPlaces"]>
@@ -460,10 +483,11 @@ export type WebNearbyPlacesSelectScalar = {
   createdAt?: boolean
   updatedAt?: boolean
   places?: boolean
+  cyclePaths?: boolean
   refreshAfter?: boolean
 }
 
-export type WebNearbyPlacesOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"webId" | "createdAt" | "updatedAt" | "places" | "refreshAfter", ExtArgs["result"]["webNearbyPlaces"]>
+export type WebNearbyPlacesOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"webId" | "createdAt" | "updatedAt" | "places" | "cyclePaths" | "refreshAfter", ExtArgs["result"]["webNearbyPlaces"]>
 export type WebNearbyPlacesInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   web?: boolean | Prisma.WebDefaultArgs<ExtArgs>
 }
@@ -484,6 +508,7 @@ export type $WebNearbyPlacesPayload<ExtArgs extends runtime.Types.Extensions.Int
     createdAt: Date
     updatedAt: Date
     places: runtime.JsonValue
+    cyclePaths: runtime.JsonValue
     refreshAfter: Date
   }, ExtArgs["result"]["webNearbyPlaces"]>
   composites: {}
@@ -913,6 +938,7 @@ export interface WebNearbyPlacesFieldRefs {
   readonly createdAt: Prisma.FieldRef<"WebNearbyPlaces", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"WebNearbyPlaces", 'DateTime'>
   readonly places: Prisma.FieldRef<"WebNearbyPlaces", 'Json'>
+  readonly cyclePaths: Prisma.FieldRef<"WebNearbyPlaces", 'Json'>
   readonly refreshAfter: Prisma.FieldRef<"WebNearbyPlaces", 'DateTime'>
 }
     

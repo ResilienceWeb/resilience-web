@@ -1,7 +1,8 @@
-import { stubNearbyPlaces } from '@/test/msw/handlers'
+import { recordRequests, stubNearbyPlaces } from '@/test/msw/handlers'
 import { server } from '@/test/msw/server'
 import { renderPage } from '@/test/render'
 import { screen } from '@testing-library/react'
+import { http } from 'msw'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import ListingsMap from './ListingsMap'
 
@@ -202,6 +203,36 @@ describe('ListingsMap', () => {
       'href',
       'https://www.google.com/maps/dir/?api=1&destination=51.45,-2.58',
     )
+  })
+
+  it('fetches and draws cycle paths only once a visitor asks for them', async () => {
+    const cyclePaths = recordRequests({
+      data: [
+        [
+          [51.45, -2.58],
+          [51.46, -2.59],
+        ],
+      ],
+    })
+    server.use(
+      stubNearbyPlaces([], { hasCyclePaths: true }),
+      http.get('/api/webs/:slug/cycle-paths', cyclePaths.resolver),
+    )
+
+    const { container, user } = renderPage(
+      <ListingsMap webSlug="bristol" items={ITEMS} categories={[]} />,
+    )
+    const drawn = () => container.querySelector('.cycle-paths')
+    const checkbox = await screen.findByRole('checkbox', {
+      name: 'Cycle paths',
+    })
+    expect(cyclePaths.calls).toHaveLength(0)
+
+    await user.click(checkbox)
+    await expect.poll(drawn).not.toBeNull()
+
+    await user.click(checkbox)
+    expect(drawn()).toBeNull()
   })
 
   it('offers no layers when nothing is known nearby', async () => {

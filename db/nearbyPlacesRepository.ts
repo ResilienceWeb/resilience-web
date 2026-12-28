@@ -1,7 +1,7 @@
 import type { Prisma } from '@prisma-client'
 import prisma from '@prisma-rw'
 import { FEATURES } from '@helpers/features'
-import type { NearbyPlace } from '@helpers/nearbyPlaces'
+import type { CyclePath, NearbyPlace } from '@helpers/nearbyPlaces'
 
 const locatedListing = {
   inactive: false,
@@ -59,13 +59,13 @@ export async function getWebsDueForNearbyPlaces(now: Date, limit: number) {
 
 export async function saveNearbyPlaces(
   webId: number,
-  places: NearbyPlace[],
+  nearby: { places: NearbyPlace[]; cyclePaths: CyclePath[] },
   refreshAfter: Date,
 ) {
   await prisma.webNearbyPlaces.upsert({
     where: { webId },
-    create: { webId, places, refreshAfter },
-    update: { places, refreshAfter },
+    create: { webId, ...nearby, refreshAfter },
+    update: { ...nearby, refreshAfter },
   })
 }
 
@@ -84,4 +84,23 @@ export async function getNearbyPlaces(webSlug: string): Promise<NearbyPlace[]> {
     select: { places: true },
   })
   return (row?.places ?? []) as NearbyPlace[]
+}
+
+/** Answers without loading the paths, which can run to a megabyte. */
+export async function hasCyclePaths(webSlug: string): Promise<boolean> {
+  const count = await prisma.webNearbyPlaces.count({
+    where: {
+      web: { slug: webSlug, deletedAt: null },
+      cyclePaths: { not: [] },
+    },
+  })
+  return count > 0
+}
+
+export async function getCyclePaths(webSlug: string): Promise<CyclePath[]> {
+  const row = await prisma.webNearbyPlaces.findFirst({
+    where: { web: { slug: webSlug, deletedAt: null } },
+    select: { cyclePaths: true },
+  })
+  return (row?.cyclePaths ?? []) as CyclePath[]
 }
