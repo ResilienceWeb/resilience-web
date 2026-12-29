@@ -1,5 +1,6 @@
 import type { NextRequest } from 'next/server'
 import { getCaller } from '@/lib/api-authorization'
+import { rateLimit, tooManyRequests } from '@/lib/rate-limit'
 import { sanitizeRichText } from '@/lib/sanitize-rich-text'
 import { Prisma } from '@prisma-client'
 import * as Sentry from '@sentry/nextjs'
@@ -114,6 +115,22 @@ export async function POST(request: NextRequest) {
           status: 403,
         },
       )
+    }
+
+    if (session.user.role !== 'admin') {
+      // Counts attempts, so it leaves room to retry when a link is taken
+      const limit = await rateLimit(
+        'web-creation',
+        `user:${session.user.id}`,
+        10,
+        24 * 60 * 60,
+      )
+      if (!limit.ok) {
+        return tooManyRequests(
+          limit,
+          'You have tried to create several webs today. Please try again tomorrow.',
+        )
+      }
     }
 
     const { title, slug, description, contactEmail, location } =

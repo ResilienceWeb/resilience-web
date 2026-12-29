@@ -63,6 +63,11 @@ npx prisma db seed
 
 ## Deploying
 
+Netlify deploys `main` to production. The build command in [netlify.toml](netlify.toml) applies pending database migrations first, and if one fails the deploy stops and the previous version stays live. Deploy previews don't run migrations.
+
+- Prisma can't migrate through Supabase's transaction pooler (port 6543). If `DATABASE_URL` uses it, set `MIGRATION_DATABASE_URL` in Netlify to the session pooler (port 5432).
+- The previous version keeps running against the migrated database until the build finishes, so migrations have to work with it. To drop or rename a column, first deploy code that no longer uses it, then migrate in a later deploy.
+
 ## Contributing
 
 If you'd like to contribute to the project, get in touch at info@resilienceweb.org.uk. We welcome anyone who wants to contribute code, documendation or testing efforts.

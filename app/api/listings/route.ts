@@ -6,12 +6,15 @@ import {
   requireWebEditor,
 } from '@/lib/api-authorization'
 import { parseListingForm } from '@/lib/listing-form/parse'
+import { callerIp, rateLimit, tooManyRequests } from '@/lib/rate-limit'
+import { verifyRecaptcha } from '@/lib/verify-recaptcha'
 import { Prisma } from '@prisma-client'
 import * as Sentry from '@sentry/nextjs'
 import prisma from '@prisma-rw'
 import { PROTOCOL, REMOTE_HOSTNAME } from '@helpers/config'
 import { sendEmail } from '@helpers/email'
 import { flattenListingPlacement } from '@helpers/flattenPlacement'
+import { PLATFORM_TEAM_EMAIL } from '@helpers/listingReports'
 import uploadImage from '@helpers/uploadImage'
 import ListingCreatedEmail from '@components/emails/ListingCreatedEmail'
 import ListingProposedAdminEmail from '@components/emails/ListingProposedAdminEmail'
@@ -146,6 +149,34 @@ export async function POST(request: NextRequest) {
 
     const caller = await getCaller(request)
     const callerIsEditor = await callerCanEditWeb(caller, webId)
+
+    // A proposal can store an image and emails the web's owners. Editors are
+    // exempt: filling a web means adding many listings in one sitting.
+    if (!callerIsEditor) {
+      // By account where there is one, so people proposing listings together at
+      // an event don't share their venue's allowance.
+      const limit = await rateLimit(
+        'listing-proposal',
+        caller ? `user:${caller.id}` : callerIp(request),
+        10,
+        60 * 60,
+      )
+      if (!limit.ok) {
+        return tooManyRequests(
+          limit,
+          'You have proposed several listings already. Please try again later.',
+        )
+      }
+
+      if (!(await verifyRecaptcha(formData.get('recaptchaToken')))) {
+        return Response.json(
+          {
+            error: `We couldn't verify this request automatically. Please email ${PLATFORM_TEAM_EMAIL} and we'll pick it up from there.`,
+          },
+          { status: 403 },
+        )
+      }
+    }
 
     // Everyone else gets a proposal, whatever the form said.
     const isProposedListing = callerIsEditor ? (form.pending ?? false) : true

@@ -4,8 +4,11 @@ import { useState } from 'react'
 import { PiInfoBold } from 'react-icons/pi'
 import Link from 'next/link'
 import type { ListingFormData } from '@/lib/listing-form/schema'
+import { ReCaptchaProvider, useReCaptcha } from 'next-recaptcha-v3'
+import { toast } from 'sonner'
 import { useSession } from '@auth-client'
 import { getWebUrl } from '@helpers/config'
+import { PLATFORM_TEAM_EMAIL } from '@helpers/listingReports'
 import ListingFormSimplified from '@components/admin/listing-form/ListingFormSimplified'
 import Layout from '@components/layout'
 import { Button } from '@components/ui/button'
@@ -14,28 +17,46 @@ import useCategories from '@hooks/categories/useCategories'
 import useCreateListing from '@hooks/listings/useCreateListing'
 import useWeb from '@hooks/webs/useWeb'
 
-export default function NewListing({ webSlug }: { webSlug: string }) {
+export default function NewListing(props: { webSlug: string }) {
+  return (
+    <ReCaptchaProvider>
+      <ProposeListing {...props} />
+    </ReCaptchaProvider>
+  )
+}
+
+function ProposeListing({ webSlug }: { webSlug: string }) {
+  const { executeRecaptcha } = useReCaptcha()
   const { data: session } = useSession()
   const { web } = useWeb({ webSlug })
   const { categories, isPending: isCategoriesLoading } = useCategories({
     webSlug,
   })
-  const { mutate: createListing } = useCreateListing()
+  const { mutateAsync: createListing } = useCreateListing()
   const [isSubmitted, setIsSubmitted] = useState(false)
 
-  const handleSubmit = (data: ListingFormData) => {
+  const handleSubmit = async (data: ListingFormData) => {
     data.webId = web?.id
     data.pending = true
     data.inactive = false
     data.relations = []
     data.proposerId = session?.user.id
-    createListing(data)
-    setTimeout(() => {
+    // A blocked or slow script leaves no token; the server says what to do then
+    data.recaptchaToken = await executeRecaptcha('listing_proposal').catch(
+      () => null,
+    )
+    try {
+      await createListing(data)
       setIsSubmitted(true)
-      if (window) {
-        window.scrollTo({ top: 0, behavior: 'smooth' })
-      }
-    }, 1000)
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    } catch (error) {
+      toast.error("Couldn't send your proposal", {
+        description:
+          error instanceof Error && error.message
+            ? error.message
+            : `Please try again, or email ${PLATFORM_TEAM_EMAIL}.`,
+      })
+    }
   }
 
   if (isCategoriesLoading) {

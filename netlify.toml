@@ -1,0 +1,5 @@
+# Production only: a deploy preview must never apply an unmerged migration.
+# A failed migration fails the build, which leaves the previous deploy live.
+# See "Deploying" in README.md for MIGRATION_DATABASE_URL.
+[context.production]
+  command = 'DATABASE_URL="${MIGRATION_DATABASE_URL:-$DATABASE_URL}" npx prisma migrate deploy && npm run build'
