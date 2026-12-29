@@ -31,6 +31,7 @@ const SERVED_EXTENSIONS = new Set([
   'svg',
   'ttf',
   'txt',
+  'webmanifest',
   'webp',
   'woff',
   'woff2',
