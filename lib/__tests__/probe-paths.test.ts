@@ -18,6 +18,7 @@ describe('isProbePath', () => {
     '/food-hub',
     '/cambridge/food-hub',
     '/logo.png',
+    '/manifest.webmanifest',
     '/favicon.svg',
     '/icons/green-map/bicycle.svg',
     '/tinymce/tinymce.min.js',
