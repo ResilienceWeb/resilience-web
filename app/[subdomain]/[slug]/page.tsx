@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import prisma from '@prisma-rw'
 import { metaDescription } from '@helpers/metaDescription'
+import { listingPageTitle } from '@helpers/pageTitle'
 import { listingStructuredData } from '@helpers/structuredData'
 import StructuredData from '@components/structured-data'
 import { listingPagePlacements } from '@db/listingRepository'
@@ -48,17 +49,23 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
 
   const truncatedDescription = metaDescription(listing.description)
 
+  const title = listingPageTitle(listing.title, listing.web.title)
+  // A page in an unpublished web stays indexable if the listing is also in a
+  // published one: its canonical link already points there.
+  const isIndexable = !listing.inactive && listing.reachableWebs.length > 0
+
   return {
-    title: `${listing.title} | Resilience Web`,
+    title,
     description: truncatedDescription,
     openGraph: {
-      title: `${listing.title} | Resilience Web`,
+      title,
       description: truncatedDescription,
       images: listing.image ? [{ url: listing.image }] : undefined,
     },
     alternates: {
       canonical: listing.canonicalUrl,
     },
+    robots: isIndexable ? undefined : { index: false },
   }
 }
 

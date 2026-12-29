@@ -12,7 +12,7 @@ async function sitemapListings() {
     .toSorted((a, b) => a.localeCompare(b))
 }
 
-const indexable = { image: 'https://example.com/hub.png', description: 'Hub' }
+const indexable = { description: 'Hub' }
 
 describe('GET /api/listings/for-sitemap', () => {
   it('lists a shared listing once, at its canonical page', async () => {
@@ -41,5 +41,16 @@ describe('GET /api/listings/for-sitemap', () => {
     await prisma.listing.update({ where: { id: hub.id }, data: indexable })
 
     expect(await sitemapListings()).toEqual([])
+  })
+
+  it('leaves out inactive and pending listings', async () => {
+    const bristol = await createWeb({ slug: 'bristol' })
+    const { id: categoryId } = await createCategory(bristol.id)
+    const hub = { ...indexable, categoryId }
+    await createListing(bristol.id, { ...hub, slug: 'open' })
+    await createListing(bristol.id, { ...hub, slug: 'shut', inactive: true })
+    await createListing(bristol.id, { ...hub, slug: 'new', pending: true })
+
+    expect(await sitemapListings()).toEqual(['bristol/open'])
   })
 })

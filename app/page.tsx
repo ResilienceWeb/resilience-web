@@ -4,15 +4,20 @@ import { siteStructuredData } from '@helpers/structuredData'
 import StructuredData from '@components/structured-data'
 import Homepage from './Homepage'
 
+const title =
+  'Resilience Web | Find community and environmental groups near you'
+const description =
+  'Find local groups working on social and environmental justice near you, on maps of community action across the UK curated by the people who live there.'
+
 export const metadata: Metadata = {
-  title: 'Resilience Web',
+  title,
+  description,
   openGraph: {
     type: 'website',
     locale: 'en_GB',
-    title: 'Resilience Web',
+    title,
     images: [{ url: 'static/preview-image.png' }],
-    description:
-      'A web of connections, showing local groups working to co-create a more socially and environmentally just city.',
+    description,
   },
   twitter: {
     site: '@ResilienceWeb',

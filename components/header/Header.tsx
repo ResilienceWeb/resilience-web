@@ -3,7 +3,7 @@ import { HiOutlineSearch, HiHome, HiOutlineX, HiPlus } from 'react-icons/hi'
 import Image from 'next/image'
 import NextLink from 'next/link'
 import { Share2, List, MapPin, CalendarDays } from 'lucide-react'
-import { REMOTE_URL } from '@helpers/config'
+import { getWebUrl, REMOTE_URL } from '@helpers/config'
 import { cn } from '@components/lib/utils'
 import { Button } from '@components/ui/button'
 import { Input } from '@components/ui/input'
@@ -62,6 +62,15 @@ const Header = ({
     return 'grid-cols-2'
   })()
 
+  const aboutLink = !isTransitionMode && selectedWebSlug && (
+    <NextLink
+      href={`${getWebUrl(selectedWebSlug)}/web`}
+      className="text-sm text-gray-600 underline underline-offset-2 hover:text-gray-900"
+    >
+      About this web
+    </NextLink>
+  )
+
   if (isMobile) {
     return (
       <>
@@ -90,11 +99,12 @@ const Header = ({
               unoptimized
             />
           </div>
-          <h2 className="relative text-4xl font-bold">
+          <h1 className="relative text-4xl font-bold">
             <span className="relative z-10 after:absolute after:bottom-0 after:left-0 after:z-[-1] after:h-[23%] after:w-full after:bg-primary">
               {selectedWebName}
             </span>
-          </h2>
+          </h1>
+          <div className="mt-3 empty:hidden">{aboutLink}</div>
 
           <div className="mt-6 w-[95%] pt-2">
             <div className="flex flex-col gap-2">
@@ -201,10 +211,11 @@ const Header = ({
     <div>
       <header className="flex w-full flex-col bg-white">
         <div className="flex h-14 w-full items-center px-4">
-          <div className="flex w-full space-x-2">
-            <h2 className="px-[10px] text-[1.75rem] font-bold">
+          <div className="flex w-full items-center space-x-2">
+            <h1 className="px-[10px] text-[1.75rem] font-bold">
               {selectedWebName}
-            </h2>
+            </h1>
+            {aboutLink}
           </div>
 
           <NextLink href={REMOTE_URL}>

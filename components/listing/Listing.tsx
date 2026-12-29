@@ -102,15 +102,15 @@ function Listing({ listing, categories }: ListingProps) {
 
       <div className="relative rounded-2xl bg-white p-4 shadow-sm ring-1 ring-gray-100 md:p-8">
         <div className="mb-6 border-b border-gray-100 pb-6 md:mb-8 md:pb-8">
-          <div className="hidden md:flex md:items-start md:justify-between md:gap-4">
+          <div className="md:flex md:items-start md:justify-between md:gap-4">
             <h1
               data-testid="Title"
-              className="text-4xl font-bold tracking-tight text-gray-900"
+              className="text-2xl font-bold tracking-tight text-gray-900 md:text-4xl"
             >
               {listing.title}
             </h1>
 
-            <div className="flex shrink-0 items-center gap-2">
+            <div className="hidden shrink-0 items-center gap-2 md:flex">
               {typeof window !== 'undefined' && (
                 <ShareButton
                   url={window.location.href}
@@ -144,13 +144,6 @@ function Listing({ listing, categories }: ListingProps) {
                 })}
             </div>
           </div>
-
-          <h1
-            data-testid="Title"
-            className="text-2xl font-bold tracking-tight text-gray-900 md:hidden"
-          >
-            {listing.title}
-          </h1>
 
           <div className="mt-3 flex flex-wrap items-center gap-2 md:mt-4 md:gap-3">
             {listing.web?.slug ? (

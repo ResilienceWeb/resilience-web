@@ -1,6 +1,9 @@
 import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
 import { metaDescription } from '@helpers/metaDescription'
+import { listingUrl } from '@helpers/urls'
 import { generateSlug } from '@helpers/utils'
+import { isBuildTime } from '../../../lib/build-cache'
 import Listing from '../../[subdomain]/[slug]/Listing'
 import {
   CATEGORY_COLOR_MAPPING,
@@ -19,7 +22,7 @@ export default async function TransitionListingPage(props: PageProps) {
   })
 
   if (!listing) {
-    return null
+    return notFound()
   }
 
   return <Listing listing={listing} />
@@ -39,10 +42,14 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
 
   return {
     title: `${listing.title} | Resilience Web`,
+    description: truncatedDescription,
     openGraph: {
       title: `${listing.title} | Resilience Web`,
       description: truncatedDescription,
       images: listing.image ? [{ url: listing.image }] : undefined,
+    },
+    alternates: {
+      canonical: listingUrl('transition', listing.slug),
     },
   }
 }
@@ -73,6 +80,9 @@ async function getListing({
     )
   } catch (err) {
     console.error('[RW] Transition getListing fetch failed', err)
+    // Outside the build, let it fail: null would cache a 404 for a real page
+    // until the next revalidation.
+    if (!isBuildTime()) throw err
     return null
   }
 }
