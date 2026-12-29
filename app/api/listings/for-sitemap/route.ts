@@ -10,9 +10,8 @@ export async function GET() {
       where: {
         ...visibleWebPlacements.where,
         listing: {
-          image: {
-            not: null,
-          },
+          inactive: false,
+          pending: false,
           description: {
             not: '',
           },

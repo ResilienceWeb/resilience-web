@@ -5,7 +5,7 @@ test('Web title is displayed', async ({ page }) => {
   await page.goto('http://durham.localhost:4000')
 
   await expect(
-    page.getByRole('heading', { level: 2, exact: true, name: 'Durham' }),
+    page.getByRole('heading', { level: 1, exact: true, name: 'Durham' }),
   ).toBeVisible()
 })
 

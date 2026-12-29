@@ -1,32 +1,26 @@
+import { plainText } from './plainText'
+
 const MAX_LENGTH = 160
 const OMISSION = '...'
-const CLAUSE_BREAK = /,.? +/g
-const TAG = /<[^>]*>?/gm
-
-function stripTags(html: string): string {
-  // TAG swallows every `<`, so one pass is enough; repeating until stable is
-  // the form CodeQL's incomplete-sanitization check can verify.
-  let text = html
-  let previous: string
-  do {
-    previous = text
-    text = text.replace(TAG, '')
-  } while (text !== previous)
-  return text
-}
+const CLAUSE_BREAK = /[,.] /g
+// Below this a clause break costs more of the snippet than the tidy ending is
+// worth: "Discover 50 fun..." says nothing about the page.
+const MIN_CLAUSE_LENGTH = 100
 
 export function metaDescription(html: string | null | undefined): string {
-  const text = stripTags(html ?? '')
+  const text = plainText(html)
   if (text.length <= MAX_LENGTH) {
     return text
   }
 
-  const end = MAX_LENGTH - OMISSION.length
-  const cut = text.slice(0, end)
-  if (text.slice(end).search(CLAUSE_BREAK) === 0) {
-    return cut + OMISSION
-  }
-  // Prefer ending at a clause break so the snippet doesn't stop mid-phrase.
-  const lastBreak = [...cut.matchAll(CLAUSE_BREAK)].at(-1)?.index
-  return (lastBreak === undefined ? cut : cut.slice(0, lastBreak)) + OMISSION
+  // One character over, so a break or space right at the limit still counts.
+  const cut = text.slice(0, MAX_LENGTH - OMISSION.length + 1)
+  const lastClause = [...cut.matchAll(CLAUSE_BREAK)].at(-1)?.index ?? -1
+  const end =
+    lastClause >= MIN_CLAUSE_LENGTH ? lastClause : cut.lastIndexOf(' ')
+
+  return (
+    (end > 0 ? cut.slice(0, end) : cut.slice(0, -1)).replace(/[\s,.]+$/, '') +
+    OMISSION
+  )
 }

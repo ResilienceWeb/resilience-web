@@ -31,6 +31,24 @@ describe('a listing page', () => {
   })
 })
 
+describe("a listing page's heading", () => {
+  it('appears once, not in a copy per screen size', () => {
+    renderPage(
+      <Listing
+        listing={{
+          ...listing({ title: 'Food Hub' }),
+          web: { id: 1, slug: 'bristol', title: 'Bristol' },
+        }}
+        categories={[]}
+      />,
+    )
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      'Food Hub',
+    )
+  })
+})
+
 describe("a listing page's tags", () => {
   it("show the tag's icon in place of the '#', which a tag without one keeps", () => {
     renderPage(

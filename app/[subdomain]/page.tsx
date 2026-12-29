@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { fetchPlaceCalEvents, getPlaceCalNeighbourhoodId } from '@/lib/placecal'
 import prisma from '@prisma-rw'
 import { metaDescription } from '@helpers/metaDescription'
+import { webPageTitle } from '@helpers/pageTitle'
 import { webStructuredData } from '@helpers/structuredData'
 import { webUrl } from '@helpers/urls'
 import { isSlug } from '@helpers/utils'
@@ -120,17 +121,20 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
     metaDescription(webData.description) ||
     `${webData.title} Resilience Web: a map of local groups working to co-create a more socially and environmentally just place.`
 
+  const title = webPageTitle(webData.title)
+
   return {
-    title: `${webData.title} | Resilience Web`,
+    title,
     description,
     openGraph: {
-      title: `${webData.title} | Resilience Web`,
+      title,
       images: webData.image ? [{ url: webData.image }] : undefined,
       description,
     },
     alternates: {
       canonical: webUrl(webData.slug),
     },
+    robots: webData.published ? undefined : { index: false },
   }
 }
 

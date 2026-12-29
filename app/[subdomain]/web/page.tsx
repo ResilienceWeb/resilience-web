@@ -59,6 +59,7 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
     alternates: {
       canonical: `https://${webData.slug}.resilienceweb.org.uk/web`,
     },
+    robots: webData.published ? undefined : { index: false },
   }
 }
 

@@ -7,6 +7,29 @@ import Web from '../Web.tsx'
 
 vi.mock('@helpers/analytics', () => ({ trackWebEvent: vi.fn() }))
 
+describe("a web page's heading", () => {
+  it('names the web and links to its about page', async () => {
+    renderPage(
+      <Web
+        data={webData([{ title: 'Community Kitchen', category: 'Community' }])}
+        features={[]}
+        webId={1}
+        webName="Bristol"
+        webIsPublished
+        webSlug="bristol"
+      />,
+      { searchParams: { view: 'list' } },
+    )
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Bristol' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: 'About this web' }),
+    ).toHaveAttribute('href', expect.stringMatching(/bristol\.[^/]*\/web$/))
+  })
+})
+
 describe("a web page's listing links", () => {
   // The same page is served at bristol.<host>/ and at www.<host>/bristol. On
   // the second, a bare `/community-kitchen` would be read as a web of that name.

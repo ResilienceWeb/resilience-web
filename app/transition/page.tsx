@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { FEATURES } from '@helpers/features'
+import { webUrl } from '@helpers/urls'
 import { generateSlug } from '@helpers/utils'
 import Web, {
   CENTRAL_NODE_ID,
@@ -21,6 +22,9 @@ export const metadata: Metadata = {
     'A movement of communities coming together to reimagine and rebuild our world.',
   openGraph: {
     title: 'Transition UK',
+  },
+  alternates: {
+    canonical: webUrl('transition'),
   },
 }
 
