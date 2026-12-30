@@ -121,7 +121,7 @@
     "postcss": "8.5.35",
     "prettier": "3.10.3",
     "prettier-plugin-tailwindcss": "0.8.1",
-    "prisma": "7.10.1",
+    "prisma": "8.0.1",
     "react-email": "6.11.23",
     "schema-dts": "2.1.0",
     "stylelint": "18.3.0",
