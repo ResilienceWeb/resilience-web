@@ -2,7 +2,10 @@ import type { NextRequest } from 'next/server'
 import { findWebPaths, revalidatePaths } from '@/lib/revalidate-pages'
 import * as Sentry from '@sentry/nextjs'
 import { getSessionSafe } from '@auth'
+import { PROTOCOL, REMOTE_HOSTNAME } from '@helpers/config'
+import { sendMultipleEmails } from '@helpers/email'
 import { syncWebMaintainersSegment } from '@helpers/webMaintainersSegment'
+import WebRemovedNotAPlaceEmail from '@components/emails/WebRemovedNotAPlaceEmail'
 import { getWebAllUserAccess } from '@db/webAccessRepository'
 import { softDeleteWebBySlug, getWebBySlug } from '@db/webRepository'
 
@@ -29,6 +32,21 @@ export async function DELETE(
     }
 
     const team = await getWebAllUserAccess(web.id)
+
+    if (request.nextUrl.searchParams.get('reason') === 'not-a-place') {
+      // Before the delete, so a failed email leaves the web there to retry
+      await sendMultipleEmails({
+        toEmails: team.map((access) => access.email),
+        subject: `Your ${web.title} web on Resilience Web`,
+        email: WebRemovedNotAPlaceEmail({
+          webTitle: web.title,
+          websUrl: `${PROTOCOL}://${REMOTE_HOSTNAME}`,
+        }),
+        replyTo: 'info@resilienceweb.org.uk',
+        throwOnError: true,
+      })
+    }
+
     await softDeleteWebBySlug(slug)
     await syncWebMaintainersSegment(team.map((access) => access.email))
 
