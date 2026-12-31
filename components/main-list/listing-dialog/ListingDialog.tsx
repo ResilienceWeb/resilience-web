@@ -18,8 +18,7 @@ import AlsoOnWebs from '@components/also-on-webs'
 import CategoryTag from '@components/category-tag'
 import ListingImage from '@components/listing-image'
 import RichText from '@components/rich-text'
-import TagLabel from '@components/tag-label'
-import { Badge } from '@components/ui/badge'
+import TagChip from '@components/tag-chip'
 import { Button } from '@components/ui/button'
 import {
   Dialog,
@@ -89,9 +88,10 @@ const ListingDialog = ({
         item.socials.map((social: ListingLink<'platform'>, index: number) => {
           const config = socialIconStyles[social.platform.toLowerCase()]
 
-          const Icon = socialMediaPlatforms.find(
+          const platform = socialMediaPlatforms.find(
             (p) => p.id === social.platform.toLowerCase(),
-          )?.icon
+          )
+          const Icon = platform?.icon
 
           if (!Icon || !config) {
             return null
@@ -103,6 +103,7 @@ const ListingDialog = ({
               href={social.url}
               target="_blank"
               rel="noopener noreferrer"
+              aria-label={platform.label}
               className={`group inline-flex h-10 w-10 items-center justify-center rounded-full ${config.bgClass} ${config.textClass} ring-1 ${config.ringClass} transition-all ${config.hoverBgClass} ${config.hoverTextClass} ${config.hoverRingClass}`}
             >
               <Icon className="h-5 w-5" />
@@ -143,13 +144,17 @@ const ListingDialog = ({
         )}
 
         <DialogHeader className="flex items-center pb-0">
-          <DialogTitle className="flex items-center">
-            {item.label}
-            <HiOutlineLink
-              className="ml-1 cursor-pointer text-xl transition-colors duration-200 hover:text-primary"
+          <div className="flex items-center">
+            <DialogTitle>{item.label}</DialogTitle>
+            <button
+              type="button"
+              aria-label="Copy link to this listing"
+              className="ml-1 rounded-sm p-1 text-xl transition-colors duration-200 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
               onClick={handleShareButtonClick}
-            />
-          </DialogTitle>
+            >
+              <HiOutlineLink />
+            </button>
+          </div>
         </DialogHeader>
 
         <div className="overflow-y-auto flex-1 pr-2">
@@ -272,13 +277,7 @@ const ListingDialog = ({
                   onClick={onClose}
                   className="flex"
                 >
-                  <Badge
-                    className="transition-opacity select-none hover:opacity-80"
-                    style={{ backgroundColor: tag.color ?? '#797d7a' }}
-                    clickable
-                  >
-                    <TagLabel tag={tag} />
-                  </Badge>
+                  <TagChip tag={tag} />
                 </Link>
               )
             })}

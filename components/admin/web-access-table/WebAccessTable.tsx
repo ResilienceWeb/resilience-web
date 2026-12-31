@@ -1,4 +1,5 @@
 import { memo, useState } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useSession } from '@auth-client'
 import DeleteConfirmationDialog from '@components/admin/delete-confirmation-dialog'
@@ -109,7 +110,18 @@ const WebAccessTable = ({
                       return (
                         <TableCell key={`0-${index}`}>
                           <div className="flex flex-col">
-                            <span className="font-semibold">{name}</span>
+                            {isInAdminSection ? (
+                              <Link
+                                href={`/admin/users/${webAccess.user.id}`}
+                                className="w-fit font-semibold hover:underline"
+                                // The row navigates too, which would undo opening in a new tab
+                                onClick={(e) => e.stopPropagation()}
+                              >
+                                {name || '(No name)'}
+                              </Link>
+                            ) : (
+                              <span className="font-semibold">{name}</span>
+                            )}
                             <span>
                               {emailAddress}
                               {session?.user?.email === emailAddress &&

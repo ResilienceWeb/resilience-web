@@ -224,6 +224,7 @@ export default function SharePlacements({
                 type="button"
                 variant="ghost"
                 size="sm"
+                aria-label={`Stop sharing with ${p.web.title}`}
                 disabled={isWorking}
                 onClick={() => handleDetach(p.webId, p.web.title)}
                 className="text-red-600 hover:bg-red-50 hover:text-red-700"

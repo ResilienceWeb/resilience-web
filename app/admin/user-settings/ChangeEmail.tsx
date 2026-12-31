@@ -178,7 +178,11 @@ export default function ChangeEmail({
                     autoFocus
                   />
                 </div>
-                {error && <p className="text-sm text-red-600">{error}</p>}
+                {error && (
+                  <p role="alert" className="text-sm text-red-600">
+                    {error}
+                  </p>
+                )}
                 <Button type="submit" disabled={isSubmitting || !newEmail}>
                   {isSubmitting ? 'Sending...' : 'Send code'}
                 </Button>
@@ -211,7 +215,11 @@ export default function ChangeEmail({
                     </InputOTPGroup>
                   </InputOTP>
                 </div>
-                {error && <p className="text-sm text-red-600">{error}</p>}
+                {error && (
+                  <p role="alert" className="text-sm text-red-600">
+                    {error}
+                  </p>
+                )}
                 <Button
                   type="submit"
                   disabled={isSubmitting || otp.length !== 6}

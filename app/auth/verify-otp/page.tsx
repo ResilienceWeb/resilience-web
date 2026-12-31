@@ -251,7 +251,11 @@ export default function VerifyOTP() {
               {isVerifying ? 'Verifying...' : 'Verify'}
             </Button>
 
-            {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
+            {error && (
+              <p role="alert" className="mt-3 text-sm text-red-600">
+                {error}
+              </p>
+            )}
           </form>
 
           <div className="mt-6 text-center">

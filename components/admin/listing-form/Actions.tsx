@@ -163,6 +163,7 @@ const Actions = () => {
                     type="button"
                     variant="ghost"
                     size="icon"
+                    aria-label="Remove action"
                     className="h-10 w-10 rounded-full opacity-70 hover:bg-red-50 hover:text-red-600 hover:opacity-100"
                     onClick={() => {
                       const currentActions = [...methods.getValues('actions')]

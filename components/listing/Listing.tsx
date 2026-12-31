@@ -141,9 +141,10 @@ function Listing({ listing, categories }: ListingProps) {
               {listing.socials &&
                 listing.socials.map((social, index) => {
                   const config = socialIconStyles[social.platform.toLowerCase()]
-                  const Icon = socialMediaPlatforms.find(
+                  const platform = socialMediaPlatforms.find(
                     (p) => p.id === social.platform.toLowerCase(),
-                  )?.icon
+                  )
+                  const Icon = platform?.icon
 
                   if (!Icon || !config) {
                     return null
@@ -155,6 +156,7 @@ function Listing({ listing, categories }: ListingProps) {
                       href={social.url}
                       target="_blank"
                       rel="noopener noreferrer"
+                      aria-label={platform.label}
                       className={`group inline-flex h-10 w-10 items-center justify-center rounded-full ${config.bgClass} ${config.textClass} ring-1 ${config.ringClass} transition-all hover:shadow-md ${config.hoverBgClass} ${config.hoverTextClass} ${config.hoverRingClass}`}
                     >
                       <Icon className="h-5 w-5" />
@@ -242,9 +244,10 @@ function Listing({ listing, categories }: ListingProps) {
               {listing.socials &&
                 listing.socials.map((social, index) => {
                   const config = socialIconStyles[social.platform.toLowerCase()]
-                  const Icon = socialMediaPlatforms.find(
+                  const platform = socialMediaPlatforms.find(
                     (p) => p.id === social.platform.toLowerCase(),
-                  )?.icon
+                  )
+                  const Icon = platform?.icon
 
                   if (!Icon || !config) {
                     return null
@@ -256,6 +259,7 @@ function Listing({ listing, categories }: ListingProps) {
                       href={social.url}
                       target="_blank"
                       rel="noopener noreferrer"
+                      aria-label={platform.label}
                       className={`group inline-flex h-8 w-8 items-center justify-center rounded-full ${config.bgClass} ${config.textClass} ring-1 ${config.ringClass} transition-all ${config.hoverBgClass} ${config.hoverTextClass} ${config.hoverRingClass}`}
                     >
                       <Icon className="h-4 w-4" />

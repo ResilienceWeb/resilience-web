@@ -27,10 +27,7 @@ describe('the newsletter signup form', () => {
       await screen.findByText('Please enter your email address.'),
     ).toBeInTheDocument()
 
-    await user.type(
-      screen.getByPlaceholderText('Your email address'),
-      'me@example.com',
-    )
+    await user.type(screen.getByLabelText('Email address'), 'me@example.com')
 
     expect(screen.queryByText('Please enter your email address.')).toBeNull()
   })
@@ -40,10 +37,7 @@ describe('the newsletter signup form', () => {
   it('says it could not sign you up when reCAPTCHA has not loaded', async () => {
     const { user } = renderPage(<SignupForm />)
 
-    await user.type(
-      screen.getByPlaceholderText('Your email address'),
-      'me@example.com',
-    )
+    await user.type(screen.getByLabelText('Email address'), 'me@example.com')
     await user.click(screen.getByRole('button', { name: /submit/i }))
 
     expect(

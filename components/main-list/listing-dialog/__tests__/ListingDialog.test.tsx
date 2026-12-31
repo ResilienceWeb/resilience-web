@@ -106,3 +106,37 @@ describe("the listing dialog's description", () => {
     expect(requests.calls).toHaveLength(0)
   })
 })
+
+describe("the listing dialog's icon-only controls", () => {
+  it('can copy the link to the listing from the keyboard', async () => {
+    const { user } = renderPage(
+      <ListingDialog webSlug="bristol" isOpen item={item} onClose={() => {}} />,
+    )
+
+    screen.getByRole('button', { name: /copy link/i }).focus()
+    await user.keyboard('{Enter}')
+
+    expect(await navigator.clipboard.readText()).toMatch(/\/food-hub$/)
+  })
+
+  it('names the platform each social link goes to', () => {
+    renderPage(
+      <ListingDialog
+        webSlug="bristol"
+        isOpen
+        item={{
+          ...item,
+          socials: [
+            { platform: 'instagram', url: 'https://instagram.com/foodhub' },
+          ],
+        }}
+        onClose={() => {}}
+      />,
+    )
+
+    expect(screen.getByRole('link', { name: 'Instagram' })).toHaveAttribute(
+      'href',
+      'https://instagram.com/foodhub',
+    )
+  })
+})
