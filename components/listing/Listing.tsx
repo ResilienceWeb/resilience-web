@@ -80,12 +80,31 @@ function Listing({ listing, categories }: ListingProps) {
 
   return (
     <div className="w-full max-w-3xl mx-auto px-0 lg:px-8 pb-10">
-      <MagicBackButton className="group mb-4 inline-flex items-center gap-2 text-sm font-medium text-gray-500 transition-all hover:text-gray-900 hover:gap-3">
-        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 transition-all group-hover:bg-gray-200">
-          <HiArrowLeft className="h-4 w-4" />
-        </span>
-        Back to {listing.web?.title} Resilience Web
-      </MagicBackButton>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+        <MagicBackButton className="group inline-flex items-center gap-2 text-sm font-medium text-gray-500 transition-all hover:text-gray-900 hover:gap-3">
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 transition-all group-hover:bg-gray-200">
+            <HiArrowLeft className="h-4 w-4" />
+          </span>
+          Back to {listing.web?.title} Resilience Web
+        </MagicBackButton>
+
+        {listing.web?.slug && (
+          <div className="flex grow items-center justify-between gap-4 sm:grow-0">
+            <ReportListingLink
+              webSlug={listing.web.slug}
+              listingSlug={listing.slug}
+              listingTitle={listing.title}
+              editUrl={editUrl}
+            />
+            <Link href={editUrl}>
+              <Button variant="purple">
+                <FiEdit className="h-5 w-5" />
+                Edit Listing
+              </Button>
+            </Link>
+          </div>
+        )}
+      </div>
 
       {listing.image && (
         <div className="group relative mb-6 h-60 w-full overflow-hidden rounded-2xl bg-linear-to-br from-gray-100 to-gray-200 md:h-100">
@@ -374,30 +393,13 @@ function Listing({ listing, categories }: ListingProps) {
         )}
       </div>
 
-      <div className="mt-8 flex items-center justify-between">
+      <div className="mt-8">
         <MagicBackButton className="group inline-flex items-center gap-2 text-sm font-medium text-gray-500 transition-all hover:text-gray-900 hover:gap-3">
           <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 transition-all group-hover:bg-gray-200">
             <HiArrowLeft className="h-4 w-4" />
           </span>
           Back to {listing.web?.title} Resilience Web
         </MagicBackButton>
-
-        {listing.web?.slug && (
-          <div className="flex flex-col items-end gap-2 sm:flex-row-reverse sm:items-center sm:gap-4">
-            <Link href={editUrl}>
-              <Button variant="purple">
-                <FiEdit className="h-5 w-5" />
-                Edit Listing
-              </Button>
-            </Link>
-            <ReportListingLink
-              webSlug={listing.web.slug}
-              listingSlug={listing.slug}
-              listingTitle={listing.title}
-              editUrl={editUrl}
-            />
-          </div>
-        )}
       </div>
     </div>
   )
