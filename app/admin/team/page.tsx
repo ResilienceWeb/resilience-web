@@ -168,10 +168,8 @@ export default function TeamPage() {
 
                   <Button
                     type="submit"
-                    className="bg-primary hover:bg-primary/90"
-                    disabled={
-                      !form.formState.isValid || form.formState.isSubmitting
-                    }
+                    className="bg-primary hover:bg-primary-hover"
+                    disabled={form.formState.isSubmitting}
                   >
                     {form.formState.isSubmitting && (
                       <AiOutlineLoading className="animate-spin" />

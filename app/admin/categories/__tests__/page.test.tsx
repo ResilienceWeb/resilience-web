@@ -292,7 +292,9 @@ describe('creating a tag', () => {
     await openTagsTab(user)
     await user.click(await screen.findByRole('button', { name: 'Add tag' }))
 
-    expect(await screen.findByRole('button', { name: 'Create' })).toBeDisabled()
+    await user.click(await screen.findByRole('button', { name: 'Create' }))
+
+    expect(await screen.findByText('Label is required')).toBeInTheDocument()
     expect(created.calls).toHaveLength(0)
   })
 })
@@ -378,7 +380,7 @@ describe('giving a tag an icon', () => {
     await user.click(await screen.findByRole('button', { name: 'Add tag' }))
     await user.type(await screen.findByLabelText('Tag label'), 'Food aid')
 
-    await user.click(screen.getByRole('button', { name: 'Select an icon...' }))
+    await user.click(screen.getByRole('button', { name: 'Select an icon…' }))
     await user.click(await screen.findByRole('tab', { name: 'Green Map' }))
     expect(
       screen.getByRole('link', { name: 'Green Map System' }),
@@ -445,7 +447,7 @@ describe('finding the right icon', () => {
     await openTagsTab(user)
     await user.click(await screen.findByRole('button', { name: 'Add tag' }))
     await user.click(
-      await screen.findByRole('button', { name: 'Select an icon...' }),
+      await screen.findByRole('button', { name: 'Select an icon…' }),
     )
     await user.click(await screen.findByRole('tab', { name: 'Green Map' }))
     return user
@@ -481,7 +483,7 @@ describe('previewing an icon', () => {
     await openTagsTab(user)
     await user.click(await screen.findByRole('button', { name: 'Add tag' }))
     await user.type(await screen.findByLabelText('Tag label'), 'Food aid')
-    await user.click(screen.getByRole('button', { name: 'Select an icon...' }))
+    await user.click(screen.getByRole('button', { name: 'Select an icon…' }))
     await user.click(await screen.findByRole('tab', { name: 'Green Map' }))
     await user.type(screen.getByRole('searchbox'), 'food bank')
     await user.click(screen.getByRole('button', { name: 'Food Bank' }))
@@ -507,7 +509,7 @@ describe('picking a Font Awesome icon', () => {
     await openTagsTab(user)
     await user.click(await screen.findByRole('button', { name: 'Add tag' }))
     await user.type(await screen.findByLabelText('Tag label'), 'Gardening')
-    await user.click(screen.getByRole('button', { name: 'Select an icon...' }))
+    await user.click(screen.getByRole('button', { name: 'Select an icon…' }))
 
     expect(screen.queryByText(/see what it means/)).toBeNull()
     expect(screen.queryByRole('button', { name: 'Use this icon' })).toBeNull()
@@ -531,7 +533,7 @@ describe("a category's icon", () => {
       ).getByRole('button', { name: 'Edit' }),
     )
     await user.click(
-      await screen.findByRole('button', { name: 'Select an icon...' }),
+      await screen.findByRole('button', { name: 'Select an icon…' }),
     )
     await user.click(await screen.findByRole('tab', { name: 'Green Map' }))
 
@@ -642,7 +644,7 @@ describe('shared tags', () => {
       await screen.findByRole('checkbox', { name: 'Bike Kitchen' }),
     ).toBeChecked()
     await user.click(screen.getByRole('checkbox', { name: 'Seed Library' }))
-    await user.click(screen.getByRole('button', { name: 'Submit' }))
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
 
     await waitFor(() => expect(changed.calls).toHaveLength(1))
     expect(changed.calls[0]?.url.pathname).toBe('/api/tags/7/listings')

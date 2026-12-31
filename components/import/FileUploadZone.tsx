@@ -151,7 +151,7 @@ export function FileUploadZone({
                 e.stopPropagation()
                 downloadTemplate()
               }}
-              className="relative z-10 mt-4 flex items-center gap-2 text-sm text-primary hover:text-primary/80 transition-colors"
+              className="relative z-10 mt-4 flex items-center gap-2 text-sm text-primary hover:text-primary-hover transition-colors"
             >
               <Download className="w-4 h-4" />
               Download blank template
@@ -176,7 +176,7 @@ export function FileUploadZone({
       {isLoading && (
         <div className="mt-4 flex items-center justify-center">
           <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary" />
-          <span className="ml-2 text-sm text-gray-600">Parsing CSV...</span>
+          <span className="ml-2 text-sm text-gray-600">Parsing CSV…</span>
         </div>
       )}
     </div>

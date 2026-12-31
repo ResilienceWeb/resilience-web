@@ -46,15 +46,13 @@ async function fillInTheRequiredFields(
   await user.type(screen.getByLabelText(/^Description/), description)
 }
 
-/**
- * The page footer carries a newsletter sign-up with a Submit button of its
- * own, so everything the form does is scoped to the form.
- */
 const listingForm = () =>
   screen.getByLabelText(/^Title/).closest('form') as HTMLElement
 
 const submit = (user: ReturnType<typeof renderPage>['user']) =>
-  user.click(within(listingForm()).getByRole('button', { name: 'Submit' }))
+  user.click(
+    within(listingForm()).getByRole('button', { name: 'Propose listing' }),
+  )
 
 describe('proposing a listing', () => {
   it('tells the visitor which web they are proposing to', async () => {

@@ -178,10 +178,7 @@ const CategoryForm = ({
             </Tooltip>
           )}
 
-          <Button
-            type="submit"
-            disabled={!form.formState.isValid || form.formState.isSubmitting}
-          >
+          <Button type="submit" disabled={form.formState.isSubmitting}>
             {category ? 'Update' : 'Create'}
           </Button>
         </DialogFooter>

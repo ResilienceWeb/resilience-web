@@ -158,7 +158,7 @@ export function ImportWizard({ webSlug, webId }: ImportWizardProps) {
         return (
           <ImportProgress
             isImporting={importMutation.isPending}
-            message="Importing listings..."
+            message="Importing listings…"
           />
         )
 

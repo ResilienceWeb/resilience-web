@@ -43,7 +43,7 @@ const InputOTPSlot = ({
   return (
     <div
       className={cn(
-        'relative flex aspect-square max-w-17 min-w-0 flex-1 items-center justify-center border-y border-r border-input text-xl shadow-sm transition-all first:rounded-l-md first:border-l last:rounded-r-md sm:text-2xl',
+        'relative flex aspect-square max-w-17 min-w-0 flex-1 items-center justify-center border-y border-r border-input text-xl shadow-sm transition-shadow first:rounded-l-md first:border-l last:rounded-r-md sm:text-2xl',
         isActive && 'z-10 ring-1 ring-ring',
         className,
       )}

@@ -109,7 +109,7 @@ const SignupForm = ({ formRef }: Props) => {
           type="submit"
           className="h-10 cursor-pointer rounded-l-none rounded-r-md border-none text-white"
         >
-          Submit
+          Subscribe
         </Button>
       </form>
       <p className="google-recaptcha-text mt-1 text-[10px]! max-w-[350px]">

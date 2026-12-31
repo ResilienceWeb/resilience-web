@@ -52,7 +52,7 @@ const Actions = () => {
           return (
             <div
               key={field.id}
-              className="group relative rounded-md border border-gray-200 bg-white p-4 shadow-sm transition-all hover:shadow-md"
+              className="group relative rounded-md border border-gray-200 bg-white p-4 shadow-sm transition-shadow hover:shadow-md"
             >
               <div className="flex items-start gap-4">
                 <div className="w-1/3">

@@ -167,7 +167,7 @@ export default function IconPicker({
             variant="outline"
             className="flex w-fit justify-start"
           >
-            Select an icon...
+            Select an icon…
           </Button>
         )}
       </DialogTrigger>

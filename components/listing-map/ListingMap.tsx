@@ -34,7 +34,7 @@ export default function ListingMap({
             rel="noopener noreferrer"
             className="text-sm text-green-600 hover:text-green-800 underline"
           >
-            Get Directions
+            Get directions
           </a>
         </div>
       )}

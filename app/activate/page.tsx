@@ -34,7 +34,7 @@ export default function ActivatePage() {
             Activating account
           </h1>
           <p className="mt-2 text-sm text-gray-600">
-            Please wait while we set up your account...
+            Please wait while we set up your account…
           </p>
         </div>
       </div>

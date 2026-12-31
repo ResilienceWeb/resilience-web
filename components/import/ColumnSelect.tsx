@@ -68,13 +68,13 @@ export function ColumnSelect({
             ? "(Don't import)"
             : value
               ? FIELD_LABELS[value]
-              : 'Select field...'}
+              : 'Select field…'}
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-62.5 p-0">
         <Command>
-          <CommandInput placeholder="Search fields..." />
+          <CommandInput placeholder="Search fields…" />
           <CommandList>
             <CommandEmpty>No field found.</CommandEmpty>
             <CommandGroup>

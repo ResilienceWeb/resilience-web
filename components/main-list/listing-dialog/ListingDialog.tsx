@@ -83,7 +83,7 @@ const ListingDialog = ({
   }
 
   const socialLinks = (
-    <div className="mt-2 flex items-center gap-2">
+    <div className="mt-2 flex flex-wrap items-center gap-2">
       {item.socials &&
         item.socials.map((social: ListingLink<'platform'>, index: number) => {
           const config = socialIconStyles[social.platform.toLowerCase()]
@@ -104,7 +104,7 @@ const ListingDialog = ({
               target="_blank"
               rel="noopener noreferrer"
               aria-label={platform.label}
-              className={`group inline-flex h-10 w-10 items-center justify-center rounded-full ${config.bgClass} ${config.textClass} ring-1 ${config.ringClass} transition-all ${config.hoverBgClass} ${config.hoverTextClass} ${config.hoverRingClass}`}
+              className={`group inline-flex h-11 w-11 md:h-10 md:w-10 items-center justify-center rounded-full ${config.bgClass} ${config.textClass} ring-1 ${config.ringClass} transition-[color,background-color,box-shadow] ${config.hoverBgClass} ${config.hoverTextClass} ${config.hoverRingClass}`}
             >
               <Icon className="h-5 w-5" />
             </a>
@@ -253,7 +253,7 @@ const ListingDialog = ({
                       href={action.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={`group inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium transition-all ${config.bgClass} ${config.textClass} ring-1 ${config.ringClass} ${config.hoverBgClass} ${config.hoverTextClass} ${config.hoverRingClass}`}
+                      className={`group inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium transition-[color,background-color,box-shadow] ${config.bgClass} ${config.textClass} ring-1 ${config.ringClass} ${config.hoverBgClass} ${config.hoverTextClass} ${config.hoverRingClass}`}
                     >
                       <Icon className="h-4 w-4" />
                       <span>{actionConfig.label}</span>
@@ -291,7 +291,7 @@ const ListingDialog = ({
             <Link href={individualListingLink}>
               <Button
                 variant="default"
-                className="mt-2 bg-primary hover:bg-primary/90"
+                className="mt-2 bg-primary hover:bg-primary-hover"
               >
                 Go to listing page
               </Button>

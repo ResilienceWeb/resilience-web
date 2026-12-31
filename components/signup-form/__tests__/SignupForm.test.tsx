@@ -12,7 +12,7 @@ describe('the newsletter signup form', () => {
   it('asks for an email address when submitted empty', async () => {
     const { user } = renderPage(<SignupForm />)
 
-    await user.click(screen.getByRole('button', { name: /submit/i }))
+    await user.click(screen.getByRole('button', { name: /subscribe/i }))
 
     expect(
       await screen.findByText('Please enter your email address.'),
@@ -22,7 +22,7 @@ describe('the newsletter signup form', () => {
   it('stops complaining once an address is typed', async () => {
     const { user } = renderPage(<SignupForm />)
 
-    await user.click(screen.getByRole('button', { name: /submit/i }))
+    await user.click(screen.getByRole('button', { name: /subscribe/i }))
     expect(
       await screen.findByText('Please enter your email address.'),
     ).toBeInTheDocument()
@@ -38,7 +38,7 @@ describe('the newsletter signup form', () => {
     const { user } = renderPage(<SignupForm />)
 
     await user.type(screen.getByLabelText('Email address'), 'me@example.com')
-    await user.click(screen.getByRole('button', { name: /submit/i }))
+    await user.click(screen.getByRole('button', { name: /subscribe/i }))
 
     expect(
       await screen.findByText(/couldn't add you to the list/i),

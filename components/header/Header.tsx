@@ -83,7 +83,7 @@ const Header = ({
           </NextLink>
           {!isTransitionMode && (
             <NextLink href={`${REMOTE_URL}/new-listing/${selectedWebSlug}`}>
-              <Button size="sm" className="bg-primary hover:bg-primary/90">
+              <Button size="sm" className="bg-primary hover:bg-primary-hover">
                 <HiPlus />
                 Propose listing
               </Button>

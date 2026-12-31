@@ -92,7 +92,7 @@ export default function UsersPage() {
         <div className="relative max-w-md">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            placeholder="Search users by email..."
+            placeholder="Search users by email…"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             className="pl-9 pr-9"
@@ -203,7 +203,7 @@ export default function UsersPage() {
                     <div className="mr-2 inline-block">
                       <Spinner />
                     </div>
-                    Loading more users...
+                    Loading more users…
                   </>
                 ) : (
                   `Load more users (${users.length} of ${totalUsers})`

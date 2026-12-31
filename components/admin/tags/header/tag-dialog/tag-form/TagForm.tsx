@@ -133,7 +133,7 @@ const TagForm = ({
               )}
             </Tooltip>
           )}
-          <Button type="submit" disabled={!form.formState.isValid}>
+          <Button type="submit" disabled={form.formState.isSubmitting}>
             {tag ? 'Update' : 'Create'}
           </Button>
         </DialogFooter>

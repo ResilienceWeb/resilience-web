@@ -209,7 +209,7 @@ const ContactDialogForm = ({
               <Button
                 type="submit"
                 disabled={form.formState.isSubmitting}
-                className="bg-primary hover:bg-primary/90"
+                className="bg-primary hover:bg-primary-hover"
               >
                 Send message
               </Button>

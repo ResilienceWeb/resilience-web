@@ -19,6 +19,7 @@
   --color-popover: hsl(var(--popover));
   --color-popover-foreground: hsl(var(--popover-foreground));
   --color-primary: hsl(var(--primary));
+  --color-primary-hover: color-mix(in oklab, hsl(var(--primary)) 88%, black);
   --color-primary-foreground: hsl(var(--primary-foreground));
   --color-secondary: hsl(var(--secondary));
   --color-secondary-foreground: hsl(var(--secondary-foreground));
@@ -27,6 +28,7 @@
   --color-accent: hsl(var(--accent));
   --color-accent-foreground: hsl(var(--accent-foreground));
   --color-destructive: hsl(var(--destructive));
+  --color-destructive-hover: color-mix(in oklab, hsl(var(--destructive)) 88%, black);
   --color-destructive-foreground: hsl(var(--destructive-foreground));
   --color-border: hsl(var(--border));
   --color-input: hsl(var(--input));
@@ -462,7 +464,7 @@
   }
 
   .web-popup a.web-popup__link:hover {
-    background: hsl(var(--primary) / 0.9);
+    background: var(--color-primary-hover);
   }
 
   .grecaptcha-badge {
@@ -472,11 +474,23 @@
 
 @layer base {
   h1, h2, h3, h4, h5, h6 {
-    @apply font-semibold;
+    @apply font-semibold text-balance;
   }
 
   * {
     max-width: unset;
+  }
+
+  /* Near-zero rather than none, so code waiting for an animation to end still
+     hears about it. Spinners keep turning: a still one looks like a hang. */
+  @media (prefers-reduced-motion: reduce) {
+    *:not(.animate-spin),
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 
   :root {

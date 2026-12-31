@@ -26,7 +26,7 @@ const MobileOptionsSheet = ({
       <SheetTrigger asChild>
         <Button
           variant="default"
-          className="fixed right-4 bottom-4 z-50 h-10 transition-all active:scale-95"
+          className="fixed right-4 bottom-4 z-50 h-10 active:scale-95"
         >
           <span className="font-semibold">Propose listing</span>
         </Button>
@@ -40,7 +40,7 @@ const MobileOptionsSheet = ({
                   <Button
                     size="lg"
                     variant="default"
-                    className="w-full bg-primary hover:bg-primary/90"
+                    className="w-full bg-primary hover:bg-primary-hover"
                   >
                     Propose new listing
                   </Button>

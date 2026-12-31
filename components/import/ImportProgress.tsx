@@ -13,7 +13,7 @@ interface ImportProgressProps {
 
 export function ImportProgress({
   isImporting,
-  message = 'Processing import...',
+  message = 'Processing import…',
 }: ImportProgressProps) {
   if (!isImporting) return null
 
