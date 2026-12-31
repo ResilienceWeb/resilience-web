@@ -6,6 +6,7 @@ import { HiOutlineClipboard, HiOutlineClipboardCheck } from 'react-icons/hi'
 import { useRouter } from 'next/navigation'
 import type { WebAccess } from '@prisma-client'
 import { ExternalLink } from 'lucide-react'
+import { toast } from 'sonner'
 import { getWebUrl, REMOTE_HOSTNAME } from '@helpers/config'
 import AnalyticsSummary from '@components/admin/analytics-summary/AnalyticsSummary'
 import DeleteConfirmationDialog from '@components/admin/delete-confirmation-dialog'
@@ -22,7 +23,7 @@ import { Button } from '@components/ui/button'
 import { Spinner } from '@components/ui/spinner'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@components/ui/tabs'
 import useWebAccessForWeb from '@hooks/web-access/useWebAccessForWeb'
-import useDeleteWeb from '@hooks/webs/useDeleteWeb'
+import useDeleteWeb, { type DeleteWebReason } from '@hooks/webs/useDeleteWeb'
 import usePublishWeb from '@hooks/webs/usePublishWeb'
 import useUnpublishWeb from '@hooks/webs/useUnpublishWeb'
 import useWeb from '@hooks/webs/useWeb'
@@ -48,6 +49,7 @@ export default function WebDashboardPage({
   const { mutate: deleteWeb, isPending: isDeletingWeb } = useDeleteWeb(webSlug)
   const [copied, setCopied] = useState(false)
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
+  const [isNotAPlaceDialogOpen, setIsNotAPlaceDialogOpen] = useState(false)
 
   const goBack = () => {
     router.back()
@@ -114,13 +116,20 @@ export default function WebDashboardPage({
       })
   }
 
-  const handleDeleteWeb = () => {
-    deleteWeb(undefined, {
+  const handleDeleteWeb = (reason?: DeleteWebReason) => {
+    deleteWeb(reason, {
       onSuccess: () => {
-        router.push('/admin/webs')
+        toast.success(
+          reason ? 'Web deleted and its team emailed' : 'Web deleted',
+        )
+        router.push('/admin/manage-webs')
+      },
+      onError: (error) => {
+        toast.error(error.message)
       },
     })
     setIsDeleteDialogOpen(false)
+    setIsNotAPlaceDialogOpen(false)
   }
 
   if (isLoadingWeb || !web) {
@@ -323,14 +332,25 @@ export default function WebDashboardPage({
               Note that this is a soft delete. This will mark the web as deleted
               but the web is still recoverable in case this was a mistake.
             </p>
-            <Button
-              variant="destructive"
-              onClick={() => setIsDeleteDialogOpen(true)}
-              disabled={isDeletingWeb}
-            >
-              {isDeletingWeb ? <Spinner /> : null}
-              Delete Web
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variant="destructive"
+                onClick={() => setIsDeleteDialogOpen(true)}
+                disabled={isDeletingWeb}
+              >
+                {isDeletingWeb ? <Spinner /> : null}
+                Delete Web
+              </Button>
+              {!!web.webAccess?.length && (
+                <Button
+                  variant="outline"
+                  onClick={() => setIsNotAPlaceDialogOpen(true)}
+                  disabled={isDeletingWeb}
+                >
+                  Not a place: delete and email team
+                </Button>
+              )}
+            </div>
           </div>
         </TabsContent>
 
@@ -342,10 +362,19 @@ export default function WebDashboardPage({
       <DeleteConfirmationDialog
         isOpen={isDeleteDialogOpen}
         onClose={() => setIsDeleteDialogOpen(false)}
-        handleRemove={handleDeleteWeb}
+        handleRemove={() => handleDeleteWeb()}
         description={`Are you sure you want to delete the "${web.title}" web? This action is reversible, but the web will not be visible or accessible anywhere.`}
         titleLabel="Delete Web"
         buttonLabel="Delete Web"
+      />
+
+      <DeleteConfirmationDialog
+        isOpen={isNotAPlaceDialogOpen}
+        onClose={() => setIsNotAPlaceDialogOpen(false)}
+        handleRemove={() => handleDeleteWeb('not-a-place')}
+        description={`This deletes the "${web.title}" web and emails ${web.webAccess?.map(({ email }) => email).join(', ')} to explain that webs are for whole places, and how to add their organisation as a listing instead.`}
+        titleLabel="Delete web and email its team"
+        buttonLabel="Delete and send email"
       />
     </div>
   )

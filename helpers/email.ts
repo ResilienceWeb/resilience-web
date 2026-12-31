@@ -84,11 +84,14 @@ export const sendMultipleEmails = async ({
   subject,
   email,
   replyTo,
+  throwOnError = false,
 }: {
   toEmails: string[]
   subject: string
   email: ReactElement
   replyTo?: string
+  /** Resend returns failures rather than throwing, so they're ignored by default. */
+  throwOnError?: boolean
 }) => {
   if (toEmails.length === 0) return
 
@@ -106,12 +109,15 @@ export const sendMultipleEmails = async ({
   }
 
   for (let i = 0; i < emails.length; i += RESEND_BATCH_LIMIT) {
-    await getResend().batch.send(
+    const { error } = await getResend().batch.send(
       emails.slice(i, i + RESEND_BATCH_LIMIT).map((rendered) => ({
         ...rendered,
         from: sentFrom,
         headers: AUTOMATED_MAIL_HEADERS,
       })),
     )
+    if (throwOnError && error) {
+      throw new Error(`Resend could not send the emails: ${error.message}`)
+    }
   }
 }
