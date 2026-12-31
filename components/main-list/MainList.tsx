@@ -52,7 +52,7 @@ const MainList = ({
               <NextLink href={`${REMOTE_URL}/new-listing/${webSlug}`}>
                 <Button
                   variant="default"
-                  className="bg-primary hover:bg-primary/90"
+                  className="bg-primary hover:bg-primary-hover"
                 >
                   Propose new listing
                 </Button>

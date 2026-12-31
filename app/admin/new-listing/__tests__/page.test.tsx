@@ -78,7 +78,7 @@ describe('tagging a listing', () => {
       selectedWeb: { id: 3, slug: 'bristol' },
     })
     await rendered.user.click(
-      await screen.findByText('Select or start typing to create tag...'),
+      await screen.findByText('Select or start typing to create tag…'),
     )
     return rendered
   }
@@ -150,7 +150,7 @@ describe('tagging a listing', () => {
     )
     const { user } = await openTagPicker()
 
-    await user.type(screen.getByPlaceholderText('Search...'), 'retired')
+    await user.type(screen.getByPlaceholderText('Search…'), 'retired')
     await user.click(
       await screen.findByRole('option', { name: 'Create tag "retired"' }),
     )

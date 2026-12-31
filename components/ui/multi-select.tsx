@@ -39,7 +39,7 @@ function MultiSelect({
   options,
   value = [],
   onChange,
-  placeholder = 'Select...',
+  placeholder = 'Select…',
   searchable = true,
   creatable = false,
   onCreateOption,
@@ -162,7 +162,7 @@ function MultiSelect({
         <Command shouldFilter={searchable}>
           {searchable && (
             <CommandInput
-              placeholder="Search..."
+              placeholder="Search…"
               value={searchValue}
               onValueChange={setSearchValue}
             />
@@ -211,7 +211,7 @@ function MultiSelect({
                   disabled={isCreating}
                 >
                   {isCreating
-                    ? 'Creating...'
+                    ? 'Creating…'
                     : formatCreateLabel(searchValue.trim())}
                 </CommandItem>
               )}

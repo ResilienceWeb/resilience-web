@@ -129,7 +129,7 @@ const ImageUpload = ({
             ) : (
               <div
                 onClick={() => fileInputRef?.current?.click()}
-                className="group relative flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-white p-12 text-center transition-all hover:border-blue-500 hover:bg-blue-50"
+                className="group relative flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-white p-12 text-center transition-colors hover:border-blue-500 hover:bg-blue-50"
               >
                 <div className="flex flex-col gap-2">
                   <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-gray-100 group-hover:bg-blue-100">

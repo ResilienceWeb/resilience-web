@@ -355,7 +355,7 @@ const ListingFormSimplified = ({
         <div className="bg-gray-50 p-3 text-right">
           <Button type="submit" disabled={!isDirty || isSubmitting}>
             {isSubmitting && <AiOutlineLoading className="animate-spin" />}{' '}
-            Submit
+            {isEditMode ? 'Suggest edit' : 'Propose listing'}
           </Button>
         </div>
       </form>

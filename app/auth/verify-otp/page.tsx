@@ -248,7 +248,7 @@ export default function VerifyOTP() {
               className="mt-4 w-full"
               disabled={isVerifying || otp.length !== 6}
             >
-              {isVerifying ? 'Verifying...' : 'Verify'}
+              {isVerifying ? 'Verifying…' : 'Verify'}
             </Button>
 
             {error && (
@@ -270,7 +270,7 @@ export default function VerifyOTP() {
               className="mt-1"
             >
               {isResending
-                ? 'Sending...'
+                ? 'Sending…'
                 : codeResent
                   ? 'Code sent'
                   : 'Resend code'}

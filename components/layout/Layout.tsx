@@ -23,7 +23,7 @@ const Layout = ({ children, webs, hideBorder = false }: LayoutProps) => {
       >
         {pathname === '/' && (
           <AlertBanner
-            content="Join our online monthly Assembly. Click here to read more."
+            content="Join our online monthly Assembly. Find out more."
             type="info"
             colorScheme="rw"
             url="https://www.eventbrite.com/e/resilience-web-monthly-assembly-tickets-1220916868219?aff=oddtdtcreator"

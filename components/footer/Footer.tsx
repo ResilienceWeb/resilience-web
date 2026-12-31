@@ -61,7 +61,7 @@ const SocialButton = ({
 }) => {
   return (
     <a
-      className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-black/10 transition-colors duration-300 hover:bg-black/20"
+      className="inline-flex h-11 w-11 md:h-8 md:w-8 cursor-pointer items-center justify-center rounded-full bg-black/10 transition-colors duration-300 hover:bg-black/20"
       href={href}
       target="_blank"
       rel="noopener noreferrer"

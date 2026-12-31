@@ -59,9 +59,9 @@ const WebCreatedEmail = ({ webTitle, url }: props) => {
               info@resilienceweb.org.uk
             </Link>{' '}
             or join one of our monthly assemblies on the first Wednesday of the
-            month. Book your spot{' '}
+            month.{' '}
             <Link href="https://www.eventbrite.co.uk/e/resilience-web-monthly-assembly-tickets-1220916868219">
-              here
+              Book your spot
             </Link>
             .
           </Text>

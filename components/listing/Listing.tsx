@@ -81,8 +81,8 @@ function Listing({ listing, categories }: ListingProps) {
   return (
     <div className="w-full max-w-3xl mx-auto px-0 lg:px-8 pb-10">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-        <MagicBackButton className="group inline-flex items-center gap-2 text-sm font-medium text-gray-500 transition-all hover:text-gray-900 hover:gap-3">
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 transition-all group-hover:bg-gray-200">
+        <MagicBackButton className="group inline-flex items-center gap-2 text-sm font-medium text-gray-500 transition-[color,gap] hover:text-gray-900 hover:gap-3">
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 transition-colors group-hover:bg-gray-200">
             <HiArrowLeft className="h-4 w-4" />
           </span>
           Back to {listing.web?.title} Resilience Web
@@ -99,7 +99,7 @@ function Listing({ listing, categories }: ListingProps) {
             <Link href={editUrl}>
               <Button variant="purple">
                 <FiEdit className="h-5 w-5" />
-                Edit Listing
+                Edit listing
               </Button>
             </Link>
           </div>
@@ -157,7 +157,7 @@ function Listing({ listing, categories }: ListingProps) {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={platform.label}
-                      className={`group inline-flex h-10 w-10 items-center justify-center rounded-full ${config.bgClass} ${config.textClass} ring-1 ${config.ringClass} transition-all hover:shadow-md ${config.hoverBgClass} ${config.hoverTextClass} ${config.hoverRingClass}`}
+                      className={`group inline-flex h-10 w-10 items-center justify-center rounded-full ${config.bgClass} ${config.textClass} ring-1 ${config.ringClass} transition-[color,background-color,box-shadow] hover:shadow-md ${config.hoverBgClass} ${config.hoverTextClass} ${config.hoverRingClass}`}
                     >
                       <Icon className="h-5 w-5" />
                     </a>
@@ -232,7 +232,7 @@ function Listing({ listing, categories }: ListingProps) {
             )}
 
             {/* Mobile only: Social icons inline with badges */}
-            <div className="flex items-center gap-1.5 md:hidden">
+            <div className="flex flex-wrap items-center gap-1.5 md:hidden">
               {typeof window !== 'undefined' && (
                 <ShareButton
                   url={window.location.href}
@@ -260,9 +260,9 @@ function Listing({ listing, categories }: ListingProps) {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={platform.label}
-                      className={`group inline-flex h-8 w-8 items-center justify-center rounded-full ${config.bgClass} ${config.textClass} ring-1 ${config.ringClass} transition-all ${config.hoverBgClass} ${config.hoverTextClass} ${config.hoverRingClass}`}
+                      className={`group inline-flex h-11 w-11 items-center justify-center rounded-full ${config.bgClass} ${config.textClass} ring-1 ${config.ringClass} transition-[color,background-color,box-shadow] ${config.hoverBgClass} ${config.hoverTextClass} ${config.hoverRingClass}`}
                     >
-                      <Icon className="h-4 w-4" />
+                      <Icon className="h-5 w-5" />
                     </a>
                   )
                 })}
@@ -308,7 +308,7 @@ function Listing({ listing, categories }: ListingProps) {
                         `action_${action.type.toLowerCase()}`,
                       )
                     }
-                    className={`group inline-flex items-center gap-2 rounded-full px-4 py-2 font-medium transition-all ${config.bgClass} ${config.textClass} ring-1 ${config.ringClass} ${config.hoverBgClass} ${config.hoverTextClass} ${config.hoverRingClass}`}
+                    className={`group inline-flex items-center gap-2 rounded-full px-4 py-2 font-medium transition-[color,background-color,box-shadow] ${config.bgClass} ${config.textClass} ring-1 ${config.ringClass} ${config.hoverBgClass} ${config.hoverTextClass} ${config.hoverRingClass}`}
                   >
                     <Icon className="h-4 w-4" />
                     <span className="text-sm">{actionConfig.label}</span>
@@ -337,7 +337,7 @@ function Listing({ listing, categories }: ListingProps) {
                     rel="noopener noreferrer"
                     className="inline-flex shrink-0 items-center gap-2 self-start rounded-xl bg-emerald-50 px-4 py-2 text-sm font-medium whitespace-nowrap text-emerald-700 ring-1 ring-emerald-100 transition-colors hover:bg-emerald-100"
                   >
-                    Get Directions
+                    Get directions
                   </a>
                 </div>
                 <div className="h-75">
@@ -398,8 +398,8 @@ function Listing({ listing, categories }: ListingProps) {
       </div>
 
       <div className="mt-8">
-        <MagicBackButton className="group inline-flex items-center gap-2 text-sm font-medium text-gray-500 transition-all hover:text-gray-900 hover:gap-3">
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 transition-all group-hover:bg-gray-200">
+        <MagicBackButton className="group inline-flex items-center gap-2 text-sm font-medium text-gray-500 transition-[color,gap] hover:text-gray-900 hover:gap-3">
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 transition-colors group-hover:bg-gray-200">
             <HiArrowLeft className="h-4 w-4" />
           </span>
           Back to {listing.web?.title} Resilience Web

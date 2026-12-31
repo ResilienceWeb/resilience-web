@@ -23,7 +23,7 @@ const badgeVariants = cva(
       {
         clickable: true,
         variant: 'default',
-        className: 'hover:bg-primary/80 cursor-pointer',
+        className: 'hover:bg-primary-hover cursor-pointer',
       },
       {
         clickable: true,
@@ -33,7 +33,7 @@ const badgeVariants = cva(
       {
         clickable: true,
         variant: 'destructive',
-        className: 'hover:bg-destructive/80 cursor-pointer',
+        className: 'hover:bg-destructive-hover cursor-pointer',
       },
     ],
     defaultVariants: {

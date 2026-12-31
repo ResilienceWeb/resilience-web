@@ -384,7 +384,7 @@ const ListingForm = ({
             <FormLabel className="font-semibold">Tags</FormLabel>
             <MultiSelect
               options={tagOptions}
-              placeholder="Select or start typing to create tag..."
+              placeholder="Select or start typing to create tag…"
               value={tagsValues}
               onChange={(newValue) =>
                 setValue('tags', newValue as { value: number; label: string }[])

@@ -122,7 +122,7 @@ export default function UserPage() {
         <div className="flex items-center gap-2">
           {user.banned ? (
             <Button onClick={handleUnban} disabled={isUnbanning}>
-              {isUnbanning ? 'Unbanning...' : 'Unban'}
+              {isUnbanning ? 'Unbanning…' : 'Unban'}
             </Button>
           ) : (
             <Button
@@ -130,7 +130,7 @@ export default function UserPage() {
               onClick={() => setIsBanOpen(true)}
               disabled={isBanning}
             >
-              {isBanning ? 'Banning...' : 'Ban'}
+              {isBanning ? 'Banning…' : 'Ban'}
             </Button>
           )}
           <Button
@@ -138,7 +138,7 @@ export default function UserPage() {
             onClick={() => setIsRemoveOpen(true)}
             disabled={isRemoving}
           >
-            {isRemoving ? 'Removing...' : 'Remove'}
+            {isRemoving ? 'Removing…' : 'Remove'}
           </Button>
         </div>
       </div>
@@ -265,7 +265,7 @@ export default function UserPage() {
         onClose={() => setIsBanOpen(false)}
         description="Are you sure you want to ban this user? They won't be able to sign in and all sessions will be revoked."
         titleLabel="Ban user"
-        buttonLabel={isBanning ? 'Banning...' : 'Ban user'}
+        buttonLabel={isBanning ? 'Banning…' : 'Ban user'}
         handleRemove={handleBan as any}
       />
 
@@ -274,7 +274,7 @@ export default function UserPage() {
         onClose={() => setIsRemoveOpen(false)}
         description="Are you sure you want to remove this user? This action is irreversible."
         titleLabel="Remove user"
-        buttonLabel={isRemoving ? 'Removing...' : 'Remove user'}
+        buttonLabel={isRemoving ? 'Removing…' : 'Remove user'}
         handleRemove={handleRemove as any}
       />
     </div>

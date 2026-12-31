@@ -103,7 +103,7 @@ export default function DashboardPage() {
         <div className="relative max-w-md">
           <Search className="text-muted-foreground absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2" />
           <Input
-            placeholder="Search webs by name..."
+            placeholder="Search webs by name…"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             className="pl-9 pr-9"

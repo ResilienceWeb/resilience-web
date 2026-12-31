@@ -137,7 +137,7 @@ function WebsSelect({
               <MultiSelect
                 options={options}
                 value={currentWebs}
-                placeholder="Select related webs..."
+                placeholder="Select related webs…"
                 onChange={handleChange}
               />
             </FormControl>
@@ -379,7 +379,7 @@ export default function WebSettingsPage() {
 
               <div className="mt-6 flex justify-end">
                 <Button type="submit" disabled={!isDirty || isPending}>
-                  {isPending ? 'Updating...' : 'Update'}
+                  {isPending ? 'Updating…' : 'Update'}
                 </Button>
               </div>
             </form>

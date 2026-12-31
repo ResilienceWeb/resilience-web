@@ -184,7 +184,7 @@ export default function ChangeEmail({
                   </p>
                 )}
                 <Button type="submit" disabled={isSubmitting || !newEmail}>
-                  {isSubmitting ? 'Sending...' : 'Send code'}
+                  {isSubmitting ? 'Sending…' : 'Send code'}
                 </Button>
               </form>
             ) : (
@@ -224,7 +224,7 @@ export default function ChangeEmail({
                   type="submit"
                   disabled={isSubmitting || otp.length !== 6}
                 >
-                  {isSubmitting ? 'Confirming...' : 'Confirm'}
+                  {isSubmitting ? 'Confirming…' : 'Confirm'}
                 </Button>
                 <Button
                   type="button"

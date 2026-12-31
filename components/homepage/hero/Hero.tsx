@@ -13,7 +13,7 @@ export default function Hero({ webCount, listingCount }: HeroProps) {
           <div className="items-left animate-fade-in flex flex-col gap-5 md:items-center md:gap-6">
             <h1 className="w-full max-w-[20ch] text-left text-4xl leading-[1.15] font-bold tracking-tight md:text-center md:text-5xl lg:text-6xl lg:leading-[1.1]">
               Empowering place-based community{' '}
-              <span className="relative z-10 inline-block after:absolute after:bottom-px after:left-0 after:z-[-1] after:h-[25%] after:w-full after:bg-primary/30 after:transition-all after:duration-300 hover:after:h-[40%]">
+              <span className="relative z-10 inline-block after:absolute after:bottom-px after:left-0 after:z-[-1] after:h-[25%] after:w-full after:bg-primary/30 after:transition-[height] after:duration-300 hover:after:h-[40%]">
                 action
               </span>
             </h1>
@@ -32,7 +32,7 @@ export default function Hero({ webCount, listingCount }: HeroProps) {
               </span>
               <a
                 href="#webs"
-                className="flex items-center gap-1 font-medium text-primary underline underline-offset-2 hover:text-primary/80"
+                className="flex items-center gap-1 font-medium text-primary underline underline-offset-2 hover:text-primary-hover"
               >
                 Explore them
                 <ArrowDown className="h-3 w-3" />

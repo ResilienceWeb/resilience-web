@@ -38,9 +38,8 @@ function suggestion() {
 const editForm = () =>
   screen.getByLabelText(/^Title/).closest('form') as HTMLElement
 
-/** The page footer has a newsletter Submit of its own, so scope to the form. */
 const submit = (user: ReturnType<typeof renderPage>['user']) =>
-  user.click(within(editForm()).getByRole('button', { name: 'Submit' }))
+  user.click(within(editForm()).getByRole('button', { name: 'Suggest edit' }))
 
 const renderEditPage = () =>
   renderPage(<EditListing listing={LISTING} webSlug="bristol" />)

@@ -89,7 +89,7 @@ export default function AddTagToListingsDialog({
         </div>
         <DialogFooter>
           <Button type="submit" onClick={handleSubmit}>
-            Submit
+            Save changes
           </Button>
         </DialogFooter>
       </DialogContent>
