@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { PiWarningCircleBold } from 'react-icons/pi'
 import { SlGlobe } from 'react-icons/sl'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { ExternalLink, Search, X } from 'lucide-react'
 import { useDebounceValue } from 'usehooks-ts'
@@ -111,6 +112,7 @@ export default function DashboardPage() {
             <Button
               variant="ghost"
               size="sm"
+              aria-label="Clear search"
               onClick={() => setSearchInput('')}
               className="hover:bg-muted absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2 p-0"
             >
@@ -160,7 +162,14 @@ export default function DashboardPage() {
                   >
                     <TableCell>
                       <div className="flex flex-col gap-1">
-                        <div className="font-medium">{web.title}</div>
+                        <Link
+                          href={`/admin/manage-webs/${web.slug}`}
+                          className="w-fit font-medium hover:underline"
+                          // The row navigates too, which would undo opening in a new tab
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          {web.title}
+                        </Link>
                         {(hasNoImage || noDescription) && (
                           <div className="flex flex-wrap gap-1">
                             {hasNoImage && (

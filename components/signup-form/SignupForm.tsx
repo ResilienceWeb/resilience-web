@@ -7,6 +7,7 @@ import {
   FormControl,
   FormField,
   FormItem,
+  FormLabel,
   FormMessage,
 } from '@components/ui/form'
 import { Input } from '@components/ui/input'
@@ -79,12 +80,12 @@ const SignupForm = ({ formRef }: Props) => {
           rules={EMAIL_RULES}
           render={({ field }) => (
             <FormItem className="w-full md:w-[250px]">
+              <FormLabel className="sr-only">Email address</FormLabel>
               <FormControl>
                 <Input
                   {...field}
                   className="h-10 w-full rounded-r-none"
                   type="email"
-                  id="email"
                   placeholder="Your email address"
                   autoCapitalize="off"
                   autoCorrect="off"
@@ -92,11 +93,15 @@ const SignupForm = ({ formRef }: Props) => {
               </FormControl>
               <FormMessage />
               {isSuccess && (
-                <p className="font-semibold text-green-700">
+                <p role="status" className="font-semibold text-green-700">
                   Thanks! You're now on our mailing list 🙌
                 </p>
               )}
-              {errorMessage && <p className="text-red-700">{errorMessage}</p>}
+              {errorMessage && (
+                <p role="alert" className="text-red-700">
+                  {errorMessage}
+                </p>
+              )}
             </FormItem>
           )}
         ></FormField>

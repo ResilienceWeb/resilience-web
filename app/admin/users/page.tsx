@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Search, X } from 'lucide-react'
 import { useDebounceValue } from 'usehooks-ts'
@@ -100,6 +101,7 @@ export default function UsersPage() {
             <Button
               variant="ghost"
               size="sm"
+              aria-label="Clear search"
               onClick={handleClearSearch}
               className="absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2 p-0 hover:bg-muted"
             >
@@ -151,9 +153,14 @@ export default function UsersPage() {
                     >
                       <TableCell>
                         <div className="flex flex-col gap-1">
-                          <div className="font-medium">
+                          <Link
+                            href={`/admin/users/${user.id}`}
+                            className="w-fit font-medium hover:underline"
+                            // The row navigates too, which would undo opening in a new tab
+                            onClick={(e) => e.stopPropagation()}
+                          >
                             {user.name || '(No name)'}
-                          </div>
+                          </Link>
                           <div className="text-muted-foreground text-xs">
                             ID: {user.id}
                           </div>

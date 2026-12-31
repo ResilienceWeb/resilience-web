@@ -1,3 +1,4 @@
+import { selectMoreAccessibleColor } from '@helpers/colors'
 import TagLabel from '@components/tag-label'
 import { Badge } from '@components/ui/badge'
 
@@ -7,10 +8,15 @@ export default function TagChip({
 }: {
   tag: { label: string; icon?: string | null; color?: string | null }
 }) {
+  const backgroundColor = tag.color ?? '#64748b'
+
   return (
     <Badge
       className="cursor-pointer px-2.5 py-0.5 text-xs font-medium tracking-wide transition-all select-none hover:opacity-90"
-      style={{ backgroundColor: tag.color ?? '#718096' }}
+      style={{
+        backgroundColor,
+        color: selectMoreAccessibleColor(backgroundColor, '#3f3f40', '#fff'),
+      }}
     >
       <TagLabel tag={tag} />
     </Badge>

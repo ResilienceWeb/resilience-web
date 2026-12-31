@@ -38,6 +38,8 @@ const ShareButton: FC<ShareButtonProps> = ({
 
   return (
     <button
+      type="button"
+      aria-label="Share this listing"
       onClick={handleShare}
       className="group inline-flex h-8 w-8 md:h-10 md:w-10 items-center justify-center rounded-full bg-linear-to-br from-indigo-50 to-purple-50 text-indigo-500/80 shadow-xs ring-1 ring-indigo-100/50 transition-all hover:from-indigo-100 hover:to-purple-100 hover:text-indigo-600 hover:shadow-md hover:ring-indigo-200"
     >
