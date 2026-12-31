@@ -372,7 +372,11 @@ function ListingsMap({
         </div>
       ) : (
         <>
-          <div ref={mapContainerRef} className="relative min-h-0 flex-1">
+          {/* isolate: keeps the controls' z-1000 from covering page dropdowns */}
+          <div
+            ref={mapContainerRef}
+            className="relative isolate min-h-0 flex-1"
+          >
             {availableLayers.length > 0 && (
               <LayersControl
                 available={availableLayers}
