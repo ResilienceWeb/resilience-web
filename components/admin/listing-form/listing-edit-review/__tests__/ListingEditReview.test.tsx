@@ -5,9 +5,13 @@ import { router } from '@/test/next-navigation'
 import { present } from '@/test/present'
 import { renderPage } from '@/test/render'
 import { screen, waitFor, within } from '@testing-library/react'
-import { http } from 'msw'
+import { http, HttpResponse } from 'msw'
+import { toast } from 'sonner'
 import { describe, expect, it, vi } from 'vitest'
 import ListingEditReview from '../ListingEditReview.tsx'
+
+// Toasts render into a <Toaster> that the review doesn't mount by itself
+vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }))
 
 /**
  * What a web editor sees when someone has suggested a change to one of their
@@ -229,7 +233,43 @@ describe('deciding on a suggested edit', () => {
       '/api/listings/bike-kitchen/edit',
     )
     expect(rejected.calls[0]?.url.searchParams.get('web')).toBe('bristol')
+    expect(rejected.calls[0]?.url.searchParams.get('edit')).toBe('12')
     expect(onAccept).not.toHaveBeenCalled()
-    expect(router.back).toHaveBeenCalled()
+    await waitFor(() => expect(router.back).toHaveBeenCalled())
+  })
+
+  it('stays put and says so when the rejection fails', async () => {
+    server.use(
+      http.delete('/api/listings/:slug/edit', () =>
+        HttpResponse.json({ error: 'Already reviewed' }, { status: 404 }),
+      ),
+    )
+    const { user } = renderReview(suggesting({ title: 'New name' }))
+
+    await user.click(screen.getByRole('button', { name: 'Reject' }))
+
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith(expect.any(String), {
+        description: 'Already reviewed',
+      }),
+    )
+    expect(router.back).not.toHaveBeenCalled()
+  })
+
+  it('takes no second decision while the first is being saved', () => {
+    renderPage(
+      <ListingEditReview
+        listing={CURRENT}
+        editedListing={suggesting({ title: 'New name' })}
+        handleSubmit={vi.fn()}
+        isAccepting
+        webSlug="bristol"
+      />,
+    )
+
+    expect(screen.getByRole('button', { name: 'Reject' })).toBeDisabled()
+    expect(
+      screen.getByRole('button', { name: /accept changes/i }),
+    ).toBeDisabled()
   })
 })

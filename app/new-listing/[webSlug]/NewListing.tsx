@@ -4,8 +4,10 @@ import { useState } from 'react'
 import { PiInfoBold } from 'react-icons/pi'
 import Link from 'next/link'
 import type { ListingFormData } from '@/lib/listing-form/schema'
+import { toast } from 'sonner'
 import { useSession } from '@auth-client'
 import { getWebUrl } from '@helpers/config'
+import { errorMessage } from '@helpers/errorMessage'
 import ListingFormSimplified from '@components/admin/listing-form/ListingFormSimplified'
 import Layout from '@components/layout'
 import { Button } from '@components/ui/button'
@@ -20,22 +22,25 @@ export default function NewListing({ webSlug }: { webSlug: string }) {
   const { categories, isPending: isCategoriesLoading } = useCategories({
     webSlug,
   })
-  const { mutate: createListing } = useCreateListing()
+  const { mutateAsync: createListing } = useCreateListing()
   const [isSubmitted, setIsSubmitted] = useState(false)
 
-  const handleSubmit = (data: ListingFormData) => {
+  const handleSubmit = async (data: ListingFormData) => {
     data.webId = web?.id
     data.pending = true
     data.inactive = false
     data.relations = []
     data.proposerId = session?.user.id
-    createListing(data)
-    setTimeout(() => {
-      setIsSubmitted(true)
-      if (window) {
-        window.scrollTo({ top: 0, behavior: 'smooth' })
-      }
-    }, 1000)
+    try {
+      await createListing(data)
+    } catch (error) {
+      toast.error("We couldn't send your proposed listing", {
+        description: errorMessage(error),
+      })
+      return
+    }
+    setIsSubmitted(true)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   if (isCategoriesLoading) {

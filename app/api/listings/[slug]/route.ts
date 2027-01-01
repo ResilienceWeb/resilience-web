@@ -222,7 +222,6 @@ export async function PUT(request: NextRequest) {
       website: form.website,
       description: form.description,
       email: form.email,
-      pending: false,
       seekingVolunteers: form.seekingVolunteers,
       inactive: form.inactive,
       location: locationData,
@@ -294,7 +293,13 @@ export async function PUT(request: NextRequest) {
 
     const pathsBefore = await findListingPaths({ id: listingId })
 
-    const [listing] = await prisma.$transaction([
+    const [approval, listing] = await prisma.$transaction([
+      // Saving a proposed listing approves it. Counting the change here, rather
+      // than trusting the form, means the emails below go out exactly once.
+      prisma.listing.updateMany({
+        where: { id: listingId, pending: true },
+        data: { pending: false },
+      }),
       prisma.listing.update({
         where: { id: listingId },
         data: newData,
@@ -375,31 +380,38 @@ export async function PUT(request: NextRequest) {
     const flattened = flattenListingPlacement(refreshed)
     const placement = refreshed.placements[0]
 
-    if (form.isApprovingProposedListing && placement?.web) {
-      if (listing.proposer?.email) {
-        await sendEmail({
-          to: listing.proposer.email,
-          subject: `Your proposed listing ${listing.title} has been accepted`,
-          email: ListingProposedAcceptedEmail({
-            webTitle: placement.web.title,
-            listingTitle: listing.title,
-            listingSlug: placement.slug,
-            webSlug: placement.web.slug,
-          }),
-        })
-      }
+    if (approval.count > 0 && placement?.web) {
+      try {
+        if (listing.proposer?.email) {
+          await sendEmail({
+            to: listing.proposer.email,
+            subject: `Your proposed listing ${listing.title} has been accepted`,
+            email: ListingProposedAcceptedEmail({
+              webTitle: placement.web.title,
+              listingTitle: listing.title,
+              listingSlug: placement.slug,
+              webSlug: placement.web.slug,
+            }),
+          })
+        }
 
-      if (listing.email && placement.web.contactEmail) {
-        const listingUrl = `https://${placement.web.slug}.resilienceweb.org.uk/${placement.slug}`
-        await sendEmail({
-          to: listing.email,
-          subject: `A listing for ${listing.title} has been created on ${placement.web.title} Resilience Web`,
-          email: ListingCreatedEmail({
-            listingTitle: listing.title,
-            webTitle: placement.web.title,
-            listingUrl,
-          }),
-          replyTo: placement.web.contactEmail,
+        if (listing.email && placement.web.contactEmail) {
+          const listingUrl = `https://${placement.web.slug}.resilienceweb.org.uk/${placement.slug}`
+          await sendEmail({
+            to: listing.email,
+            subject: `A listing for ${listing.title} has been created on ${placement.web.title} Resilience Web`,
+            email: ListingCreatedEmail({
+              listingTitle: listing.title,
+              webTitle: placement.web.title,
+              listingUrl,
+            }),
+            replyTo: placement.web.contactEmail,
+          })
+        }
+      } catch (error) {
+        // The listing is already live, so this must not read as a failed save
+        Sentry.captureException(error, {
+          extra: { context: 'Telling people a proposed listing was approved' },
         })
       }
     }

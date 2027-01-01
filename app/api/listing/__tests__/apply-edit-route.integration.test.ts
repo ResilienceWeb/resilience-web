@@ -10,7 +10,7 @@ import {
 import { params, request } from '@/test/http'
 import { signInAs, signOut } from '@/test/session'
 import { WebRole } from '@prisma-client'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import prisma from '@prisma-rw'
 import { sendEmail } from '@helpers/email'
 import { GET as getListingEdits } from '../../webs/[slug]/listing-edits/route.ts'
@@ -250,6 +250,39 @@ describe('POST /api/listing/[id]/apply-edit', () => {
     expect(
       await prisma.listingLocation.findUnique({ where: { id: location.id } }),
     ).toMatchObject({ latitude: 51.45, description: 'Bristol' })
+  })
+
+  it('refuses an edit that was already accepted, keeping later changes', async () => {
+    const { web, listing, proposer } = await scenario()
+    const edit = await createListingEdit(web.id, listing.id, proposer.id)
+    await apply(listing.id, edit.id)
+    await prisma.listing.update({
+      where: { id: listing.id },
+      data: { title: 'Changed since' },
+    })
+
+    const response = await apply(listing.id, edit.id)
+
+    expect(response.status).toBe(409)
+    expect(
+      (await prisma.listing.findUnique({ where: { id: listing.id } }))?.title,
+    ).toBe('Changed since')
+  })
+
+  it('applies once when two editors accept at the same moment', async () => {
+    const { web, listing, proposer } = await scenario()
+    const edit = await createListingEdit(web.id, listing.id, proposer.id)
+    vi.mocked(sendEmail).mockClear()
+
+    const responses = await Promise.all([
+      apply(listing.id, edit.id),
+      apply(listing.id, edit.id),
+    ])
+
+    expect(responses.map((r) => r.status).toSorted((a, b) => a - b)).toEqual([
+      200, 409,
+    ])
+    expect(sendEmail).toHaveBeenCalledTimes(1)
   })
 
   it('marks the edit accepted and notifies the proposer', async () => {

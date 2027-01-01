@@ -2,6 +2,8 @@ import { memo } from 'react'
 import dynamic from 'next/dynamic'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
+import { toast } from 'sonner'
+import { errorMessage } from '@helpers/errorMessage'
 import { Button } from '@components/ui/button'
 import useDeleteListingEdit from '@hooks/listings/useDeleteListingEdit'
 import ActionEdits from './ActionEdits'
@@ -19,6 +21,7 @@ interface Props {
   listing: Listing
   editedListing: Listing
   handleSubmit: (data: any) => void
+  isAccepting?: boolean
   webSlug: string
 }
 
@@ -26,17 +29,24 @@ const ListingEditReview = ({
   listing,
   editedListing,
   handleSubmit,
+  isAccepting = false,
   webSlug,
 }: Props) => {
   const router = useRouter()
-  const { deleteListingEdit } = useDeleteListingEdit()
+  const { deleteListingEdit, isPending: isRejecting } = useDeleteListingEdit()
+  const isDeciding = isAccepting || isRejecting
 
   const handleReject = () => {
-    deleteListingEdit({
-      listingSlug: listing.slug,
-      webSlug,
-    })
-    router.back()
+    deleteListingEdit(
+      { listingSlug: listing.slug, webSlug, editId: editedListing.id },
+      {
+        onSuccess: () => router.back(),
+        onError: (error) =>
+          toast.error("Couldn't reject this edit", {
+            description: errorMessage(error),
+          }),
+      },
+    )
   }
 
   const hadNoLocationPreviously = Boolean(!listing.location)
@@ -189,10 +199,14 @@ const ListingEditReview = ({
       )}
 
       <div className="mt-8 flex justify-end gap-4">
-        <Button variant="destructive" onClick={handleReject}>
+        <Button
+          variant="destructive"
+          onClick={handleReject}
+          disabled={isDeciding}
+        >
           Reject
         </Button>
-        <Button variant="default" onClick={handleSubmit}>
+        <Button variant="default" onClick={handleSubmit} disabled={isDeciding}>
           Accept changes
         </Button>
       </div>

@@ -10,9 +10,13 @@ import { server } from '@/test/msw/server'
 import { router } from '@/test/next-navigation'
 import { renderPage } from '@/test/render'
 import { screen, waitFor, within } from '@testing-library/react'
-import { http } from 'msw'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { http, HttpResponse } from 'msw'
+import { toast } from 'sonner'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import EditListing from '../EditListing.tsx'
+
+// Toasts render into a <Toaster> that the page doesn't mount by itself
+vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }))
 
 /**
  * The form anyone can use to suggest a change to an existing listing. Nothing
@@ -113,6 +117,28 @@ describe('suggesting an edit to a listing', () => {
       listingId: '12',
       webId: '3',
     })
+  })
+
+  it('keeps the form and says so when it could not be saved', async () => {
+    server.use(
+      http.post('/api/listings/:slug/edit', () =>
+        HttpResponse.json({ error: 'Already taken' }, { status: 409 }),
+      ),
+    )
+    const { user } = renderEditPage()
+
+    const title = await screen.findByLabelText(/^Title/)
+    await user.clear(title)
+    await user.type(title, 'Bristol Bike Kitchen')
+    await submit(user)
+
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith(expect.any(String), {
+        description: 'Already taken',
+      }),
+    )
+    expect(screen.getByLabelText(/^Title/)).toHaveValue('Bristol Bike Kitchen')
+    expect(screen.queryByRole('heading', { name: /thank you/i })).toBeNull()
   })
 
   it('thanks the contributor once the suggestion is in', async () => {

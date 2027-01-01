@@ -13,6 +13,7 @@ import { WebRole } from '@prisma-client'
 import { describe, expect, it, vi } from 'vitest'
 import prisma from '@prisma-rw'
 import deleteImage from '@helpers/deleteImage'
+import { sendEmail } from '@helpers/email'
 import { DELETE, GET, PUT } from '../[slug]/route.ts'
 
 const listingForm = (fields: Record<string, string> = {}) => {
@@ -111,6 +112,56 @@ describe('GET /api/listings/[slug]', () => {
 
       expect(listing.proposer).toEqual({ email: proposer.email })
     })
+  })
+})
+
+describe('approving a proposed listing', () => {
+  const setup = async ({ pending }: { pending: boolean }) => {
+    const web = await createWeb({ slug: 'bristol' })
+    const listing = await createListing(web.id, { slug: 'food-hub', pending })
+    const proposer = await createUser()
+    await prisma.listing.update({
+      where: { id: listing.id },
+      data: { proposerId: proposer.id },
+    })
+    const { user } = await createUserWithWebAccess(web.id, WebRole.EDITOR)
+    signInAs({ id: user.id, email: user.email })
+    const save = () =>
+      put(
+        'food-hub',
+        listingForm({ id: String(listing.id), webId: String(web.id) }),
+      )
+    return { listing, proposer, save }
+  }
+
+  const emailsTo = (email: string | null) =>
+    vi.mocked(sendEmail).mock.calls.filter(([sent]) => sent.to === email)
+
+  it('publishes it and tells the proposer once, however often it is saved', async () => {
+    const { listing, proposer, save } = await setup({ pending: true })
+
+    expect((await save()).status).toBe(200)
+    expect((await save()).status).toBe(200)
+
+    expect(
+      (await prisma.listing.findUnique({ where: { id: listing.id } }))?.pending,
+    ).toBe(false)
+    expect(emailsTo(proposer.email)).toHaveLength(1)
+  })
+
+  it('still succeeds when the email cannot be sent', async () => {
+    const { save } = await setup({ pending: true })
+    vi.mocked(sendEmail).mockRejectedValueOnce(new Error('Resend is down'))
+
+    expect((await save()).status).toBe(200)
+  })
+
+  it('sends nothing when the listing was already live', async () => {
+    const { proposer, save } = await setup({ pending: false })
+
+    expect((await save()).status).toBe(200)
+
+    expect(emailsTo(proposer.email)).toHaveLength(0)
   })
 })
 
