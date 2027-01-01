@@ -330,8 +330,9 @@ export async function POST(request: NextRequest) {
     }
     console.error(`[RW] Unable to create listing - ${e}`)
     Sentry.captureException(e)
-    return new Response(`Unable to create listing - ${e}`, {
-      status: 500,
-    })
+    return Response.json(
+      { error: 'Please try again in a moment.' },
+      { status: 500 },
+    )
   }
 }

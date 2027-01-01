@@ -6,6 +6,7 @@ import { PiInfoBold } from 'react-icons/pi'
 import NextLink from 'next/link'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
+import { errorMessage } from '@helpers/errorMessage'
 import ListingEditReview from '@components/admin/listing-form/listing-edit-review'
 import { Button } from '@components/ui/button'
 import { Spinner } from '@components/ui/spinner'
@@ -28,6 +29,8 @@ export default function ListingEditsPage({
     mutate: applyListingEdit,
     isSuccess,
     isError,
+    isPending: isAccepting,
+    error,
   } = useApplyListingEdit({
     webSlug: selectedWebSlug,
     listingSlug: slug,
@@ -54,11 +57,10 @@ export default function ListingEditsPage({
     }
     if (isError) {
       toast.error("Couldn't apply this edit", {
-        description:
-          "The listing hasn't changed. Please try again in a moment.",
+        description: errorMessage(error),
       })
     }
-  }, [isSuccess, isError, router, slug])
+  }, [isSuccess, isError, error, router, slug])
 
   // After accepting, the edit is gone from the cache; hold the spinner until the
   // redirect lands instead of flashing "No pending edits found".
@@ -136,6 +138,7 @@ export default function ListingEditsPage({
             listing={listing}
             editedListing={editedListing}
             handleSubmit={handleSubmit}
+            isAccepting={isAccepting}
             webSlug={selectedWebSlug}
           />
         </div>

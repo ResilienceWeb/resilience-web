@@ -4,6 +4,8 @@ import { useState } from 'react'
 import { PiInfoBold } from 'react-icons/pi'
 import { useRouter } from 'next/navigation'
 import type { ListingFormData } from '@/lib/listing-form/schema'
+import { toast } from 'sonner'
+import { errorMessage } from '@helpers/errorMessage'
 import ListingFormSimplified from '@components/admin/listing-form/ListingFormSimplified'
 import Layout from '@components/layout'
 import { Button } from '@components/ui/button'
@@ -25,26 +27,29 @@ export default function EditListing({
     webSlug,
   })
   const { web } = useWeb({ webSlug })
-  const { mutate: createListingEdit } = useCreateListingEdit()
+  const { mutateAsync: createListingEdit } = useCreateListingEdit()
   const [isSubmitted, setIsSubmitted] = useState(false)
   const { listingEdits, isPending: isLoadingEdits } = useListingEdits(
     listing.slug,
     webSlug,
   )
 
-  const handleSubmit = (data: ListingFormData) => {
+  const handleSubmit = async (data: ListingFormData) => {
     data.webId = web?.id
     data.webSlug = webSlug
     data.listingId = listing.id
     data.inactive = false
     data.relations = []
-    createListingEdit(data)
-    setTimeout(() => {
-      setIsSubmitted(true)
-      if (window) {
-        window.scrollTo({ top: 0, behavior: 'smooth' })
-      }
-    }, 1000)
+    try {
+      await createListingEdit(data)
+    } catch (error) {
+      toast.error("We couldn't send your suggested edit", {
+        description: errorMessage(error),
+      })
+      return
+    }
+    setIsSubmitted(true)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   if (isCategoriesLoading || isLoadingEdits) {
@@ -55,7 +60,8 @@ export default function EditListing({
     )
   }
 
-  if (listingEdits && listingEdits.length > 0) {
+  // Once submitted, the edit under review is the visitor's own
+  if (!isSubmitted && listingEdits && listingEdits.length > 0) {
     return (
       <Layout>
         <div className="mt-12 w-full md:max-w-[700px]">

@@ -40,6 +40,12 @@ export default function useApplyListingEdit({
         queryKey: ['listings', 'list', { webSlug }],
       })
     },
+    onError: () => {
+      // It may have failed because someone else dealt with the edit first
+      queryClient.invalidateQueries({
+        queryKey: ['listingEdits', { webSlug, listingSlug }],
+      })
+    },
     onSettled: () => {
       queryClient.invalidateQueries({
         queryKey: ['listings', 'detail', { webSlug, listingSlug }],
