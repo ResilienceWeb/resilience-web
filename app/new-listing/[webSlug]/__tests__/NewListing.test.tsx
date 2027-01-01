@@ -1,11 +1,23 @@
+import type { ReactNode } from 'react'
 import { stubCategories, recordRequests, stubWeb } from '@/test/msw/handlers'
 import { server } from '@/test/msw/server'
 import { renderPage } from '@/test/render'
 import { signInAs } from '@/test/session'
 import { screen, waitFor, within } from '@testing-library/react'
-import { http } from 'msw'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { http, HttpResponse } from 'msw'
+import { toast } from 'sonner'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import NewListing from '../NewListing.tsx'
+
+// Google's script can't load here; the token it would hand back is all the
+// form needs from it.
+vi.mock('next-recaptcha-v3', () => ({
+  ReCaptchaProvider: ({ children }: { children: ReactNode }) => children,
+  useReCaptcha: () => ({ executeRecaptcha: () => Promise.resolve('token') }),
+}))
+
+// Toasts render into a <Toaster> that the page doesn't mount by itself
+vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }))
 
 /**
  * The form a visitor fills in to propose a listing for a web they don't run.
@@ -119,6 +131,7 @@ describe('proposing a listing', () => {
       webId: '3',
       pending: 'true',
       proposerId: 'user-1',
+      recaptchaToken: 'token',
     })
   })
 
@@ -150,5 +163,29 @@ describe('proposing a listing', () => {
       ),
     ).toBeInTheDocument()
     expect(screen.queryByLabelText(/^Title/)).toBeNull()
+  })
+
+  it('says why a proposal was refused, and keeps what was typed', async () => {
+    server.use(
+      http.post('/api/listings', () =>
+        HttpResponse.json(
+          { error: 'Please try again later.' },
+          { status: 429 },
+        ),
+      ),
+    )
+    const { user } = renderPage(<NewListing webSlug="bristol" />)
+
+    await fillInTheRequiredFields(user)
+    await submit(user)
+
+    await waitFor(() =>
+      expect(vi.mocked(toast.error)).toHaveBeenCalledWith(
+        "Couldn't send your proposal",
+        { description: 'Please try again later.' },
+      ),
+    )
+    expect(screen.getByLabelText(/^Title/)).toHaveValue('Bike Kitchen')
+    expect(screen.queryByRole('heading', { name: /thank you/i })).toBeNull()
   })
 })

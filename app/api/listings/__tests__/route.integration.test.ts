@@ -1,3 +1,4 @@
+import { verifyRecaptcha } from '@/lib/verify-recaptcha'
 import {
   createCategory,
   createListing,
@@ -11,8 +12,10 @@ import {
 import { request } from '@/test/http'
 import { signInAs } from '@/test/session'
 import { WebRole } from '@prisma-client'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import prisma from '@prisma-rw'
+import { sendEmail } from '@helpers/email'
+import uploadImage from '@helpers/uploadImage'
 import { GET, POST } from '../route.ts'
 
 const newListingForm = (fields: Record<string, string> = {}) => {
@@ -308,5 +311,63 @@ describe('POST /api/listings', () => {
 
     expect(response.status).toBe(404)
     expect(await prisma.listing.count()).toBe(0)
+  })
+
+  describe('protection from abuse', () => {
+    const propose = (webId: number, n: number) =>
+      post(newListingForm({ webId: String(webId), slug: `food-hub-${n}` }))
+
+    it('takes ten proposals from one person, then refuses only them', async () => {
+      const web = await createWeb({ slug: 'bristol' })
+      const stranger = await createUser()
+      signInAs({ id: stranger.id, email: stranger.email })
+
+      for (let n = 1; n <= 10; n++) {
+        expect((await propose(web.id, n)).status, `proposal ${n}`).toBe(201)
+      }
+      expect((await propose(web.id, 11)).status).toBe(429)
+      expect(await prisma.listing.count()).toBe(10)
+
+      const neighbour = await createUser()
+      signInAs({ id: neighbour.id, email: neighbour.email })
+      expect((await propose(web.id, 12)).status).toBe(201)
+    })
+
+    it('limits anonymous proposals too', async () => {
+      const web = await createWeb({ slug: 'bristol' })
+
+      for (let n = 1; n <= 10; n++) await propose(web.id, n)
+
+      expect((await propose(web.id, 11)).status).toBe(429)
+    })
+
+    it('stores, uploads and emails nothing when reCAPTCHA fails', async () => {
+      vi.mocked(verifyRecaptcha).mockResolvedValueOnce(false)
+      vi.mocked(sendEmail).mockClear()
+      vi.mocked(uploadImage).mockClear()
+      const web = await createWeb({ slug: 'bristol' })
+      await createUserWithWebAccess(web.id, WebRole.OWNER)
+      const form = newListingForm({ webId: String(web.id) })
+      form.set('image', new File(['x'], 'x.png', { type: 'image/png' }))
+
+      const response = await post(form)
+
+      expect(response.status).toBe(403)
+      expect(await prisma.listing.count()).toBe(0)
+      expect(uploadImage).not.toHaveBeenCalled()
+      expect(sendEmail).not.toHaveBeenCalled()
+    })
+
+    it("never limits or challenges the web's own editors", async () => {
+      vi.mocked(verifyRecaptcha).mockClear()
+      const web = await createWeb({ slug: 'bristol' })
+      const { user } = await createUserWithWebAccess(web.id, WebRole.EDITOR)
+      signInAs({ id: user.id, email: user.email })
+
+      for (let n = 1; n <= 11; n++) {
+        expect((await propose(web.id, n)).status, `listing ${n}`).toBe(201)
+      }
+      expect(verifyRecaptcha).not.toHaveBeenCalled()
+    })
   })
 })

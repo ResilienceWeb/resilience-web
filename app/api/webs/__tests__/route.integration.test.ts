@@ -84,6 +84,24 @@ describe('POST /api/webs', () => {
     ).not.toBeNull()
   })
 
+  it('refuses an eleventh attempt in a day, except from a site admin', async () => {
+    const { user } = await createUserWithWebAccess(
+      (await createWeb({ slug: 'bristol' })).id,
+      WebRole.OWNER,
+    )
+    const create = (n: number) =>
+      POST(createRequest({ ...newWeb, title: `Web ${n}`, slug: `web-${n}` }))
+    signInAs({ id: user.id, email: user.email })
+
+    for (let n = 1; n <= 10; n++) {
+      expect((await create(n)).status, `web ${n}`).toBe(200)
+    }
+    expect((await create(11)).status).toBe(429)
+
+    signInAs({ id: user.id, email: user.email, role: 'admin' })
+    expect((await create(11)).status).toBe(200)
+  })
+
   it('409s when the link is taken', async () => {
     await createWeb({ slug: 'middlesbrough' })
     const { user } = await createUserWithWebAccess(
