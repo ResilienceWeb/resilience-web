@@ -57,6 +57,22 @@ describe('DELETE /api/webs/[slug]/delete', () => {
     expect(sendMultipleEmails).not.toHaveBeenCalled()
   })
 
+  // A web deleted with its notice still set is one the daily run deleted
+  it('clears the notice of a web already scheduled for deletion', async () => {
+    await prisma.web.update({
+      where: { slug: 'food-hub' },
+      data: { deletionScheduledAt: new Date() },
+    })
+
+    expect((await deleteWeb()).status).toBe(200)
+
+    const web = await prisma.web.findUniqueOrThrow({
+      where: { slug: 'food-hub' },
+    })
+    expect(web.deletedAt).not.toBeNull()
+    expect(web.deletionScheduledAt).toBeNull()
+  })
+
   it('keeps the web when the email fails', async () => {
     vi.mocked(sendMultipleEmails).mockRejectedValueOnce(
       new Error('Resend down'),

@@ -13,6 +13,7 @@ const web = (overrides: Partial<WebActivity> = {}): WebActivity => ({
   teamEmails: ['owner@example.com'],
   lastActivityAt: new Date('2026-05-01T00:00:00Z'),
   deletionScheduledAt: null,
+  deletionRemindedAt: null,
   ...overrides,
 })
 
@@ -44,7 +45,7 @@ describe('decideInactiveWebAction', () => {
     expect(decideInactiveWebAction(scheduled, now)).toBe('cancel')
   })
 
-  it('reminds the team on the run 7 days before the deletion, and only then', () => {
+  it('reminds the team once, from 7 days before the deletion', () => {
     expect(
       decideInactiveWebAction(
         web({ deletionScheduledAt: daysFromNow(7) }),
@@ -59,10 +60,22 @@ describe('decideInactiveWebAction', () => {
     ).toBeNull()
     expect(
       decideInactiveWebAction(
-        web({ deletionScheduledAt: daysFromNow(6) }),
+        web({
+          deletionScheduledAt: daysFromNow(6),
+          deletionRemindedAt: daysFromNow(-1),
+        }),
         now,
       ),
     ).toBeNull()
+  })
+
+  it('still reminds the team when the run 7 days before was missed', () => {
+    expect(
+      decideInactiveWebAction(
+        web({ deletionScheduledAt: daysFromNow(3) }),
+        now,
+      ),
+    ).toBe('remind')
   })
 
   it('deletes the web once its deletion date has come', () => {

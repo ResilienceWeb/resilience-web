@@ -54,7 +54,7 @@ const WebScheduledForDeletionEmail = ({
           {isReminder ? (
             <Text style={paragraph}>
               A reminder that <strong>{webTitle} Resilience Web</strong> will be
-              deleted in a week, on <strong>{deletionDate}</strong>.
+              deleted on <strong>{deletionDate}</strong>.
             </Text>
           ) : (
             <Text style={paragraph}>

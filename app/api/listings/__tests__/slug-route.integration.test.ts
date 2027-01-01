@@ -115,6 +115,26 @@ describe('GET /api/listings/[slug]', () => {
 })
 
 describe('PUT /api/listings/[slug]', () => {
+  // The form doesn't send the date; featuring has its own button.
+  it('keeps a featured listing featured when its details are saved', async () => {
+    const web = await createWeb({ slug: 'bristol' })
+    const featured = new Date('2030-01-01T00:00:00Z')
+    const listing = await createListing(web.id, { slug: 'food-hub', featured })
+    const { user } = await createUserWithWebAccess(web.id, WebRole.EDITOR)
+    signInAs({ id: user.id, email: user.email })
+
+    const response = await put(
+      'food-hub',
+      listingForm({ id: String(listing.id), webId: String(web.id) }),
+    )
+
+    expect(response.status).toBe(200)
+    const placement = await prisma.listingPlacement.findFirstOrThrow({
+      where: { listingId: listing.id },
+    })
+    expect(placement.featured).toEqual(featured)
+  })
+
   it('rejects an anonymous caller and leaves the listing alone', async () => {
     const web = await createWeb({ slug: 'bristol' })
     const listing = await createListing(web.id, {

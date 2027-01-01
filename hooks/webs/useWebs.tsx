@@ -2,7 +2,12 @@ import type { Web, WebAccess, WebFeature } from '@prisma-client'
 import { useQuery } from '@tanstack/react-query'
 import { apiFetch } from '@helpers/api'
 
-type WebDates = 'createdAt' | 'updatedAt' | 'deletedAt' | 'deletionScheduledAt'
+type WebDates =
+  | 'createdAt'
+  | 'updatedAt'
+  | 'deletedAt'
+  | 'deletionScheduledAt'
+  | 'deletionRemindedAt'
 
 /** A web as JSON carries it, with its dates as strings. */
 export type WebJson = Omit<Web, WebDates> & {

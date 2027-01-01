@@ -1,7 +1,7 @@
 import { recordRequests } from '@/test/msw/handlers'
 import { server } from '@/test/msw/server'
 import { renderPage } from '@/test/render'
-import { screen, waitFor } from '@testing-library/react'
+import { act, screen, waitFor } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 import ChangeEmail from '../ChangeEmail.tsx'
@@ -45,6 +45,29 @@ describe('changing the account email address', () => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
     )
     expect(changed.calls[0]?.body).toEqual({ newEmail: NEW, otp: '123456' })
+  })
+
+  it('starts afresh when reopened after being closed mid-request', async () => {
+    let answer = () => {}
+    const answered = new Promise<void>((resolve) => (answer = resolve))
+    server.use(
+      http.post(REQUEST_CHANGE, async () => {
+        await answered
+        return HttpResponse.json({ success: true })
+      }),
+      http.get(GET_SESSION, () => HttpResponse.json(null)),
+    )
+    const { user } = await requestCodeFor(NEW)
+    await user.keyboard('{Escape}')
+
+    await act(async () => {
+      answer()
+      await new Promise((resolve) => setTimeout(resolve, 50))
+    })
+    await user.click(screen.getByRole('button', { name: 'Change email' }))
+
+    expect(screen.getByLabelText('New email address')).toHaveValue('')
+    expect(screen.queryByLabelText('Verification code')).toBeNull()
   })
 
   it('keeps the dialog open and explains when the code is wrong', async () => {

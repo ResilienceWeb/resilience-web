@@ -152,6 +152,25 @@ describe('POST /api/listings', () => {
     expect((await prisma.listing.findFirst())?.pending).toBe(false)
   })
 
+  it('hides a listing an editor marks as inactive, but takes no such word from a visitor', async () => {
+    const web = await createWeb({ slug: 'bristol' })
+    const form = { webId: String(web.id), inactive: 'true' }
+
+    await post(newListingForm({ ...form, slug: 'proposed' }))
+    const { user } = await createUserWithWebAccess(web.id, WebRole.EDITOR)
+    signInAs({ id: user.id, email: user.email })
+    await post(newListingForm({ ...form, slug: 'added' }))
+
+    const placements = await prisma.listingPlacement.findMany({
+      orderBy: { id: 'asc' },
+      select: { slug: true, listing: { select: { inactive: true } } },
+    })
+    expect(placements).toEqual([
+      { slug: 'proposed', listing: { inactive: false } },
+      { slug: 'added', listing: { inactive: true } },
+    ])
+  })
+
   it('records the signed-in user as proposer, not whoever the form names', async () => {
     const web = await createWeb({ slug: 'bristol' })
     const stranger = await createUser()

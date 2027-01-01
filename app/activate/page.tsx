@@ -3,6 +3,7 @@
 import { useEffect } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { useSession, authClient } from '@auth-client'
+import { clearSignupDetails } from '@helpers/signupDetails'
 import { Spinner } from '@components/ui/spinner'
 
 export default function ActivatePage() {
@@ -19,6 +20,7 @@ export default function ActivatePage() {
           email,
           type: 'sign-in',
         })
+        clearSignupDetails()
         sessionStorage.setItem('otp-email', email)
         router.push('/auth/verify-otp?redirectTo=/admin?firstTime=true')
       }

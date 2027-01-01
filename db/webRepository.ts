@@ -41,7 +41,8 @@ export const getAllWebs = async () => {
 export const softDeleteWebBySlug = async (slug: string) => {
   return await prisma.web.update({
     where: { slug },
-    data: { deletedAt: new Date() },
+    // A web deleted with its notice still set counts as deleted for inactivity
+    data: { deletedAt: new Date(), deletionScheduledAt: null },
   })
 }
 

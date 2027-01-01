@@ -124,6 +124,8 @@ model Web {
   // Set when an inactive web's team is warned; kept once the web is deleted,
   // which marks the deletion as automatic rather than an admin's
   deletionScheduledAt   DateTime?               @map("deletion_scheduled_at")
+  // When the team was reminded of the deletion above
+  deletionRemindedAt    DateTime?               @map("deletion_reminded_at")
   analyticsDaily        WebAnalyticsDaily[]
   listingEdits          ListingEdit[]
   listingAnalyticsDaily ListingAnalyticsDaily[]

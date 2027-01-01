@@ -205,9 +205,46 @@ describe('POST /api/cron/inactive-webs', () => {
     expect(sendMultipleEmails).toHaveBeenCalledWith(
       expect.objectContaining({
         toEmails: [user.email],
-        subject: expect.stringContaining('in a week'),
+        subject: expect.stringContaining('Reminder'),
       }),
     )
+
+    // Neither repeats the reminder nor counts sending it as activity
+    expect(await run()).toMatchObject({ results: [] })
+  })
+
+  it('tries again the next day when the warning could not be sent', async () => {
+    const { web } = await createInactiveWeb()
+    vi.mocked(sendMultipleEmails).mockRejectedValueOnce(
+      new Error('Resend down'),
+    )
+
+    await run()
+    expect((await getWeb(web.id)).deletionScheduledAt).toBeNull()
+
+    await run()
+    expect((await getWeb(web.id)).deletionScheduledAt).not.toBeNull()
+    // Resend reports a failure in its answer, which is ignored unless asked for
+    expect(sendMultipleEmails).toHaveBeenLastCalledWith(
+      expect.objectContaining({ throwOnError: true }),
+    )
+  })
+
+  it('tries the reminder again when it could not be sent', async () => {
+    const { web } = await createInactiveWeb()
+    await prisma.web.update({
+      where: { id: web.id },
+      data: { deletionScheduledAt: daysFromNow(6.5) },
+    })
+    await backdateEverything(daysAgo(213))
+    vi.mocked(sendMultipleEmails).mockRejectedValueOnce(
+      new Error('Resend down'),
+    )
+    const reminded = { results: [{ slug: 'dormant', action: 'remind' }] }
+
+    expect(await run()).toMatchObject(reminded)
+    expect(await run()).toMatchObject(reminded)
+    expect(await run()).toMatchObject({ results: [] })
   })
 
   it('soft deletes the web once the date has passed and updates the mailing list', async () => {
