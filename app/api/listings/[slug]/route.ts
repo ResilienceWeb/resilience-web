@@ -281,7 +281,7 @@ export async function PUT(request: NextRequest) {
 
     const placementUpdate: Prisma.ListingPlacementUpdateInput = {
       slug: form.slug,
-      featured: form.featured ?? null,
+      featured: form.featured,
       category: form.category
         ? { connect: { id: form.category } }
         : { disconnect: true },

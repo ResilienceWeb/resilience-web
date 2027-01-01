@@ -188,6 +188,7 @@ export async function POST(request: NextRequest) {
         })),
       },
       pending: isProposedListing,
+      inactive: callerIsEditor ? form.inactive : false,
       proposer: {
         ...(proposerId
           ? {

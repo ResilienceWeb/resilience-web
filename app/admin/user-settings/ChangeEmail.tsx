@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import * as Sentry from '@sentry/nextjs'
 import { useQueryClient } from '@tanstack/react-query'
 import { REGEXP_ONLY_DIGITS } from 'input-otp'
@@ -64,8 +64,12 @@ export default function ChangeEmail({
   const [otp, setOtp] = useState('')
   const [error, setError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
+  // Goes up each time the dialog closes, so an answer to a request made before
+  // then doesn't change what it shows when reopened
+  const visitRef = useRef(0)
 
   const reset = () => {
+    visitRef.current++
     setStep('email')
     setNewEmail('')
     setOtp('')
@@ -91,14 +95,16 @@ export default function ChangeEmail({
       return
     }
 
+    const visit = visitRef.current
     setIsSubmitting(true)
     setError('')
     const { error: requestError } =
       await authClient.emailOtp.requestEmailChange({ newEmail: email })
+    if (requestError) report('Requesting email change', requestError)
+    if (visit !== visitRef.current) return
     setIsSubmitting(false)
 
     if (requestError) {
-      report('Requesting email change', requestError)
       setError(errorMessage(requestError))
       return
     }
@@ -113,6 +119,7 @@ export default function ChangeEmail({
       return
     }
 
+    const visit = visitRef.current
     setIsSubmitting(true)
     setError('')
     const { error: changeError } = await authClient.emailOtp.changeEmail({
@@ -122,6 +129,7 @@ export default function ChangeEmail({
 
     if (changeError) {
       report('Changing email', changeError)
+      if (visit !== visitRef.current) return
       setError(errorMessage(changeError))
       setIsSubmitting(false)
       return
@@ -132,7 +140,7 @@ export default function ChangeEmail({
     authClient.$store.notify('$sessionSignal')
     await queryClient.invalidateQueries({ queryKey: ['user'] })
     toast.success(`Your email address is now ${newEmail}`)
-    onOpenChange(false)
+    if (visit === visitRef.current) onOpenChange(false)
   }
 
   const onOtpChange = (value: string) => {

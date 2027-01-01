@@ -2643,7 +2643,8 @@ export const WebScalarFieldEnum = {
   image: 'image',
   locationId: 'locationId',
   deletedAt: 'deletedAt',
-  deletionScheduledAt: 'deletionScheduledAt'
+  deletionScheduledAt: 'deletionScheduledAt',
+  deletionRemindedAt: 'deletionRemindedAt'
 } as const
 
 export type WebScalarFieldEnum = (typeof WebScalarFieldEnum)[keyof typeof WebScalarFieldEnum]

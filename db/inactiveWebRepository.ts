@@ -9,6 +9,7 @@ type WebActivityRow = {
   team_emails: string[]
   last_activity_at: Date
   deletion_scheduled_at: Date | null
+  deletion_reminded_at: Date | null
 }
 
 /**
@@ -26,6 +27,7 @@ export async function getWebActivity(): Promise<WebActivity[]> {
       w.slug,
       w.title,
       w.deletion_scheduled_at,
+      w.deletion_reminded_at,
       (
         SELECT COUNT(*)
         FROM listing_placements p
@@ -76,14 +78,18 @@ export async function getWebActivity(): Promise<WebActivity[]> {
     teamEmails: row.team_emails,
     lastActivityAt: row.last_activity_at,
     deletionScheduledAt: row.deletion_scheduled_at,
+    deletionRemindedAt: row.deletion_reminded_at,
   }))
 }
 
 // Passing updatedAt back stops Prisma's @updatedAt from bumping it, which
-// would count the scheduling itself as activity.
-export async function setDeletionScheduledAt(
+// would count the notice itself as activity.
+async function updateDeletionNotice(
   webId: number,
-  deletionScheduledAt: Date | null,
+  notice: {
+    deletionScheduledAt?: Date | null
+    deletionRemindedAt: Date | null
+  },
 ) {
   const { updatedAt } = await prisma.web.findUniqueOrThrow({
     where: { id: webId },
@@ -91,9 +97,20 @@ export async function setDeletionScheduledAt(
   })
   await prisma.web.update({
     where: { id: webId },
-    data: { deletionScheduledAt, updatedAt },
+    data: { ...notice, updatedAt },
   })
 }
+
+export const setDeletionScheduledAt = (
+  webId: number,
+  deletionScheduledAt: Date | null,
+) =>
+  updateDeletionNotice(webId, { deletionScheduledAt, deletionRemindedAt: null })
+
+export const setDeletionRemindedAt = (
+  webId: number,
+  deletionRemindedAt: Date,
+) => updateDeletionNotice(webId, { deletionRemindedAt })
 
 export async function softDeleteInactiveWeb(webId: number, now: Date) {
   await prisma.web.update({

@@ -12,6 +12,7 @@ import { syncWebMaintainersSegment } from '@helpers/webMaintainersSegment'
 import WebScheduledForDeletionEmail from '@components/emails/WebScheduledForDeletionEmail'
 import {
   getWebActivity,
+  setDeletionRemindedAt,
   setDeletionScheduledAt,
   softDeleteInactiveWeb,
 } from '@db/inactiveWebRepository'
@@ -32,7 +33,7 @@ async function warnTeam(
   await sendMultipleEmails({
     toEmails: web.teamEmails,
     subject: isReminder
-      ? `${web.title} Resilience Web will be deleted in a week`
+      ? `Reminder: ${web.title} Resilience Web will be deleted on ${formatDate(deletionDate)}`
       : `${web.title} Resilience Web will be deleted on ${formatDate(deletionDate)}`,
     email: WebScheduledForDeletionEmail({
       webTitle: web.title,
@@ -40,6 +41,7 @@ async function warnTeam(
       adminUrl: `${REMOTE_URL}/admin`,
       isReminder,
     }),
+    throwOnError: true,
   })
 }
 
@@ -47,13 +49,15 @@ async function apply(web: WebActivity, action: InactiveWebAction, now: Date) {
   switch (action) {
     case 'schedule': {
       const deletionDate = deletionDateFrom(now)
-      await setDeletionScheduledAt(web.id, deletionDate)
+      // The warning first, so a web nobody could be told about isn't scheduled
       await warnTeam(web, deletionDate, false)
+      await setDeletionScheduledAt(web.id, deletionDate)
       return
     }
     case 'remind':
       if (web.deletionScheduledAt) {
         await warnTeam(web, web.deletionScheduledAt, true)
+        await setDeletionRemindedAt(web.id, now)
       }
       return
     case 'cancel':

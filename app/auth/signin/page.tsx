@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { useSearchParams, useRouter } from 'next/navigation'
 import * as Sentry from '@sentry/nextjs'
 import { authClient, ERROR_MESSAGES } from '@auth-client'
+import { clearSignupDetails } from '@helpers/signupDetails'
 import { Button } from '@components/ui/button'
 import { Input } from '@components/ui/input'
 import LogoImage from '../../../public/logo.png'
@@ -83,10 +84,7 @@ export default function SignIn() {
                 }
 
                 sessionStorage.setItem('otp-email', email)
-                // Signing in never sets a name; clear any stale value from a
-                // previously abandoned signup so it isn't applied here.
-                sessionStorage.removeItem('otp-name')
-                sessionStorage.removeItem('otp-referral-source')
+                clearSignupDetails()
                 setError('')
 
                 const verifyUrl = redirectTo

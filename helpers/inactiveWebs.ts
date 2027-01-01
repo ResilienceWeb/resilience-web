@@ -13,6 +13,7 @@ export type WebActivity = {
   teamEmails: string[]
   lastActivityAt: Date
   deletionScheduledAt: Date | null
+  deletionRemindedAt: Date | null
 }
 
 export type InactiveWebAction =
@@ -39,8 +40,8 @@ export const daysUntil = (date: Date, now: Date) =>
   Math.ceil((date.getTime() - now.getTime()) / DAY_MS)
 
 /**
- * What the daily run does to one web. Runs once a day, so the reminder goes out
- * on the one run that falls 7 days before the deletion.
+ * What the daily run does to one web. The reminder goes out 7 days before the
+ * deletion, or on the next run if that one was missed or couldn't send it.
  */
 export function decideInactiveWebAction(
   web: WebActivity,
@@ -51,7 +52,10 @@ export function decideInactiveWebAction(
   if (web.deletionScheduledAt) {
     if (!inactive) return 'cancel'
     if (web.deletionScheduledAt <= now) return 'delete'
-    if (daysUntil(web.deletionScheduledAt, now) === REMINDER_DAYS_BEFORE) {
+    if (
+      !web.deletionRemindedAt &&
+      daysUntil(web.deletionScheduledAt, now) <= REMINDER_DAYS_BEFORE
+    ) {
       return 'remind'
     }
     return null

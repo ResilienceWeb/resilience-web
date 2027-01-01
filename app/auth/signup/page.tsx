@@ -7,6 +7,7 @@ import { useSearchParams, useRouter } from 'next/navigation'
 import * as Sentry from '@sentry/nextjs'
 import { authClient } from '@auth-client'
 import { ERROR_MESSAGES } from '@auth-client'
+import { clearSignupDetails } from '@helpers/signupDetails'
 import { Button } from '@components/ui/button'
 import { Checkbox } from '@components/ui/checkbox'
 import { Input } from '@components/ui/input'
@@ -30,13 +31,7 @@ export default function SignUp() {
   const isUserAttemptingEdit = redirectTo?.includes('/edit')
   const isUserAttemptingPropose = redirectTo?.includes('/new-listing')
 
-  // Clear any name left over from an abandoned signup so it can't be
-  // applied to an unrelated session later on.
-  useEffect(() => {
-    sessionStorage.removeItem('otp-name')
-    sessionStorage.removeItem('otp-newsletter')
-    sessionStorage.removeItem('otp-referral-source')
-  }, [])
+  useEffect(clearSignupDetails, [])
 
   return (
     <div className={styles.root}>
