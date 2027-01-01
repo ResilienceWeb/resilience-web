@@ -93,7 +93,8 @@ const SlugField = ({ webSlug }: { webSlug: string }) => {
 interface Props {
   listing?: Listing
   categories: Category[]
-  handleSubmit: (data: any) => void
+  /** Return a promise to keep the submit button disabled until it settles. */
+  handleSubmit: (data: any) => void | Promise<void>
   isEditMode: boolean
   webSlug: string
 }
@@ -164,7 +165,7 @@ const ListingFormSimplified = ({
       relations: data.relations?.map((l: MultiSelectOption) => l.value),
       image: data.image === null ? null : data.image,
     }
-    onSubmit(formData)
+    return onSubmit(formData)
   }
 
   return (

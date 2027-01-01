@@ -53,9 +53,6 @@ export default function ListingPage({
 
   const handleSubmit = async (data: ListingFormData) => {
     if (data.id) {
-      if (data.pending) {
-        data.isApprovingProposedListing = true
-      }
       try {
         await updateListing(data)
       } catch (error) {

@@ -8,7 +8,7 @@ import { getSessionSafe } from '@auth'
 import deleteImage from '@helpers/deleteImage'
 import { sendEmail } from '@helpers/email'
 import ListingEditAcceptedEmail from '@components/emails/ListingEditAcceptedEmail'
-import { markListingEditAsAccepted } from '@db/listingEditRepository'
+import { claimListingEdit } from '@db/listingEditRepository'
 import { canUserEditWeb } from '@db/webAccessRepository'
 
 export async function POST(
@@ -105,50 +105,45 @@ export async function POST(
 
     if (listingEdit.image && listingEdit.image !== currentListing.image) {
       newData.image = listingEdit.image
-      if (currentListing.image) {
-        await deleteImage(currentListing.image)
-      }
     }
 
-    // Handle location data if present in the edit
-    if (listingEdit.location) {
-      if (currentListing.locationId) {
-        // Update existing location
-        await prisma.listingLocation.update({
-          where: {
-            id: currentListing.locationId,
-          },
-          data: {
-            latitude: listingEdit.location.latitude,
-            longitude: listingEdit.location.longitude,
-            description: listingEdit.location.description,
-            noPhysicalLocation: listingEdit.location.noPhysicalLocation,
-          },
-        })
-      } else {
-        // Create new location and connect it to the listing
-        const newLocation = await prisma.listingLocation.create({
-          data: {
-            latitude: listingEdit.location.latitude,
-            longitude: listingEdit.location.longitude,
-            description: listingEdit.location.description,
-            noPhysicalLocation: listingEdit.location.noPhysicalLocation,
-          },
-        })
-        newData.location = {
-          connect: {
-            id: newLocation.id,
-          },
+    const updatedListing = await prisma.$transaction(async (tx) => {
+      if (!(await claimListingEdit(tx, listingEdit.id))) return null
+
+      // Handle location data if present in the edit
+      if (listingEdit.location) {
+        if (currentListing.locationId) {
+          // Update existing location
+          await tx.listingLocation.update({
+            where: {
+              id: currentListing.locationId,
+            },
+            data: {
+              latitude: listingEdit.location.latitude,
+              longitude: listingEdit.location.longitude,
+              description: listingEdit.location.description,
+              noPhysicalLocation: listingEdit.location.noPhysicalLocation,
+            },
+          })
+        } else {
+          // Create new location and connect it to the listing
+          const newLocation = await tx.listingLocation.create({
+            data: {
+              latitude: listingEdit.location.latitude,
+              longitude: listingEdit.location.longitude,
+              description: listingEdit.location.description,
+              noPhysicalLocation: listingEdit.location.noPhysicalLocation,
+            },
+          })
+          newData.location = {
+            connect: {
+              id: newLocation.id,
+            },
+          }
         }
       }
-    }
 
-    const [updatedListing] = await prisma.$transaction([
-      prisma.listing.update({
-        where: { id: listingId },
-        data: newData,
-      }),
-      prisma.listingPlacement.update({
+      await tx.listingPlacement.update({
         where: { id: placement.id },
         data: {
           ...(listingEdit.categoryId
@@ -161,25 +156,41 @@ export async function POST(
             ? { tags: { set: listingEdit.tags.map((t) => ({ id: t.id })) } }
             : {}),
         },
-      }),
-    ])
-
-    if (listingEdit.user?.email) {
-      await sendEmail({
-        to: listingEdit.user.email,
-        subject: `Your edit to ${listingEdit.title || updatedListing.title} has been accepted`,
-        email: ListingEditAcceptedEmail({
-          webTitle: placement.web.title,
-          listingTitle: listingEdit.title || updatedListing.title,
-          listingSlug: placement.slug,
-          webSlug: placement.web.slug,
-        }),
       })
+      return tx.listing.update({ where: { id: listingId }, data: newData })
+    })
+
+    if (!updatedListing) {
+      return Response.json(
+        { error: 'This edit has already been accepted or rejected.' },
+        { status: 409 },
+      )
     }
 
-    await markListingEditAsAccepted(listingEditId)
-
     revalidatePaths(await findListingPaths({ id: updatedListing.id }))
+
+    // The edit is applied by now, so neither of these may read as a failure
+    try {
+      if (newData.image && currentListing.image) {
+        await deleteImage(currentListing.image)
+      }
+      if (listingEdit.user?.email) {
+        await sendEmail({
+          to: listingEdit.user.email,
+          subject: `Your edit to ${listingEdit.title || updatedListing.title} has been accepted`,
+          email: ListingEditAcceptedEmail({
+            webTitle: placement.web.title,
+            listingTitle: listingEdit.title || updatedListing.title,
+            listingSlug: placement.slug,
+            webSlug: placement.web.slug,
+          }),
+        })
+      }
+    } catch (error) {
+      Sentry.captureException(error, {
+        extra: { context: 'Following up on an accepted listing edit' },
+      })
+    }
 
     return Response.json({
       listing: updatedListing,
@@ -187,8 +198,11 @@ export async function POST(
   } catch (e) {
     console.error(`[RW] Unable to apply listing edit - ${e}`)
     Sentry.captureException(e)
-    return new Response(`Unable to apply listing edit - ${e}`, {
-      status: 500,
-    })
+    return Response.json(
+      {
+        error: "The listing hasn't changed. Please try again in a moment.",
+      },
+      { status: 500 },
+    )
   }
 }

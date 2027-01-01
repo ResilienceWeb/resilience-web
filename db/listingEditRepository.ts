@@ -1,14 +1,19 @@
+import type { Prisma } from '@prisma-client'
 import prisma from '@prisma-rw'
 
-export const markListingEditAsAccepted = async (listingEditId: number) => {
-  await prisma.listingEdit.update({
-    where: {
-      id: listingEditId,
-    },
-    data: {
-      accepted: true,
-    },
+/**
+ * Marks a pending edit accepted. Returns false if someone else accepted or
+ * rejected it first, so it is never applied twice.
+ */
+export const claimListingEdit = async (
+  tx: Prisma.TransactionClient,
+  listingEditId: number,
+) => {
+  const { count } = await tx.listingEdit.updateMany({
+    where: { id: listingEditId, accepted: false },
+    data: { accepted: true },
   })
+  return count > 0
 }
 
 export const getListingEdits = async (

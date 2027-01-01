@@ -107,6 +107,17 @@ export async function POST(
       return new Response('Listing not found in this web', { status: 404 })
     }
 
+    const pendingEdit = await prisma.listingEdit.findFirst({
+      where: { listingId, webId: placement.webId, accepted: false },
+      select: { id: true },
+    })
+    if (pendingEdit) {
+      return Response.json(
+        { error: 'This listing already has a suggested edit under review.' },
+        { status: 409 },
+      )
+    }
+
     let locationData
     if (noPhysicalLocation) {
       locationData = {
@@ -242,6 +253,10 @@ export async function DELETE(
     const slug = params.slug
     const searchParams = request.nextUrl.searchParams
     const webSlug = searchParams.get('web')
+    const editId = Number(searchParams.get('edit'))
+    if (!Number.isInteger(editId) || editId <= 0) {
+      return Response.json({ error: 'edit is required' }, { status: 400 })
+    }
 
     const placement = await prisma.listingPlacement.findFirst({
       where: {
@@ -258,27 +273,30 @@ export async function DELETE(
     const denied = await requireWebEditor(request, placement.webId)
     if (denied) return denied
 
-    // Accepted edits are kept as history, so a listing can have several.
+    const reviewedEdit = {
+      id: editId,
+      // Accepted edits are kept as history
+      accepted: false,
+      listingId: placement.listingId,
+      webId: placement.webId,
+    }
     const listingEdit = await prisma.listingEdit.findFirst({
-      where: {
-        accepted: false,
-        listingId: placement.listingId,
-        webId: placement.webId,
-      },
+      where: reviewedEdit,
+      select: { image: true },
+    })
+    // Repeats the conditions in case it was accepted since it was read
+    const { count } = await prisma.listingEdit.deleteMany({
+      where: reviewedEdit,
     })
 
-    if (!listingEdit) {
-      return new Response('Listing edit not found', { status: 404 })
+    if (count === 0) {
+      return Response.json(
+        { error: 'This edit has already been accepted or rejected.' },
+        { status: 404 },
+      )
     }
 
-    // Delete the listing edit
-    await prisma.listingEdit.delete({
-      where: {
-        id: listingEdit.id,
-      },
-    })
-
-    if (listingEdit.image) {
+    if (listingEdit?.image) {
       await deleteImage(listingEdit.image)
     }
 

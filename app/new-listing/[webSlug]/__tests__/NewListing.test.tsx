@@ -3,9 +3,13 @@ import { server } from '@/test/msw/server'
 import { renderPage } from '@/test/render'
 import { signInAs } from '@/test/session'
 import { screen, waitFor, within } from '@testing-library/react'
-import { http } from 'msw'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { http, HttpResponse } from 'msw'
+import { toast } from 'sonner'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import NewListing from '../NewListing.tsx'
+
+// Toasts render into a <Toaster> that the page doesn't mount by itself
+vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }))
 
 /**
  * The form a visitor fills in to propose a listing for a web they don't run.
@@ -133,6 +137,26 @@ describe('proposing a listing', () => {
     expect(screen.getByLabelText(/Link to listing page/)).toHaveValue(
       'bristol-bike-kitchen',
     )
+  })
+
+  it('keeps the form and says so when it could not be saved', async () => {
+    server.use(
+      http.post('/api/listings', () =>
+        HttpResponse.json({ error: 'Already taken' }, { status: 409 }),
+      ),
+    )
+    const { user } = renderPage(<NewListing webSlug="bristol" />)
+
+    await fillInTheRequiredFields(user)
+    await submit(user)
+
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith(expect.any(String), {
+        description: 'Already taken',
+      }),
+    )
+    expect(screen.getByLabelText(/^Title/)).toHaveValue('Bike Kitchen')
+    expect(screen.queryByRole('heading', { name: /thank you/i })).toBeNull()
   })
 
   it('thanks the visitor once the proposal is in', async () => {

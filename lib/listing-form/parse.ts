@@ -75,7 +75,6 @@ const listingFormDataSchema = z.object({
   pending: flag,
   noPhysicalLocation: flag,
   removeLocation: flag,
-  isApprovingProposedListing: flag,
   featured: optional(z.coerce.date()),
   latitude: optional(z.coerce.number()),
   longitude: optional(z.coerce.number()),

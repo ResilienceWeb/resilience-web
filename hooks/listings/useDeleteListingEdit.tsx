@@ -4,13 +4,16 @@ import { apiFetch } from '@helpers/api'
 function deleteListingEditRequest({
   listingSlug,
   webSlug,
+  editId,
 }: {
   listingSlug: string
   webSlug: string
+  editId: number
 }) {
-  return apiFetch(`/api/listings/${listingSlug}/edit?web=${webSlug}`, {
-    method: 'DELETE',
-  })
+  return apiFetch(
+    `/api/listings/${listingSlug}/edit?web=${webSlug}&edit=${editId}`,
+    { method: 'DELETE' },
+  )
 }
 
 export default function useDeleteListingEdit() {
@@ -23,7 +26,8 @@ export default function useDeleteListingEdit() {
     error,
   } = useMutation({
     mutationFn: deleteListingEditRequest,
-    onSuccess: (_, variables) => {
+    // On failure too: someone else may have dealt with the edit first
+    onSettled: (_data, _error, variables) => {
       queryClient.invalidateQueries({
         queryKey: [
           'listingEdits',
